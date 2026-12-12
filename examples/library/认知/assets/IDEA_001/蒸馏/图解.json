@@ -1,0 +1,44 @@
+{
+  "id": "IDEA_001",
+  "sourceHash": "f9a358e0152b5b023949e3ea2a716abc59cc69b0778219811ceee1de4bab9530",
+  "noteHash": "e191b804985588018963f414426992036ff4a849b2b680d9d35a599698818c5b",
+  "kind": "方法",
+  "style": "essay",
+  "title": "观察和猜想，各放一边",
+  "lead": "他搜了两次文章名。你想到加一个书签。哪一句可以从现场直接核实？",
+  "by": "阅读笔记 · 调查",
+  "blocks": [
+    {
+      "type": "balance",
+      "title": "把两种记录分开",
+      "left": {
+        "label": "观察",
+        "description": "输入了两次文章名"
+      },
+      "right": {
+        "label": "猜想",
+        "description": "需要书签按钮"
+      },
+      "heavier": "equal"
+    },
+    {
+      "type": "check",
+      "title": "下次访谈时",
+      "items": [
+        "请对方演示一次",
+        "只记下能复核的动作",
+        "用下一次观察检验解释"
+      ]
+    }
+  ],
+  "end": "让下一位读者从上次停下的地方继续。",
+  "evidence": [
+    "调查本身已经在解决问题。"
+  ],
+  "renderer": "2.0",
+  "schema": "muse.recap/1",
+  "htmlHash": "1a53693c9d82533ff3014f39dfbc314120f1ec7aa88234a06d16563944c922eb",
+  "lines": [
+    9
+  ]
+}

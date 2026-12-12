@@ -1,0 +1,4 @@
+interface:
+  display_name: "画画吧 2.0 · 灵感图解"
+  short_description: "从原文选择天平、阶段曲线或人物故事等图形，配合九套版式生成离线纪要"
+  default_prompt: "用 $muse-recap 读完选中条目的原文，选一张能讲清关键关系的主图，生成离线图解纪要。"

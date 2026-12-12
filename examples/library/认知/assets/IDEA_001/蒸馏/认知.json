@@ -1,0 +1,31 @@
+{
+  "id": "IDEA_001",
+  "sourceHash": "f9a358e0152b5b023949e3ea2a716abc59cc69b0778219811ceee1de4bab9530",
+  "kind": "方法",
+  "name": "观察与猜想",
+  "line": "把读者做过的动作和你提出的解释，写在纸的两边。",
+  "angle": "从读者找回文章的过程入手，回看一个需求是怎样形成的。",
+  "keywords": [
+    "调查",
+    "证据",
+    "观察"
+  ],
+  "mechanism": "先记下可复核的动作，下一次观察就有了具体的问题。",
+  "when": "准备给产品增加功能时。",
+  "boundary": "一位读者的经历不足以代表所有人。",
+  "evidence": [
+    "调查本身已经在解决问题。"
+  ],
+  "difference": "参照文章关注验证判断，这篇把视线移到形成判断之前。",
+  "schema": "muse.note/1",
+  "relation": "补充",
+  "against": [
+    "IDEA_002"
+  ],
+  "inferred": [],
+  "sourceMode": "entry",
+  "lines": [
+    9
+  ],
+  "mdHash": "c7c85d62bbd6c4683dccd1f4d980783094f08fbff4f6d26662d827dbb997936e"
+}

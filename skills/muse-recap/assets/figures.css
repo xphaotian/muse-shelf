@@ -1,0 +1,17 @@
+/* v2 · vector figures inherit palette, diagram typography stays consistent */
+body{--second:light-dark(#48776c,#91cbbb);--mid:color-mix(in srgb,var(--ink) 36%,var(--bg))}
+.press,.track,.sketch{--second:light-dark(#a6522e,#efb091)}
+.paper{--a:light-dark(#a64f1d,#ffc69e);--second:light-dark(#50714f,#aacdaa)}
+.diagram{margin:21px auto 5px;width:100%;max-width:580px;position:relative;container-type:inline-size}
+.diagram.story{max-width:490px}.diagram.curve{max-width:620px}
+.diagram svg{display:block;width:100%;height:auto;max-height:none;stroke:none;stroke-linejoin:round;stroke-linecap:round;fill:none;cursor:zoom-in;overflow:visible}
+.diagram svg path{vector-effect:none}.diagram svg text{font-family:var(--sans);letter-spacing:0;stroke:none}
+.diagram figcaption{font-size:14px;text-align:center;line-height:1.7;color:var(--mut);margin:12px auto 0;text-wrap:pretty}
+.diagram .zoom{position:absolute;right:0;top:-29px;border:0;font:14px/1 var(--sans);padding:6px;background:var(--bg);color:var(--mut);opacity:.76;transition:opacity .15s;cursor:zoom-in}
+.diagram:hover .zoom,.zoom:focus-visible{opacity:1}
+section:has(.diagram) h2{padding-right:30px}section:has(.diagram) .body{min-width:0}
+.diagram-zoom{background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:16px;width:min(1050px,98vw);max-width:98vw;max-height:96dvh;border-radius:16px;overscroll-behavior:contain}
+.diagram-zoom::backdrop{background:rgb(8 14 19/.55)}.diagram-zoom .diagram{width:100%;min-width:550px;max-width:none;margin:8px 0}.diagram-zoom svg{cursor:auto}.diagram-zoom button{position:sticky;left:0;top:0;background:var(--bg);border:1px solid var(--line);border-radius:24px;z-index:2}.diagram-zoom .view{overflow:auto;max-height:76dvh;overscroll-behavior:contain}.diagram-zoom .zoom{display:none}
+@media(max-width:650px),(hover:none){.diagram .zoom{opacity:1}.diagram{margin-top:33px}.diagram .zoom{top:-39px;padding:10px}.grid section:has(.diagram),.paper section:has(.diagram){padding-inline:12px}.track section:has(.diagram) .diagram{width:calc(100% + 12px);margin-left:-12px}}
+@media(min-width:700px){.essay section:has(.diagram){grid-template-columns:125px minmax(0,1fr);gap:16px}.essay section:has(.diagram) h2{padding-right:0}.essay .diagram{margin-top:8px}.essay section:has(.diagram.curve),.essay section:has(>.diagram){display:block}.essay section:has(.diagram.curve) em{display:inline;margin-right:12px;font-size:19px}}
+@media print{.diagram .zoom,dialog{display:none}.diagram svg{max-height:430px}}

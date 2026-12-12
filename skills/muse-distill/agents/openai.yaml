@@ -1,0 +1,4 @@
+interface:
+  display_name: "灵感蒸馏"
+  short_description: "从原始材料提炼短认知卡，保留每篇的独特视角、证据与适用边界"
+  default_prompt: "使用 $muse-distill 为选中条目提炼一张可追溯的认知卡。"
