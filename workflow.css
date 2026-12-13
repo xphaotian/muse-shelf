@@ -25,8 +25,8 @@
 .pick-list label span{min-width:0;overflow-wrap:anywhere}.pick-list label:has(:checked){background:var(--tint);border-radius:8px}.pick-list label{line-height:1.5;font-size:15px}.pick-list label small{margin-left:6px}
 #relation-help>div{display:grid;grid-template-columns:4.4em 1fr}.relation{border-top:0;padding-top:4px}
 
-/* Reader titles use the locally installed SC face independently of body preferences. */
-.reader .sheet > h1,.prose .note-card > :is(h1,h2,h3,h4){
+/* Keep note headings in Source Han Serif. The article title uses Yue from main.css. */
+.prose .note-card > :is(h1,h2,h3,h4){
  font-family:'Source Han Serif SC','Source Han Serif SC Heavy','思源宋体 SC',var(--song);
  font-weight:900;
 }

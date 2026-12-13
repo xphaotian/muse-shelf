@@ -1,5 +1,7 @@
 from catalog import *
 from extraction import Archive
+from transfer import Transfer
+transfer = Transfer()
 import wetype_sync
 import mimetypes, threading, subprocess, webbrowser, urllib.request
 from urllib.parse import urlsplit, unquote, parse_qs
@@ -88,9 +90,11 @@ class Handler(BaseHTTPRequestHandler):
         if post:
             if self.headers.get('Origin')!=ORIGIN or self.headers.get('Content-Type')!='application/json':return self.send_error(403)
             n=int(self.headers.get('Content-Length',0))
-            if not 0<n<=2000000:return self.send_error(400)
+            limit=8000000 if path=='/transfer' else 2000000
+            if not 0<n<=limit:return self.send_error(400)
             data=json.loads(self.rfile.read(n))
             with lock:
+                if path=='/transfer':return self.reply(transfer.exchange(data))
                 if path=='/workflow':
                     if data['op']=='prompt':return self.reply({'prompt':archive.prompt(data['batchId'])})
                     if data['op']=='create': refresh()
@@ -124,6 +128,8 @@ class Handler(BaseHTTPRequestHandler):
                         threading.Thread(target=sync,daemon=True).start()
                     return self.reply(job)
             return self.send_error(404)
+        if path=='/desktop-info':
+            return self.reply(dict(root=str(HERE),library=str(BASE),pid=os.getpid()))
         if path=='/health':return self.reply('muse')
         if path=='/status':return self.reply(job)
         if path=='/personal':return self.reply(personal())
@@ -147,7 +153,7 @@ class Handler(BaseHTTPRequestHandler):
         if path=='/':path='/index.html'
         p=(HERE/path[1:]).resolve()
         static = {'index.html','app.js','tools.js','reader.js','workflow.js','bridge.js',
-                  'design.js','main.css','gallery.css','workflow.css','mark.svg'}
+                  'design.js','main.css','gallery.css','workflow.css','mark.svg','desktop.js','flame.svg'}
         if ((p.parent==HERE and p.name in static) or p==HERE/'vendor/marked.umd.js'
                 or (p.parent==HERE/'art' and p.suffix=='.webp')):
             return self.stream(p)
@@ -164,10 +170,20 @@ if __name__=='__main__':
     ThreadingHTTPServer.request_queue_size=64
     try:server=ThreadingHTTPServer(('127.0.0.1',PORT),Handler)
     except OSError:
+        if '--desktop' in sys.argv:raise
         if urllib.request.urlopen(ORIGIN+'/health',timeout=2).read()==b'muse':
             webbrowser.open(ORIGIN);sys.exit()
         raise
     cat=Catalogue();archive=Archive();delta=None
     print('灵感收藏馆  ',ORIGIN,'  关闭此窗口即可停止服务。',flush=True)
-    if '--quiet' not in sys.argv: webbrowser.open(ORIGIN)
+    if '--desktop' in sys.argv:
+        def watch_launcher():
+            sys.stdin.readline()  # Exit on request or when the owning window process exits.
+            server.shutdown()
+        threading.Thread(target=watch_launcher,daemon=True).start()
+    elif '--quiet' not in sys.argv:webbrowser.open(ORIGIN)
     server.serve_forever()
+    server.server_close()
+    if '--desktop' in sys.argv:
+        with lock:pass
+        while job['running']:time.sleep(.25)

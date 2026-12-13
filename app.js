@@ -210,5 +210,5 @@ document.addEventListener('keydown',ev=>{
 window.addEventListener('scroll',()=>{if(readId&&!animationId)animationId=requestAnimationFrame(()=>{animationId=0;readingProgress()})},{passive:true});
 history.scrollRestoration='manual';window.addEventListener('popstate',()=>{remember();route()});
 window.addEventListener('pagehide',()=>{remember();cache()});
-if(window.OTT_DATA){route();loadFull();startWatching()}
-else if(location.protocol!=='file:')app.innerHTML='<p class="empty">请使用「start.bat」启动本地服务。</p>';
+if(window.OTT_DATA){desktopSetup();route();loadFull();startWatching();offerReading()}
+else if(location.protocol!=='file:')app.innerHTML='<p class="empty">请使用灵感收藏馆.exe 或 python -X utf8 serve.py 启动本地服务。</p>';

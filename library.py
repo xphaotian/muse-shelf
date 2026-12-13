@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import tempfile
+import time
 
 HERE = Path(__file__).resolve().parent
 DATA = Path(os.getenv('MUSE_SHELF_DATA', HERE / 'data')).expanduser().resolve()
@@ -27,8 +28,17 @@ def init():
         with tempfile.TemporaryDirectory(dir=DATA.parent) as tmp:
             seed = Path(tmp) / 'seed'
             shutil.copytree(HERE / 'examples', seed)
-            if not DATA.exists():
-                seed.rename(DATA)
+            # A newly copied file may briefly be held by a Windows indexer.
+            for delay in (.05, .1, .2, .4, .8, None):
+                if DATA.exists():
+                    break
+                try:
+                    seed.rename(DATA)
+                    break
+                except PermissionError:
+                    if delay is None:
+                        raise
+                    time.sleep(delay)
     for path in (BASE, EXPORT, CONFIG):
         path.mkdir(exist_ok=True, parents=True)
 

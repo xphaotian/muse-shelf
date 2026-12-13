@@ -14,3 +14,8 @@
 *.dpapi
 .DS_Store
 Thumbs.db
+
+/runtime/
+/*.exe
+/*.exe.config
+/desktop.port

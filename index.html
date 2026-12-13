@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>灵感收藏馆</title>
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="main.css">
+<link rel="icon" href="flame.svg"><link rel="stylesheet" href="main.css">
 <link rel="stylesheet" href="gallery.css"><link rel="stylesheet" href="workflow.css"></head><body>
 <header id="mast"><div class="wrap head">
- <a href="#home" class="logo"><img src="mark.svg" width="37" height="37" alt="">灵感收藏馆</a>
+ <a href="#home" class="logo"><img src="flame.svg" width="37" height="37" alt="">灵感收藏馆</a>
  <nav><a href="#home">漫游</a><a href="#library">全部馆藏</a><a href="#voice">声音</a><a href="#likes">精品</a><a href="#topics">专题</a></nav>
  <div class="actions"><label class="search"><span data-symbol="search"></span><input type="search" readonly id="query" autocomplete="off" placeholder="搜索馆藏、标签、正文" aria-label="搜索全部馆藏"><kbd>/</kbd></label><button data-tone title="切换明暗模式" aria-label="切换明暗模式"></button><button data-menu title="更多" data-symbol="dots"></button></div>
 </div></header>
@@ -15,6 +15,6 @@
 <dialog id="panel"></dialog><div id="toast" role="status" hidden></div>
 <dialog id="photo"><button aria-label="关闭图片" data-close data-symbol="x"></button><div id="stage"></div><div id="viewer"></div></dialog>
 <script src="vendor/marked.umd.js"></script>
-<script>if(location.protocol==='file:')document.getElementById('app').innerHTML='<p class="empty">请双击同目录的「start.bat」启动，再打开 <a href="http://127.0.0.1:8779/">灵感收藏馆</a>。</p>';else document.write('<script src="data.js"><\/script>')</script>
-<script src="design.js"></script><script src="reader.js"></script><script src="tools.js"></script><script src="workflow.js"></script><script src="app.js"></script>
+<script>if(location.protocol==='file:')document.getElementById('app').innerHTML='<p class="empty">请双击同目录的「灵感收藏馆.exe」或运行 python -X utf8 serve.py 启动，再打开 <a href="http://127.0.0.1:8779/">灵感收藏馆</a>。</p>';else document.write('<script src="data.js"><\/script>')</script>
+<script src="design.js"></script><script src="reader.js"></script><script src="tools.js"></script><script src="workflow.js"></script><script src="desktop.js"></script><script src="app.js"></script>
 </body></html>

@@ -2,22 +2,33 @@
 
 [简体中文](README.md) · [Examples](examples/library) · [Agent skills](skills)
 
-A local reading gallery for Markdown, voice transcripts and illustrated notes. Rediscover an article, compare a short insight card with its source, or ask a question across several articles. The interface and demo texts are in Chinese.
+> **On the surface, a refined, quiet private gallery of inspiration that invites you to wander. Behind it, a local knowledge system that different agents can keep maintaining, organizing and distilling.**
+>
+> Distillation makes each article worth keeping. The Visual Recap skill (画画吧) makes each one easier to understand.
+
+[**Download for Windows x64**](https://github.com/xphaotian/muse-shelf/releases/latest/download/MuseShelf-Windows-x64.zip) · [Release notes & checksum](https://github.com/xphaotian/muse-shelf/releases/latest) · [Run from source](#run-from-source)
 
 ![Muse Shelf home](docs/home.webp)
 
-## Run it
+## Open the gallery
 
-Use **Python 3.11+** and a recent Edge or Chrome. No pip packages, Node.js, database or model account required.
+1. On Windows 10/11 x64, **extract the entire ZIP** to a writable folder. Double-click the flame icon `灵感收藏馆.exe`. Keep the adjacent configuration file and `runtime/` folder. Python is included. Microsoft Edge WebView2 Runtime and .NET Framework 4.7.2 or newer are required. The app is unsigned; verify the source and SHA-256 checksum.
+2. The interface and examples are in Chinese. Press `/` and search for `IDEA_001`. Try **蒸馏** (insight card), **图解纪要** (visual recap), **原文** (source) and **对照** (side by side). Tap the heart to save a favorite or `Aa` to adjust typography.
+3. **×** hides the window in the tray. Open the app again to bring it back. Right-click the tray flame to sync transcripts, open the library, restart or quit (**退出收藏馆**). Launch at login and `Ctrl + Alt + M` are opt-in.
 
-1. [Download the ZIP](https://github.com/xphaotian/muse-shelf/archive/refs/heads/main.zip) and extract it. On Windows, double-click `start.bat`. Alternatively, from the checkout run:
+**Coming from the browser?** Stop the old console server first. Right-click the tray icon → **从浏览器导入阅读记录**. Confirm in the browser you used before. If the default browser is wrong, leave its prompt unanswered and paste the temporary address shown in the desktop window into your old browser within three minutes. This one-time copy merges history, keeps existing desktop positions, and applies the browser’s appearance settings. The original stays intact. Favorites and archives live in `data/`.
 
-   ```sh
-   python -B -X utf8 serve.py
-   ```
+**Updating:** Quit from the tray and back up `data/`, `inbox/` and custom configuration. Extract the new version to a separate folder. Copy your folders back before launching, or reuse your existing `MUSE_SHELF_DATA` location. Keep the same port. Recreate shortcuts and re-enable launch at login if you move the app. Never run two copies against the same data.
 
-2. Open [127.0.0.1:8779](http://127.0.0.1:8779/) if the browser does not open automatically. Use `python3` if needed. Stop with `Ctrl+C`.
-3. Press `/` and search for `IDEA_001`. Try **蒸馏** (insight card), **图解纪要** (illustration), **原文** (source) and **对照** (side by side). Use the heart to save favorites and `Aa` to adjust typography.
+## Run from source
+
+[Download the source ZIP](https://github.com/xphaotian/muse-shelf/archive/refs/heads/main.zip) and extract it. Use Python 3.11+ and a recent Edge or Chrome. No pip packages, Node.js, database or model account required. Source archives do not contain an EXE; see the [desktop build notes](desktop/README.md).
+
+```sh
+python -B -X utf8 serve.py
+```
+
+Open [127.0.0.1:8779](http://127.0.0.1:8779/) if necessary. Use `python3` if needed. Stop with `Ctrl+C`.
 
 ![An illustrated explanation beside the original article](docs/compare.webp)
 
@@ -59,7 +70,7 @@ The watcher checks every 30 seconds until `Ctrl+C`. Repeated imports update chan
 
 ## Privacy and license
 
-This is a single-user loopback service. Do not expose it to the public internet. Import only trusted HTML and check what a third-party agent can access. Git ignores `data/` and `inbox/`. Back up the entire `data/` folder. Reading history, position and appearance are stored in the browser for this origin. Never add private material to the public `examples/` directory.
+This is a single-user loopback service. Do not expose it to the public internet. Import only trusted HTML and check what a third-party agent can access. Git ignores `data/` and `inbox/`. Back up the entire `data/` folder. Browser and desktop reading histories, positions and appearance are separate. Desktop state and logs live under `%LOCALAPPDATA%\MuseShelf\8779` (per port), not in `data/`. Never add private material to the public `examples/` directory.
 
 The samples combine short reading-note excerpts on *Oppose Book Worship*, *On Practice* and *On Contradiction* with fictional exercises. They are not reproductions of the original essays. Covers were generated for this project. Fonts use local fallbacks.
 

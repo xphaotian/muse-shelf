@@ -2,22 +2,33 @@
 
 [English guide](README.en.md) · [示例馆藏](examples/library) · [配套技能](skills)
 
-把本地 Markdown 变成一座可以漫游的个人阅读馆。用一张认知卡回忆文章的重点，打开图解与原文左右对照，再把几篇文章放在一起，追问同一个问题。
+> **前台是一座精致、安静、好逛的私人灵感收藏馆；后台是一套可以由不同 Agent 持续维护、整理、蒸馏的本地知识系统。**
+>
+> 蒸馏让每篇文章值得留下，画画吧技能让每篇文章容易理解。
+
+[**下载 Windows 桌面版（x64）**](https://github.com/xphaotian/muse-shelf/releases/latest/download/MuseShelf-Windows-x64.zip) · [版本与校验值](https://github.com/xphaotian/muse-shelf/releases/latest) · [从源码运行](#从源码运行)
 
 ![灵感收藏馆首页](docs/home.webp)
 
-## 先读一篇
+## 打开收藏馆
 
-需要 **Python 3.11+** 和近期版本的 Edge 或 Chrome。无需安装 Python 第三方包、Node.js、数据库或模型服务。
+1. 在 Windows 10 / 11 x64 上将下载包**完整解压**到可写目录，双击火焰图标 `灵感收藏馆.exe`。保留旁边的 `runtime/` 和配置文件。已包含 Python，电脑需有 Microsoft Edge WebView2 Runtime 和 .NET Framework 4.7.2 或更新版本。发行包未签名，请核对来源及 SHA-256。
+2. 按 `/` 搜索 `IDEA_001`，依次看 **蒸馏 → 图解纪要 → 原文 → 对照**。点心形加入精品，按 `Aa` 调整字体、字号和行宽。
+3. 点 **×** 收到系统托盘，再次双击图标唤醒。右键托盘火焰可同步录音、打开知识库、重启或彻底退出。开机启动、`Ctrl + Alt + M` 唤醒默认关闭。
 
-1. [下载 ZIP](https://github.com/xphaotian/muse-shelf/archive/refs/heads/main.zip) 并解压。Windows 可双击 `start.bat`，也可以在项目目录运行：
+**从旧版切换**：先关掉旧命令行服务。右键托盘 → **从浏览器导入阅读记录**，在原浏览器确认。默认浏览器不对时，先不要回应弹窗，把桌面版显示的临时地址粘贴到原浏览器确认，3 分钟内有效。只复制一次：合并历史，保留桌面版已有的单篇进度，采用浏览器的外观。原记录不删除。精品和归档跟随 `data/`，无须重复导入。
 
-   ```sh
-   python -B -X utf8 serve.py
-   ```
+**更新**：从托盘退出，备份 `data/`、`inbox/` 和自定义配置。解压新版到新目录，首次启动前复制回这些目录，或继续指向原来的 `MUSE_SHELF_DATA`。保持端口不变；如果换了位置，重新设置桌面快捷方式和开机启动。不要用两份应用同时修改同一份数据。
 
-2. 浏览器会打开 [127.0.0.1:8779](http://127.0.0.1:8779/)。若系统命令为 `python3`，请替换上面的 `python`。按 `Ctrl+C` 停止服务。
-3. 按 `/` 搜索 `IDEA_001`，切换 **蒸馏 → 图解纪要 → 原文 → 对照**。点心形加入精品，按 `Aa` 调整字体、字号和行宽。
+## 从源码运行
+
+[下载源码](https://github.com/xphaotian/muse-shelf/archive/refs/heads/main.zip) 后解压。需要 Python 3.11+ 和近期版本的 Edge 或 Chrome，无需安装第三方 Python 包、Node.js、数据库或模型服务。源码不含 EXE；[桌面构建说明](desktop/README.md)。
+
+```sh
+python -B -X utf8 serve.py
+```
+
+浏览器将打开 [127.0.0.1:8779](http://127.0.0.1:8779/)。若系统命令为 `python3`，请替换上面的 `python`。按 `Ctrl+C` 停止服务。
 
 ![图解与原文对照](docs/compare.webp)
 
@@ -64,6 +75,6 @@ python -B -X utf8 wetype_sync.py --watch  # 每 30 秒检查一次，Ctrl+C 停�
 ## 隐私、备份与许可
 
 - 仅绑定本机回环地址，供个人使用。不要暴露到公网。仅导入可信 HTML。交给外部 Agent 前检查材料和本机路径是否适合共享。
-- `data/` 和 `inbox/` 已被 Git 忽略。备份请复制整个 `data/`；阅读进度、历史和外观在当前浏览器站点存储中。不要把私人内容放到公开的 `examples/`。
+- `data/` 和 `inbox/` 已被 Git 忽略。备份请复制整个 `data/`；浏览器与桌面版分别保存阅读进度、历史和外观。桌面版的本机配置、阅读状态和日志在 `%LOCALAPPDATA%\MuseShelf\8779`（按端口区分），不包含在 `data/` 中。不要把私人内容放到公开的 `examples/`。
 - 样例引用了《反对本本主义》《实践论》《矛盾论》的**阅读笔记片段**，配以新编应用示例，并非原著全文或逐字引文。封面为本项目生成的插画。字体使用本机回退，不分发字体文件。
 - 代码按 [MIT](LICENSE) 发布。内置 Markdown 渲染器 [Marked](vendor/LICENSE.md) 保留原许可。运行测试：`python -B -m unittest discover -s tests`。
