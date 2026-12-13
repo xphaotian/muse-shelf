@@ -13,6 +13,6 @@ python -B -X utf8 desktop/build.py
 python -B -X utf8 desktop/build.py --package MuseShelf-Windows-x64.zip
 ```
 
-The initial build downloads the pinned CPython embedded distribution and Microsoft WebView2 SDK. Both archives are checked against SHA-256 before extraction. The launcher, its `.exe.config` and `runtime/` belong together. Runtime licenses ship in `runtime/LICENSE.txt`, `runtime/WebView2-LICENSE.txt` and `runtime/WebView2-NOTICE.txt`. No browser profile, SDK cache, installed fonts, local test output, or working copy of `data/` is needed to build a release. Review the tracked files before publishing; do not commit personal data.
+The initial build downloads the pinned CPython embedded distribution and Microsoft WebView2 SDK. Both archives are checked against SHA-256 before extraction. Keep the launcher, its `.exe.config`, `runtime/`, `fonts/` and other application assets together. Packaging validates both [offline fonts and their licenses](../fonts/README.md) against pinned SHA-256 hashes. Runtime licenses ship in `runtime/LICENSE.txt`, `runtime/WebView2-LICENSE.txt` and `runtime/WebView2-NOTICE.txt`. No browser profile, SDK cache, installed fonts, local test output, or working copy of `data/` is needed to build a release. Review the tracked files before publishing; do not commit personal data.
 
 发布前检查：解压至新目录，启动、重复打开、收起、唤醒、从托盘退出；确认进程退出后本机端口释放。再用独立测试数据核对导入、阅读记录、图解和归档。不要将测试数据或私人配置加入 Git。

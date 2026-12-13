@@ -1,0 +1,17 @@
+.hero-tools{position:absolute;top:19px;right:23px;display:flex;align-items:center;gap:2px;padding:4px;background:#131c1ed9;border:1px solid #ffffff26;border-radius:24px;opacity:0;transition:opacity .2s;backdrop-filter:blur(12px)}
+.hero:hover .hero-tools,.hero:focus-within .hero-tools,.hero-tools.is-held{opacity:1}
+.hero-tools button{display:grid;place-items:center;width:33px;height:33px;border-radius:50%;color:#fff8ea}
+.hero-tools button:hover,.hero-tools button[aria-pressed=true]{background:#ffffff17;color:#ffd599}
+.hero-tools button[aria-pressed=true] svg{fill:#ebc58944}
+.hero-copy h1{overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;line-height:1.24}
+.hero-copy h1.long{font-size:clamp(26px,2.35vw,39px);line-height:1.36}
+.hero-copy p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.cover-preview{overflow:hidden;border-radius:14px;background:#1f2729;aspect-ratio:2}
+.cover-preview img{display:block;object-fit:cover;width:100%;height:100%}
+.cover-form .pills{flex-wrap:wrap;margin:12px 0 18px}
+.cover-form label:not([hidden]){display:flex;gap:16px;align-items:center;color:var(--dim);margin:0 0 16px}
+#panel .cover-form input[type=range]{accent-color:var(--accent);flex:1;min-width:0}
+.cover-form button:disabled{opacity:.45;cursor:default}
+@media(hover:none){.hero-tools{opacity:1}}
+@media(max-width:620px){.hero-tools{left:12px;right:auto;top:12px;opacity:1;padding:2px}.hero-tools button{width:31px;height:31px}.hero-copy h1.long{font-size:25px}}
+@media(prefers-reduced-motion:reduce){.hero-tools{transition:none}}

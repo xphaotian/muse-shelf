@@ -10,13 +10,6 @@ Object.assign(paths,{
  clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2'
 });
 let featured=[];
-const artwork=['ridge','orbit','dawn','tide','arch','grove','layers','field','signal'];
-function poster(id){
- const samples=['IDEA_001','IDEA_002','IDEA_003','CODE_001','CODE_002','MODEL_001','MODEL_002','WRITE_001','FORM_001','LAB_001'];
- if(samples.includes(id))return artwork[samples.indexOf(id)%artwork.length];
- const n=[...id].reduce((v,ch)=>(v*31+ch.charCodeAt(0))>>>0,0);
- return artwork[n%artwork.length];
-}
 const root='/';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -25,5 +18,5 @@ const imageFile=f=>/\.(jpe?g|webp|png|gif|avif)$/i.test(f);
 const urlFor=f=>'/asset?f='+encodeURIComponent(f);
 const setting=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('muse-'+key))??fallback}catch{return fallback}};
 function save(key,v){try{localStorage.setItem('muse-'+key,JSON.stringify(v))}catch{}}
-function cover(r){return r.images[0]?urlFor(r.images[0]):'art/'+r.art+'.webp'}
+function originalCover(r){return r.images[0]?urlFor(r.images[0]):''}
 function star(){return '<img class="spark" src="mark.svg" alt="">'}

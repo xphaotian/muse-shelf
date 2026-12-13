@@ -27,7 +27,7 @@
 
 /* Keep note headings in Source Han Serif. The article title uses Yue from main.css. */
 .prose .note-card > :is(h1,h2,h3,h4){
- font-family:'Source Han Serif SC','Source Han Serif SC Heavy','思源宋体 SC',var(--song);
+ font-family:ShelfSerif,'Source Han Serif SC','思源宋体 SC',serif;
  font-weight:900;
 }
 .prose .note-card > :is(h1,h2,h3,h4),.note-card .note-field{color:var(--accent)}

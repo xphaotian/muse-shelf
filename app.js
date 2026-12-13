@@ -1,13 +1,12 @@
 'use strict';
 const app=$('#app'),input=$('#query'),doc=document.documentElement;
 function rowFor(e){
- const art=poster(e.id);
  const summary=e.card?.line||String(e.summary||e.digest||e.recapText||'').replace(/^#+\s*|[*`⭐]|^(?:这是什么|一句话讲清楚)[：:]/g,'').trim().slice(0,150);
  const name=e.topic||e.title||e.id;
  const alternate=String(e.digest||e.recapText||'').replace(/^#+\s*|[*`⭐]/gm,'').replace(/^(这是什么|一句话讲清楚)[：:]/,'').trim().slice(0,150);
  const detail=summary===name ? (alternate!==name?alternate:'') : summary;
  const tags=(e.tags||[]).map(t=>t.replace(/^#/,''));
- return {...e,title:name,art,category:e.lib,desc:detail,images:(e.assetFiles||[]).filter(imageFile),videos:(e.assetFiles||[]).filter(f=>/\.(mp4|mov|webm|m4v)$/i.test(f)),
+ return {...e,title:name,category:e.lib,desc:detail,images:(e.assetFiles||[]).filter(imageFile),videos:(e.assetFiles||[]).filter(f=>/\.(mp4|mov|webm|m4v)$/i.test(f)),
   words:[e.id,name,e.topic].join(' ').toLowerCase(),index:[e.lib,e.card?.name,e.card?.keywords,e.card?.angle,e.card?.difference,e.note,...tags,...e.labels,summary,e.raw,e.digest,e.recapText,e.transcript].join(' ').toLowerCase()};
 }
 const rows=(window.OTT_DATA?.entries||[]).map(rowFor);
@@ -25,9 +24,6 @@ function loadFull(){
 function setTone(t){doc.dataset.tone=t;frameSend({type:'wb-scheme',mode:t,tone:t});save('tone',t);$$('button[data-tone]').forEach(el=>{el.innerHTML=icon(t==='dark'?'sun':'moon',20);el.title=t==='dark'?'浅色模式':'深色模式'})}
 setTone(setting('tone','dark'));$$('[data-symbol]').forEach(el=>el.innerHTML=icon(el.dataset.symbol));
 function randomItem(arr){return arr[Math.floor(Math.random()*arr.length)]}
-function advanceFeature(){
- if(featured.length>1)state.slide=(state.slide+1)%featured.length;
-}
 function featuredBlock(){
  if(state.slide>=featured.length)state.slide=0;
  const r=records.get(featured[state.slide])||active()[0];if(!r)return '';
@@ -35,19 +31,18 @@ function featuredBlock(){
  return `<section class="hero">
  <a class="portrait" href="#read/${r.id}" aria-label="阅读${esc(r.title)}"><img src="${esc(cover(r))}" alt=""></a>
  <div class="hero-copy"><div class="label"><i></i>偶然重逢 <em>REDISCOVER</em></div>
- <h1><a href="#read/${r.id}">${heading}</a></h1><p>${esc(r.desc)}</p>
+ <h1 class="${r.title.length>16?'long':''}"><a title="${esc(r.title)}" href="#read/${r.id}">${heading}</a></h1><p>${esc(r.desc)}</p>
  <div class="go"><a class="primary" href="#read/${r.id}">开始阅读 ${icon('go',19)}</a><button data-luck>${icon('mix',17)}随机读一篇</button></div></div>
+ ${homeTools(r)}
  <div class="pager"><button data-step="-1" aria-label="上一篇推荐">${icon('prev',17)}</button><span>${two(state.slide+1)} <i></i> ${two(featured.length)}</span><button data-step="1" aria-label="下一篇推荐">${icon('next',17)}</button></div>
  </section>`;
 }
 const active=()=>rows.filter(r=>!r.archived);
 const pages={home:['漫游','DISCOVER'],library:['全部馆藏','COLLECTION'],voice:['声音','VOICE NOTES'],likes:['精品','FAVORITES'],archive:['归档','ARCHIVE'],topics:['专题','CURATED'],recent:['最近阅读','HISTORY'],media:['素材','MEDIA']};
 let topics=window.OTT_DATA?.topics||[];
-function resetFeatured(){
+function updateSources(){
  const libs=new Set(rows.map(r=>r.lib));
  sources=[...new Set(['认知','AI','GitHub','写作','设计','实验室','声音',...libs])].filter(x=>libs.has(x));
- const pool=active().sort((a,b)=>b.date.localeCompare(a.date));
- featured=pool.slice(0,5).map(r=>r.id);
 }
 resetFeatured();
 function basePool(){
@@ -69,15 +64,15 @@ function toolbar(home){
 }
 function layout(){return setting('layout-'+page,page==='voice'||page==='recent'?'list':'grid')}
 function selectRows(){
- if(page==='home')return (state.mix||rows.map(r=>r.id)).map(id=>records.get(id)).filter(r=>r&&!r.archived&&r.id!==featured[state.slide]&&(state.cat==='全部'||state.cat===r.category));
+ if(page==='home')return homeOrder.map(id=>records.get(id)).filter(r=>r&&!r.archived&&r.id!==featured[state.slide]&&(state.cat==='全部'||state.cat===r.category));
  let pool=basePool().filter(e=>(!state.lib||e.lib===state.lib)&&state.tags.every(t=>e.labels.includes(t))&&(!state.product||(state.product==='none'?!e.hasNote:e[state.product])));
  if(layout()!=='timeline'&&state.sort==='saved')return pool;
  return pool.sort((a,b)=>state.sort==='title'&&layout()!=='timeline'?a.title.localeCompare(b.title,'zh'):(state.sort==='old'?1:-1)*(a.date.localeCompare(b.date)||a.id.localeCompare(b.id)));
 }
 const textSnippet=r=>esc(r.desc);
 function tile(r,i){
- const image=cover(r),voice=r.lib==='声音';
- const media=image?`<img src="${esc(image)}" loading="${i<5?'eager':'lazy'}" alt="">`:`<div class="print p${i%4}">${voice?icon('sound',52):star()}<span>${esc(r.category)}</span></div>`;
+ const image=suppliedCover(r);
+ const media=`<img ${image?`src="${esc(image)}"`:`data-print="${esc(r.id)}"`} loading="${i<5?'eager':'lazy'}" alt="">`;
  const subtype=r.category===r.lib?'':`<i></i>${esc(r.category)}`;
  return `<a class="tile" style="--delay:${Math.min(i,7)*35}ms" href="#read/${r.id}"><div class="thumb">${media}<span class="stamp">${esc(r.id.replace('_',' · '))}</span></div>
  <div class="tile-txt"><div class="meta">${esc(r.lib)}${subtype}${badge(r)}<time>${r.date.replaceAll('-','.')}</time></div><h3><span>${esc(r.title)}</span></h3><p>${textSnippet(r)}</p></div>${r.archived&&page!=='archive'?'<small class="arch">已归档</small>':''}</a>`;
@@ -136,7 +131,7 @@ function gallery(){
  $$('nav a').forEach(el=>el.classList.toggle('active',el.hash==='#'+page));
  app.innerHTML=home?featuredBlock():`<section class="intro"><div class="label"><i></i>${en}</div><h1>${title} <span class="count"></span></h1></section>`;
  if(page==='topics'){
-  results=[];app.insertAdjacentHTML('beforeend',extractionShelf()+`<div class="collections">${topics.map((t,i)=>`<section><div class="label">${two(i+1)} / ${two(topics.length)}</div><h2>${esc(t.标题)}</h2><p>${esc(t.说明)}</p><button class="inline-extract" data-extract="${i}">从这个专题萃取 ↗</button>${t.章节.map(s=>`<h4>${esc(s.标题)}</h4>`+s.条目.map(k=>records.get(k)).filter(r=>r&&!r.archived).map(r=>{results.push(r);return `<a href="#read/${r.id}"><img src="${esc(cover(r)||'mark.svg')}" alt=""><span>${esc(r.title)}</span>${icon('up')}</a>`}).join('')).join('')}</section>`).join('')}</div>`);
+  results=[];app.insertAdjacentHTML('beforeend',extractionShelf()+`<div class="collections">${topics.map((t,i)=>`<section><div class="label">${two(i+1)} / ${two(topics.length)}</div><h2>${esc(t.标题)}</h2><p>${esc(t.说明)}</p><button class="inline-extract" data-extract="${i}">从这个专题萃取 ↗</button>${t.章节.map(s=>`<h4>${esc(s.标题)}</h4>`+s.条目.map(k=>records.get(k)).filter(r=>r&&!r.archived).map(r=>{results.push(r);return `<a href="#read/${r.id}"><img ${suppliedCover(r)?`src="${esc(suppliedCover(r))}"`:`data-print="${esc(r.id)}"`} loading="lazy" alt=""><span>${esc(r.title)}</span>${icon('up')}</a>`}).join('')).join('')}</section>`).join('')}</div>`);
  }else if(page==='media')showMedia();
  else{
   const filters=(state.product?`<button data-product="">${({none:"未蒸馏",hasNote:"已有蒸馏",hasRecap:"已有图解"})[state.product]} ×</button>`:"")+state.tags.map(t=>`<button data-tag="${esc(t)}">${esc(t)} ×</button>`).join('');
@@ -149,6 +144,7 @@ function route(){
  closeMore();panel.close();$('#photo').close();
  const [dest,id]=location.hash.slice(1).split('/');
  if(dest==='read'&&records.has(id)){
+  if(readId!==id)recordVisit(id);
   hasGallery=!!history.state?.from;readId=id;document.body.className='reading';window.scrollTo(0,0);renderReader(records.get(id));return;
  }
  hasGallery=true;readId='';document.title='灵感收藏馆';document.body.className='';
@@ -175,13 +171,18 @@ document.addEventListener('click',ev=>{
  if(el.matches('nav a,.logo')){ev.preventDefault();gotoPage(el.hash.slice(1));return}
  if(el.matches('button[data-tone]'))setTone(doc.dataset.tone==='dark'?'light':'dark');
  if(readId){readerClick(el);return}
- if(d.luck!=null){if(page==='home')advanceFeature();const pool=page==='home'?active().filter(r=>state.cat==='全部'||r.category===state.cat):results;if(pool.length)openRead(randomItem(pool).id,pool);else toast('没有可读条目');return}
+ if(d.hold!=null||d.picture!=null){
+  const id=featured[state.slide],r=records.get(id);if(!r)return;
+  if(d.picture!=null)chooseCover(r);
+  else editHome({op:Object.values(homePrefs.pins).includes(id)?'unpin':'pin',id,slot:state.slide});
+  return;
+ }
+ if(d.luck!=null){if(page==='home'){resetFeatured(true);cache()}const pool=page==='home'?active().filter(r=>state.cat==='全部'||r.category===state.cat):results;if(pool.length)openRead(randomItem(pool).id,pool);else toast('没有可读条目');return}
  if(d.step&&featured.length){state.slide=(state.slide+featured.length+Number(d.step))%featured.length;$('.hero').outerHTML=featuredBlock();fill();cache();return}
  if(d.more!=null){state.n+=24;$('#shelf').classList.add('expanded');fill();cache();return}
  if(d.mix!=null){
-  advanceFeature();
-  state.mix=active().map(r=>r.id).sort(()=>Math.random()-.5);
-  if(results.length&&selectRows()[0]?.id===results[0]?.id){const id=results[0]?.id;state.mix=state.mix.filter(x=>x!==id).concat(id)}
+  resetFeatured(true);
+  if(results.length&&selectRows()[0]?.id===results[0]?.id){const id=results[0].id;homeOrder=homeOrder.filter(x=>x!==id).concat(id)}
  }else if(d.cat!=null)state.cat=d.cat;
  else if(d.lib!=null){if(state.lib!==d.lib){state.tags=[];state.folds={}}state.lib=d.lib}
  else if(d.view){save('layout-'+page,d.view);if(d.view==='timeline'&&!['old','new'].includes(state.sort))state.sort='new'}

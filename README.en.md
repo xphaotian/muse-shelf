@@ -12,11 +12,15 @@
 
 ## Open the gallery
 
-1. On Windows 10/11 x64, **extract the entire ZIP** to a writable folder. Double-click the flame icon `灵感收藏馆.exe`. Keep the adjacent configuration file and `runtime/` folder. Python is included. Microsoft Edge WebView2 Runtime and .NET Framework 4.7.2 or newer are required. The app is unsigned; verify the source and SHA-256 checksum.
+1. On Windows 10/11 x64, **extract the entire ZIP** to a writable folder. Double-click the flame icon `灵感收藏馆.exe`. Keep the adjacent configuration file and the `runtime/` and `fonts/` folders. Python is included. Microsoft Edge WebView2 Runtime and .NET Framework 4.7.2 or newer are required. The app is unsigned; verify the source and SHA-256 checksum.
 2. The interface and examples are in Chinese. Press `/` and search for `IDEA_001`. Try **蒸馏** (insight card), **图解纪要** (visual recap), **原文** (source) and **对照** (side by side). Tap the heart to save a favorite or `Aa` to adjust typography.
 3. **×** hides the window in the tray. Open the app again to bring it back. Right-click the tray flame to sync transcripts, open the library, restart or quit (**退出收藏馆**). Launch at login and `Ctrl + Alt + M` are opt-in.
 
 **Coming from the browser?** Stop the old console server first. Right-click the tray icon → **从浏览器导入阅读记录**. Confirm in the browser you used before. If the default browser is wrong, leave its prompt unanswered and paste the temporary address shown in the desktop window into your old browser within three minutes. This one-time copy merges history, keeps existing desktop positions, and applies the browser’s appearance settings. The original stays intact. Favorites and archives live in `data/`.
+
+**Home** picks up to five unarchived articles, mixing favorites, frequent reads, longer texts, illustrated pieces and surprises. Hover at the top right of the cover to pin a slot or replace the image. Shuffling keeps pinned slots. Random reading still draws from the available articles. Missing covers get local artwork. Reframe or reset a custom cover without editing the original.
+
+**Offline typography** works without installation or network access. Article titles use locally available FangZheng QingKeBen YueSong or Lemi YueYingSong, falling back to bundled Source Han Serif SC 400. Gold headings use Source Han Serif SC 900. Body text prefers local PingFang and falls back to bundled Source Han Sans SC. Use `Aa` for Light, Regular, Medium or serif text.
 
 **Updating:** Quit from the tray and back up `data/`, `inbox/` and custom configuration. Extract the new version to a separate folder. Copy your folders back before launching, or reuse your existing `MUSE_SHELF_DATA` location. Keep the same port. Recreate shortcuts and re-enable launch at login if you move the app. Never run two copies against the same data.
 
@@ -72,6 +76,6 @@ The watcher checks every 30 seconds until `Ctrl+C`. Repeated imports update chan
 
 This is a single-user loopback service. Do not expose it to the public internet. Import only trusted HTML and check what a third-party agent can access. Git ignores `data/` and `inbox/`. Back up the entire `data/` folder. Browser and desktop reading histories, positions and appearance are separate. Desktop state and logs live under `%LOCALAPPDATA%\MuseShelf\8779` (per port), not in `data/`. Never add private material to the public `examples/` directory.
 
-The samples combine short reading-note excerpts on *Oppose Book Worship*, *On Practice* and *On Contradiction* with fictional exercises. They are not reproductions of the original essays. Covers were generated for this project. Fonts use local fallbacks.
+The samples combine short reading-note excerpts on *Oppose Book Worship*, *On Practice* and *On Contradiction* with fictional exercises. They are not reproductions of the original essays. Covers were generated for this project. The bundled Source Han fonts have separate [SIL OFL 1.1 licenses](fonts/README.md).
 
 Code: [MIT](LICENSE). The bundled [Marked renderer](vendor/LICENSE.md) retains its original license. Run tests with `python -B -m unittest discover -s tests`.

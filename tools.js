@@ -203,7 +203,7 @@ function handleTool(el,ev){
  else if(d.filterAlbum!=null){state.album=[null,'',...MINE.albums][Number(d.filterAlbum)];state.n=24;gallery()}
  else if(d.membership!=null||d.rename!=null||d.delete!=null)manageAlbum(d);
  else if(d.privacy!=null){save('private',!privateMode());checkpoint();showMenu()}
- else if(d.clear!=null){if(confirm('清除本浏览器中的阅读、搜索历史和进度？精品不受影响。')){['recent','search','positions','resume'].forEach(k=>localStorage.removeItem('muse-'+k));showMenu();if(page==='recent')gallery()}}
+ else if(d.clear!=null){if(confirm('清除本浏览器中的阅读、搜索历史和进度？精品不受影响。')){['recent','search','positions','resume','lastHero','visits'].forEach(k=>localStorage.removeItem('muse-'+k));showMenu();if(page==='recent')gallery()}}
  else if(d.export!=null)download('精品与专辑.json',JSON.stringify(MINE,null,2));
  else if(d.tags!=null)tagPanel();
  else if(d.tag!=null){if(readId)gotoPage('library',{tags:[d.tag]});else{state.tags=state.tags.includes(d.tag)?state.tags.filter(t=>t!==d.tag):[...state.tags,d.tag];state.n=24;gallery();if(panel.open)tagPanel()}}

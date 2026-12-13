@@ -1,5 +1,6 @@
 from catalog import *
 from extraction import Archive
+from home import Home
 from transfer import Transfer
 transfer = Transfer()
 import wetype_sync
@@ -10,6 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 PORT = int(os.environ.get('MUSE_SHELF_PORT','8779'))
 ORIGIN = f'http://127.0.0.1:{PORT}'
 STATE = PERSONAL/'精品.json'
+home = Home(STATE.parent)
 lock = threading.RLock()
 job = {'running':False,'step':''}
 media = {'.jpg','.jpeg','.png','.webp','.avif','.gif','.mp4','.mov','.webm','.svg','.mp3','.m4a'}
@@ -51,7 +53,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header('Content-Type',typ)
         self.send_header('Content-Length',str(size))
-        self.send_header('Cache-Control','no-store' if not typ.startswith(('image/','video/')) else 'private,max-age=300')
+        self.send_header('Cache-Control','no-store' if not typ.startswith(('image/','video/','font/')) else 'private,max-age=300')
         self.send_header('X-Content-Type-Options','nosniff')
         self.send_header('Referrer-Policy','no-referrer')
         if typ.startswith(('text/javascript','application/json')):
@@ -66,6 +68,7 @@ class Handler(BaseHTTPRequestHandler):
         if not p.is_file(): return self.send_error(404)
         size=p.stat().st_size
         typ=mimetypes.guess_type(p.name)[0] or 'application/octet-stream'
+        if p.suffix=='.woff2':typ='font/woff2'
         if p.suffix=='.js': typ='text/javascript'
         if p.suffix=='.css': typ='text/css'
         span=re.fullmatch('bytes=(\\d+)-(\\d*)',self.headers.get('Range',''))
@@ -87,6 +90,13 @@ class Handler(BaseHTTPRequestHandler):
         global cat,job
         if self.headers.get('Host')!=ORIGIN[7:]: return self.send_error(403)
         url=urlsplit(self.path);path=unquote(url.path);args=parse_qs(url.query)
+        if post and path=='/cover':
+            if self.headers.get('Origin')!=ORIGIN or self.headers.get('Content-Type')!='image/webp':return self.send_error(403)
+            n=int(self.headers.get('Content-Length',0))
+            if not 0<n<=4000000:return self.send_error(400)
+            raw=self.rfile.read(n)
+            with lock:
+                return self.reply(home.update(dict(op='cover',id=args['id'][0],revision=args['revision'][0]),cat.entries,raw))
         if post:
             if self.headers.get('Origin')!=ORIGIN or self.headers.get('Content-Type')!='application/json':return self.send_error(403)
             n=int(self.headers.get('Content-Length',0))
@@ -94,6 +104,7 @@ class Handler(BaseHTTPRequestHandler):
             if not 0<n<=limit:return self.send_error(400)
             data=json.loads(self.rfile.read(n))
             with lock:
+                if path=='/home':return self.reply(home.update(data,cat.entries))
                 if path=='/transfer':return self.reply(transfer.exchange(data))
                 if path=='/workflow':
                     if data['op']=='prompt':return self.reply({'prompt':archive.prompt(data['batchId'])})
@@ -138,8 +149,9 @@ class Handler(BaseHTTPRequestHandler):
                 refresh()
                 if path=='/revision':return self.reply({'rev':cat.rev,'archiveRev':archive.rev,'personal':personal()['revision']})
                 if path=='/changes':return self.reply(snapshot(args.get('from',[None])[0]))
-                return self.reply('window.OTT_DATA='+json.dumps(snapshot(),ensure_ascii=False)+';window.MINE='+json.dumps(personal(),ensure_ascii=False),'text/javascript')
+                return self.reply('window.OTT_DATA='+json.dumps(dict(snapshot(),home=home.read()),ensure_ascii=False)+';window.MINE='+json.dumps(personal(),ensure_ascii=False),'text/javascript')
         if path=='/full.js':return self.reply('window.OTT_FULL={};','text/javascript')
+        if path.startswith('/cover/'):return self.stream(home.image(path[7:]))
         if path=='/asset':return self.stream(cat.files[args['f'][0]])
         if path.startswith('/frame/'):
             _,_,k,name=path.split('/',3);e=cat.entries[k];folder=cat.folders[k]
@@ -152,10 +164,12 @@ class Handler(BaseHTTPRequestHandler):
             if p.is_relative_to(folder) and p.suffix.lower() in media:return self.stream(p)
         if path=='/':path='/index.html'
         p=(HERE/path[1:]).resolve()
+        if p.parent==HERE/'fonts' and p.name in ('SourceHanSerifSC-VF.otf.woff2','SourceHanSansSC-VF.otf.woff2'):
+            return self.stream(p)
         static = {'index.html','app.js','tools.js','reader.js','workflow.js','bridge.js',
-                  'design.js','main.css','gallery.css','workflow.css','mark.svg','desktop.js','flame.svg'}
+                  'design.js','main.css','gallery.css','workflow.css','mark.svg','desktop.js','home.js','prints.js','home.css'}
         if ((p.parent==HERE and p.name in static) or p==HERE/'vendor/marked.umd.js'
-                or (p.parent==HERE/'art' and p.suffix=='.webp')):
+                or (p.parent==HERE/'art' and p.suffix in ('.webp','.png'))):
             return self.stream(p)
         return self.send_error(404)
     def dispatch(self,post):

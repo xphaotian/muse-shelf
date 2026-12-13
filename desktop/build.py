@@ -48,6 +48,25 @@ def build(cache, dest):
                     *['/r:'+str(runtime/lib) for lib in libs], 'Shelf.cs'],cwd=ROOT/'desktop',check=True)
 
 
+# Only the two unmodified OFL families are distributed with the desktop app.
+FONT_FILES = {
+    'SourceHanSansSC-VF.otf.woff2': '085cc88c530b9c434165ab926f81608a55b24e60e05719f3d41340ac45d9c62f',
+    'SourceHanSerifSC-VF.otf.woff2': '3b9451444b4a3554ab061a43cb79dc11c72c0dbc381f148c56c542dca9c0a7e3',
+    'Sans-LICENSE.txt': 'fcac737e761ec63dbfbdce11030a1780161920d80315edba9c8beff1c2bac5a2',
+    'Serif-LICENSE.txt': '9ff5bb567e1b92c801fc1069e5fbf992ff8efccacb9db94e5959a5b3ba9bb903',
+}
+
+
+def verify_fonts(root):
+    for name, expected in FONT_FILES.items():
+        if sha256((root/'fonts'/name).read_bytes()).hexdigest() != expected:
+            raise ValueError('Font or license checksum mismatch: ' + name)
+    for path in root.rglob('*'):
+        if path.suffix.lower() in {'.woff2', '.woff', '.ttf', '.otf', '.ttc', '.otc', '.eot'}:
+            if path.parent != root/'fonts' or path.name not in FONT_FILES:
+                raise ValueError('Unreviewed font in release: ' + str(path))
+
+
 def package(cache, output):
     # Export the tracked commit, not a user's working tree or its live data.
     with tempfile.TemporaryDirectory() as work:
@@ -58,6 +77,7 @@ def package(cache, output):
             if any(n.split('/')[0].lower() in {'data','inbox','runtime','desktop.port'} for n in z.namelist()):
                 raise ValueError('Private or generated directory in Git export')
             z.extractall(clean)
+        verify_fonts(clean)
         subprocess.run([sys.executable,'-B',clean/'desktop/build.py','--cache',cache],check=True)
         output.parent.mkdir(parents=True,exist_ok=True)
         with zipfile.ZipFile(output,'w',compression=zipfile.ZIP_DEFLATED) as z:

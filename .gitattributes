@@ -3,3 +3,5 @@
 *.png binary
 *.bat text eol=crlf
 *.ico binary
+*.woff2 binary
+fonts/*-LICENSE.txt -text

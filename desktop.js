@@ -20,7 +20,7 @@ function desktopSetup(){
 }
 function readingSnapshot(){
  const data={};
- for(const key of ['recent','search','reader','tone','positions','private','pinned',...Object.keys(pages).map(k=>'layout-'+k)]){
+ for(const key of ['recent','search','visits','reader','tone','positions','private','pinned',...Object.keys(pages).map(k=>'layout-'+k)]){
   const v=setting(key,null);if(v!==null)data[key]=v;
  }
  return data;
@@ -38,6 +38,11 @@ function mergeReading(data){
   positions[id]=p;count++;
  }
  updates.positions=positions;
+ if(data.visits){
+  const visits={...prev.visits};
+  for(const [id,n] of Object.entries(data.visits))if(records.has(id)&&Number.isInteger(n)&&n>0)visits[id]=Math.max(visits[id]||0,Math.min(999,n));
+  updates.visits=visits;
+ }
  const r=data.reader;
  if(r&&Object.hasOwn(faceNames,r.face)&&Number.isInteger(r.size)&&r.size>=15&&r.size<=30&&[600,680,780].includes(r.width))updates.reader={face:r.face,size:r.size,width:r.width};
  if(['dark','light'].includes(data.tone))updates.tone=data.tone;

@@ -1,7 +1,14 @@
 'use strict';
 let prefs={face:'regular',size:19,width:680,...setting('reader',{})};
 let modes={},lastScroll=0;
-const faceNames={light:'苹方 Light',regular:'苹方 Regular',medium:'苹方 Medium',song:'方正清刻本悦宋'};
+const faceNames={light:'黑体 Light',regular:'黑体 Regular',medium:'黑体 Medium',song:'宋体'};
+async function nameInstalledFaces(){
+ const has=async family=>{try{return (await document.fonts.load(`400 16px ${family}`)).length>0}catch{return false}};
+ const sans=await has('PF')?'苹方':'思源黑体';
+ Object.assign(faceNames,{light:sans+' Light',regular:sans+' Regular',medium:sans+' Medium',song:await has('Yue')?'方正清刻本悦宋':await has('MoonSong')?'乐米月萤宋':'思源宋体'});
+ for(const el of $$('[data-face]'))el.textContent=faceNames[el.dataset.face];
+}
+nameInstalledFaces();
 const modeNames={full:'原文',digest:'摘录',note:'蒸馏',raw:'条目',recap:'纪要',text:'逐字稿',video:'视频',videoCompare:'视频对照'};
 const normal=s=>String(s||'').replace(/\r+\n/g,'\n').replace(/\r/g,'\n').trim();
 function markdown(raw,r){
