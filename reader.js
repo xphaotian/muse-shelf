@@ -57,7 +57,7 @@ window.addEventListener('message',ev=>{
 let progressBook={},available=[],clipIndex=0;
 const isVideoMode=k=>k==='video'||k==='videoCompare';
 function remember(){
- if(!readId||!current||!$('.prose'))return;
+ if(!readId||!current||!$('.prose')||Quotes.previewing())return;
  const text=$('.article-text'),video=$('#movie');
  const position=progressBook[current]={y:scrollY};
  if(document.body.classList.contains('split'))position.text=text?.scrollTop||0;
@@ -170,6 +170,7 @@ function changeMode(key,hit=null){
  }
  if(hit?.q&&!framed)highlight(body,hit.q,hit.hit);
  lastScroll=scrollY;readingProgress();document.body.classList.remove('down');
+ QuoteReader.refresh();
 }
 function dock(){return `<div id="dock"><button data-dock title="切换知识库">${icon('books',21)}</button><aside><div class="dock-head"><button data-shelf>全部馆藏 ${icon('up',15)}</button><button data-pin title="固定导航" aria-pressed="${pin}">${icon('pin',16)}</button><button data-collapse title="收起">${icon('x',16)}</button></div><div id="libraries"><div class="dock-links"><button data-page="home">${icon('compass',16)}漫游</button><button data-page="likes">${icon('heart',16)}精品</button></div>${sources.map(s=>`<button data-library="${esc(s)}">${esc(s)}<small>${active().filter(r=>r.lib===s).length}</small></button>`).join('')}</div><div id="dock-list"></div></aside></div>`}
 function closeDock(){clearTimeout(dockTimer);$('#dock')?.classList.remove('open')}
@@ -197,6 +198,7 @@ async function renderReader(r){
  <div class="prose"></div><div class="finish">${star()}${pager}<button data-return>${icon('back')} 返回馆藏</button></div></article>
  <aside class="read-side"><button popovertarget="settings" title="阅读外观" class="type">Aa</button><button data-focus title="专注模式">${icon('focus')}</button><span id="percent"></span><button data-top title="回到开头">${icon('top')}</button></aside></div>${settingsPanel()}<div id="mobile-list" popover></div>`;
  applyPrefs();changeMode(initial,hit?.k?hit:null);
+ if(hit?.quote)Quotes.reveal(hit.quote);
  const box=$('#dock');if(pin&&innerWidth>1000)showDock(dockLib);
  box.onmouseenter=()=>{clearTimeout(dockTimer);if(matchMedia('(hover:hover)').matches&&!box.classList.contains('open'))dockTimer=setTimeout(()=>showDock(''),180)};
  box.onmouseleave=()=>{clearTimeout(dockTimer);if(!pin&&!box.contains(document.activeElement))dockTimer=setTimeout(closeDock,320)};

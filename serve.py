@@ -1,6 +1,10 @@
 from catalog import *
 from extraction import Archive
 from home import Home
+from project_store import ProjectStore
+from atelier import AtelierStore
+from muse_index import MuseIndex
+from quotes_store import QuoteStore
 from transfer import Transfer
 transfer = Transfer()
 import wetype_sync
@@ -12,6 +16,10 @@ PORT = int(os.environ.get('MUSE_SHELF_PORT','8779'))
 ORIGIN = f'http://127.0.0.1:{PORT}'
 STATE = PERSONAL/'精品.json'
 home = Home(STATE.parent)
+projects = ProjectStore(STATE.parent)
+atelier = AtelierStore(STATE.parent)
+index = MuseIndex(STATE.parent)
+quotes = QuoteStore(DATA / '金句', STATE.parent)
 lock = threading.RLock()
 job = {'running':False,'step':''}
 media = {'.jpg','.jpeg','.png','.webp','.avif','.gif','.mp4','.mov','.webm','.svg','.mp3','.m4a'}
@@ -100,10 +108,19 @@ class Handler(BaseHTTPRequestHandler):
         if post:
             if self.headers.get('Origin')!=ORIGIN or self.headers.get('Content-Type')!='application/json':return self.send_error(403)
             n=int(self.headers.get('Content-Length',0))
-            limit=8000000 if path=='/transfer' else 2000000
+            limit={'/transfer':8000000,'/atelier':24000000,'/bundle':16000000}.get(path,2000000)
             if not 0<n<=limit:return self.send_error(400)
             data=json.loads(self.rfile.read(n))
+            if path=='/projects':return self.reply(projects.handle(data))
+            if path=='/atelier':return self.reply(atelier.handle(data))
+            if path=='/bundle':
+                body=projects.bundle(data,cat.files,atelier)
+                self.headers_for(len(body),'application/zip',extra={'Content-Disposition':'attachment; filename="muse.zip"'})
+                self.wfile.write(body)
+                return
+            if path=='/find':return self.reply(index.handle(data,cat,quotes,archive))
             with lock:
+                if path=='/quotes':return self.reply(quotes.update(data))
                 if path=='/home':return self.reply(home.update(data,cat.entries))
                 if path=='/transfer':return self.reply(transfer.exchange(data))
                 if path=='/workflow':
@@ -141,7 +158,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_error(404)
         if path=='/desktop-info':
             return self.reply(dict(root=str(HERE),library=str(BASE),pid=os.getpid()))
+        if path.startswith('/atelier/'):return self.stream(atelier.file(path[9:]))
         if path=='/health':return self.reply('muse')
+        if path=='/quotes':
+            with lock:return self.reply(quotes.snapshot(args.get('from',[None])[0]))
         if path=='/status':return self.reply(job)
         if path=='/personal':return self.reply(personal())
         if path in ('/revision','/data.js','/changes'):
@@ -166,8 +186,11 @@ class Handler(BaseHTTPRequestHandler):
         p=(HERE/path[1:]).resolve()
         if p.parent==HERE/'fonts' and p.name in ('SourceHanSerifSC-VF.otf.woff2','SourceHanSansSC-VF.otf.woff2'):
             return self.stream(p)
-        static = {'index.html','app.js','tools.js','reader.js','workflow.js','bridge.js',
-                  'design.js','main.css','gallery.css','workflow.css','mark.svg','desktop.js','home.js','prints.js','home.css'}
+        if p in (HERE/'README.md',HERE/'README.en.md',HERE/'docs/upgrade-3.0.md',HERE/'docs/upgrade-3.0.en.md') and p.is_file():
+            return self.reply(read(p),'text/plain')
+        static = {'index.html','验收清单.html','app.js','tools.js','reader.js','workflow.js','bridge.js',
+                  'design.js','main.css','gallery.css','workflow.css','mark.svg','desktop.js','home.js','prints.js','home.css','quotes.js','quotes.css','quote-reader.js','quote-reader.css',
+                  'projects.js','desk.js','desk.css','edition.js','edition.css','atelier.css','atelier.js'}
         if ((p.parent==HERE and p.name in static) or p==HERE/'vendor/marked.umd.js'
                 or (p.parent==HERE/'art' and p.suffix in ('.webp','.png'))):
             return self.stream(p)

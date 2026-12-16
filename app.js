@@ -38,7 +38,7 @@ function featuredBlock(){
  </section>`;
 }
 const active=()=>rows.filter(r=>!r.archived);
-const pages={home:['漫游','DISCOVER'],library:['全部馆藏','COLLECTION'],voice:['声音','VOICE NOTES'],likes:['精品','FAVORITES'],archive:['归档','ARCHIVE'],topics:['专题','CURATED'],recent:['最近阅读','HISTORY'],media:['素材','MEDIA']};
+const pages={home:['漫游','DISCOVER'],library:['全部馆藏','COLLECTION'],voice:['声音','VOICE NOTES'],likes:['精品','FAVORITES'],quotes:['金句','QUOTES'],archive:['归档','ARCHIVE'],topics:['专题','CURATED'],recent:['最近阅读','HISTORY'],media:['素材馆','ATELIER'],projects:['项目','PROJECTS'],talk:['对谈','CONVERSATIONS'],sources:['检索来源','SOURCES'],document:['文档','DOCUMENT'],edition:['私人出版','EDITION']};
 let topics=window.OTT_DATA?.topics||[];
 function updateSources(){
  const libs=new Set(rows.map(r=>r.lib));
@@ -124,15 +124,21 @@ function fill(){
  }).join('');
  const empty=state.lib||state.product||state.tags.length?'没有同时满足条件的内容 <button data-reset>清除筛选</button>':({voice:'把微信输入法导出的逐字稿放进 inbox/ 下的独立文件夹，再点「同步录音」。',likes:'在喜欢的文章上点一下 ♡，就能在这里重读。',archive:'手动归档和专题萃取已纳入的文章会出现在这里。',recent:'还没有阅读记录。'}[page]||'这里暂时没有内容');
  $('#shelf').innerHTML=`<div class="tiles ${view} ${view==='timeline'?'list':''}">${body}</div>`+(!results.length?`<div class="empty">${empty}</div>`:view!=='timeline'&&results.length>state.n?'<button class="more" data-more>加载更多</button>':page==='home'?`<a class="more" href="#library">全部 ${active().length} 条馆藏 ${icon('go')}</a>`:'');
+ if(page==='home')Quotes.home();
  if($('.count'))$('.count').textContent=`${results.length} 条`;
 }
 function gallery(){
  const home=page==='home';const [title,en]=pages[page];
  $$('nav a').forEach(el=>el.classList.toggle('active',el.hash==='#'+page));
+ if(page==='quotes'){results=[];Quotes.render();cache();return}
  app.innerHTML=home?featuredBlock():`<section class="intro"><div class="label"><i></i>${en}</div><h1>${title} <span class="count"></span></h1></section>`;
  if(page==='topics'){
   results=[];app.insertAdjacentHTML('beforeend',extractionShelf()+`<div class="collections">${topics.map((t,i)=>`<section><div class="label">${two(i+1)} / ${two(topics.length)}</div><h2>${esc(t.标题)}</h2><p>${esc(t.说明)}</p><button class="inline-extract" data-extract="${i}">从这个专题萃取 ↗</button>${t.章节.map(s=>`<h4>${esc(s.标题)}</h4>`+s.条目.map(k=>records.get(k)).filter(r=>r&&!r.archived).map(r=>{results.push(r);return `<a href="#read/${r.id}"><img ${suppliedCover(r)?`src="${esc(suppliedCover(r))}"`:`data-print="${esc(r.id)}"`} loading="lazy" alt=""><span>${esc(r.title)}</span>${icon('up')}</a>`}).join('')).join('')}</section>`).join('')}</div>`);
- }else if(page==='media')showMedia();
+ }else if(['media','projects','talk','sources','document','edition'].includes(page)){
+  results=[];
+  const draw={media:()=>Atelier.render(),projects:Projects.render,talk:Desk.sourcesPage,sources:Desk.sourcesPage,document:Desk.documentPage,edition:()=>Edition.render()};
+  draw[page]();
+ }
  else{
   const filters=(state.product?`<button data-product="">${({none:"未蒸馏",hasNote:"已有蒸馏",hasRecap:"已有图解"})[state.product]} ×</button>`:"")+state.tags.map(t=>`<button data-tag="${esc(t)}">${esc(t)} ×</button>`).join('');
   app.insertAdjacentHTML('beforeend',(page==='likes'?albumsBar():'')+(filters?`<div class="pills">${filters}<button data-extract="filter">萃取 ↗</button></div>`:'')+toolbar(home)+'<section id="shelf"></section>');fill();
@@ -143,6 +149,7 @@ function cache(){if(!readId)history.replaceState({...state,y:scrollY},'')}
 function route(){
  closeMore();panel.close();$('#photo').close();
  const [dest,id]=location.hash.slice(1).split('/');
+ Quotes.route(dest);
  if(dest==='read'&&records.has(id)){
   if(readId!==id)recordVisit(id);
   hasGallery=!!history.state?.from;readId=id;document.body.className='reading';window.scrollTo(0,0);renderReader(records.get(id));return;
@@ -161,11 +168,14 @@ function openRead(id,pool=results,hit=null){
 }
 function gotoPage(name,extra={}){remember();cache();history.pushState(extra,'','#'+name);route()}
 function move(delta){sequence=sequence.filter(k=>records.has(k));const id=sequence[sequence.indexOf(readId)+delta];if(id)openRead(id,sequence.map(k=>records.get(k)))}
-input.addEventListener('click',()=>searchPanel());
-input.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='/'){e.preventDefault();e.stopPropagation();searchPanel()}});
+input.addEventListener('click',()=>{if(page!=='quotes'||readId)searchPanel()});
+input.addEventListener('keydown',e=>{if(page==='quotes'&&!readId)return;if(e.key==='Enter'||e.key==='/'){e.preventDefault();e.stopPropagation();searchPanel()}});
 document.addEventListener('click',ev=>{
  const el=ev.target.closest('a,button');if(!el)return;
  const d=el.dataset;
+ if(d.projectArticle!=null){const r=records.get(readId);if(r)Projects.add(Projects.article(r,current));return}
+ if(d.projectBatch){const b=OTT_DATA.batches.find(x=>x.batchId===d.projectBatch);if(b)Projects.add(Projects.extract(b));return}
+ if(d.keepImage!=null){const img=$('#stage img');if(img){const a=shown[picture];Atelier.collect(img.getAttribute('src'),a.r.id);$('#photo').close()}return}
  if(handleWorkflow(el,ev)||handleTool(el,ev))return;
  if(el.matches('a[href^="#read/"]')&&!ev.ctrlKey&&!ev.metaKey){ev.preventDefault();openRead(el.hash.split('/')[1]);return}
  if(el.matches('nav a,.logo')){ev.preventDefault();gotoPage(el.hash.slice(1));return}
@@ -194,7 +204,8 @@ document.addEventListener('click',ev=>{
 });
 document.addEventListener('change',ev=>{if(ev.target.id==='sort'){state.sort=ev.target.value;state.n=24;if(layout()==='timeline'&&state.sort==='title'){save('layout-'+page,'list');gallery()}else fill();cache()}});
 document.addEventListener('keydown',ev=>{
- if(ev.isComposing)return;
+ if(ev.isComposing||ev.defaultPrevented)return;
+ if($('dialog[open]:not(#panel):not(#photo)'))return;
  if(ev.key==='Escape'&&hideRelation()){ev.preventDefault();return}
  if($('#photo').open){if(ev.key.startsWith('Arrow'))viewStep(ev.key==='ArrowLeft'?-1:1);return}
  if(panel.open){panelKeys(ev);return}
@@ -203,7 +214,7 @@ document.addEventListener('keydown',ev=>{
  if(ev.key==='Escape'&&$(':popover-open'))return;
  if(ev.key==='Escape'&&$('#dock.open')){closeDock();return}
  if(ev.target.matches('input,textarea,select')&&ev.target!==input)return;
- if(ev.key==='/'||((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='k')){ev.preventDefault();searchPanel();return}
+ if(ev.key==='/'||((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='k')){ev.preventDefault();if(!readId&&page==='quotes')input.focus();else searchPanel();return}
  if(!readId)return;
  if(ev.key==='Escape'){if(document.body.classList.contains('focus'))document.body.classList.remove('focus');else leaveReader()}
  if(!ev.altKey&&!ev.ctrlKey&&!ev.metaKey&&['ArrowLeft','ArrowRight'].includes(ev.key))move(ev.key==='ArrowLeft'?-1:1);

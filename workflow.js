@@ -73,7 +73,7 @@ function batchPage(id){
  document.title=b.topic+' · 专题萃取';
  app.style.setProperty('--fs',prefs.size+'px');app.style.setProperty('--measure',prefs.width+'px');app.dataset.font=prefs.face;
  app.innerHTML=`<article class="report sheet"><button data-batch-back>${icon('back',16)} 返回</button><div class="label">专题萃取　/　${esc(b.topic)}</div><h1>${esc(b.question)}</h1><p>${b.created}　·　已选 ${b.selectedIds.length} 篇${done?`　·　纳入 ${b.includedIds.length} 篇`:''}</p>
- ${done?`<div class="prose">${markdown(b.body,{images:[]})}</div><h2>来源与贡献</h2>${b.contributions.map(c=>`<section>${source(c.id)}<p>${esc(c.contribution)}</p><small>${esc(c.locator)}</small></section>`).join('')}
+ ${done?`<div class="prose">${markdown(b.body,{images:[]})}</div><button data-project-batch="${id}">加入项目</button><h2>来源与贡献</h2>${b.contributions.map(c=>`<section>${source(c.id)}<p>${esc(c.contribution)}</p><small>${esc(c.locator)}</small></section>`).join('')}
  ${b.skipped.length?`<h3>未纳入</h3>${b.skipped.map(s=>`<p>${source(s.id)} · ${esc(s.reason)}</p>`).join('')}`:''}
  ${b.undone?'<small>本批归档已撤销</small>':`<button data-reverse="${id}">撤销本批归档</button>`}`:`<p role="status">${pending?esc(b.issue):'已取消，不会自动归档。'}</p>${pending?`<div class="batch-controls"><button class="primary" data-task="${id}">复制萃取提示词</button><button data-recheck>重新检查</button><button data-cancel-task="${id}">取消任务</button></div>`:''}<h2>本批来源</h2>${b.selectedIds.map(k=>`<section>${source(k)}</section>`).join('')}`}</article>`;
  if(done){
@@ -120,6 +120,7 @@ function applySnapshot(x){
  for(const a of rows)a.archived=!!x.reasons?.[a.id]?.length;
  resetFeatured();
  if(readId){if(!x.entries&&current)updateReader(old,oldModes);return}
+ if(['projects','edition','document','talk','sources','media'].includes(page))return;
  const y=scrollY;
  if(page==='extract')batchPage(location.hash.split('/')[1]);else gallery();
  scrollTo(0,y);cache();
@@ -138,6 +139,7 @@ let polling=false;
 async function watchNow(){
  if(polling||document.hidden||panel.open||$('#photo').open||writing)return;
  polling=true;
+ Quotes.poll();
  try{
   const x=await api('revision');
   if(x.personal!==MINE.revision&&!writing){window.MINE=await api('personal');refreshLikes()}

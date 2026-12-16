@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3.0 验收清单 · 灵感收藏馆</title>
+<link rel="stylesheet" href="main.css"><link rel="icon" href="mark.svg">
+<style>
+main{width:min(94%,900px);margin:58px auto 100px}h1{font:42px var(--title);margin:14px 0}p,small{color:var(--dim);font-size:14px;line-height:1.8}.links{display:flex;gap:14px;flex-wrap:wrap;margin:22px 0 34px}.links a{color:var(--accent)}.case{display:grid;grid-template-columns:52px 1fr auto;gap:10px 14px;padding:18px 8px;border-top:1px solid var(--line);align-items:start}.id{color:var(--accent);font:18px Chip,monospace}.case p{margin:7px 0 0}.case label{white-space:nowrap;cursor:pointer;font-size:13px}.case input{accent-color:var(--accent)}#status{position:sticky;top:10px;z-index:2;padding:12px 16px;border:1px solid var(--line);border-radius:15px;background:var(--surface);box-shadow:var(--shadow);color:var(--accent)}@media(max-width:620px){main{margin-top:25px}.case{grid-template-columns:40px 1fr}.case>div:last-child{grid-column:2}}
+</style>
+</head>
+<body><main>
+<div class="label"><i></i>灵感收藏馆　/　3.0</div>
+<h1>升级验收</h1>
+<p>这是公开版的无私人数据验收清单。示例编号以当前示例馆藏为准；涉及真实资料时，只使用隔离数据，不执行迁移、全量蒸馏或测试性归档。</p>
+<div class="links"><a href="README.md">中文说明</a><a href="README.en.md">English guide</a><a href="docs/upgrade-3.0.md">功能边界与升级说明</a><a href="docs/upgrade-3.0.en.md">English 3.0 guide</a></div>
+<div id="status"></div><section id="list"></section>
+</main><script>
+const checks=[
+ ['A01','用示例馆藏搜索一个标题、正文词和金句。','命中可预览，点击后能回到对应阅读位置。'],
+ ['A02','添加一个临时 Markdown/TXT 目录，再搜索并打开文件。','只读索引建立成功；移除来源不删除原文件。'],
+ ['A03','在正文选一段文字，收为金句，再从金句回到来源。','金句保存到待整理；原句和出处仍然可见。'],
+ ['A04','打开素材馆，筛选格式，选两件素材并排查看。','图片可预览；窄屏没有横向溢出。'],
+ ['A05','新建项目，加入文章、选段或素材，预览四种资料范围。','可看到交付文本和粗略 token 数；ZIP 只含勾选内容。'],
+ ['A06','编一份私人选集，导出 Markdown 与离线 HTML。','HTML 可离线打开；浏览器打印可另存为 PDF。'],
+ ['A07','交给 Agent 之前查看单篇蒸馏/图解提示词。','提示词使用仓库内技能路径或实际安装路径，不自动执行、不归档。'],
+ ['A08','在隔离数据中模拟成功专题萃取、失败和批次撤销。','只有实际纳入且校验成功的来源归档。失败和未纳入不归档。'],
+ ['A09','添加一份有分段和说话人标题的测试对谈，用两个关键词检索。','可定位原话，选择片段加入项目。移除目录后原文件保留。'],
+ ['A10','在素材馆多选两张图，加入同一项目两次。','重复素材会跳过。打包前取消勾选一张，ZIP 里仅附选中的图片。'],
+ ['A11','选一句金句制作海报并导出。','PNG 能独立打开，原文保持不变。'],
+ ['A12','在全部馆藏按标签筛选，再打开原文。','标签只用于检索和筛选，文章标签随本地 Markdown 文件维护。']
+];
+const key='muse-public-acceptance-v1',state=JSON.parse(localStorage.getItem(key)||'{}'),root=document.querySelector('#list');
+for(const [id,step,expect] of checks){const row=document.createElement('article');row.className='case';row.innerHTML='<span class="id">'+id+'</span><div>'+step+'<p>'+expect+'</p></div><label><input type="checkbox"> 通过</label>';const box=row.querySelector('input');box.checked=!!state[id];box.onchange=()=>{state[id]=box.checked;localStorage.setItem(key,JSON.stringify(state));update()};root.append(row)}
+function update(){const done=checks.filter(([id])=>state[id]).length;document.querySelector('#status').textContent=done+' / '+checks.length+' 已完成'}update();
+</script></body></html>

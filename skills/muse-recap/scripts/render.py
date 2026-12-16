@@ -1,5 +1,9 @@
+# Embedded Python's ._pth omits the script directory.
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from muse import *
-import diagrams
+import diagrams,editorial
 from html import escape as esc
 from urllib.parse import quote
 import argparse
@@ -54,6 +58,7 @@ def block(b,i,row,src):
     return f'<section><h2><em>{i:02}</em>{head}</h2><div class="body">{body}</div></section>'
 
 def build(row,d,rows):
+    if "chapters" in d:return editorial.build(row,d,rows)
     loc=verify(row,d,8);s=source(row)[0];key=row['id'];style=choose(d,rows);d['style']=style
     note,meta,_,_=targets(row);mh=sha(meta.read_bytes()) if status(row)['note'] else ''
     check(d.get('noteHash','')==mh,'蒸馏已变更或未引用，使用 muse.py 编号 读取 noteHash')
@@ -75,7 +80,7 @@ def build(row,d,rows):
 
 if __name__=='__main__':
     ap=argparse.ArgumentParser();ap.add_argument('id');ap.add_argument('draft');g=ap.add_mutually_exclusive_group();g.add_argument('--publish',action='store_true');g.add_argument('--preview');args=ap.parse_args()
-    rows=catalog();r=rows[args.id];html,d=build(r,load(args.draft),rows);print(args.id,STYLES[d['style']],len(html))
+    rows=catalog();r=rows[args.id];html,d=build(r,load(args.draft),rows);print(args.id,(STYLES|editorial.THEMES)[d['style']],len(html))
     if args.publish:
         _,_,a,b=targets(r);publish(r,[(b,dump(d)),(a,html)])
     elif args.preview:

@@ -22,6 +22,6 @@
      }
    }
  });
- addEventListener('keydown',e=>{if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&['ArrowLeft','ArrowRight'].includes(e.key)&&!e.target.closest('input,textarea,select,video')&&!document.querySelector('.lightbox.on'))send({move:e.key==='ArrowLeft'?-1:1});if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'||e.key==='/'){e.preventDefault();send({search:true})}});
+ addEventListener('keydown',e=>{if(e.isComposing||e.target.isContentEditable||e.target.closest?.('input,textarea,select'))return;if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&['ArrowLeft','ArrowRight'].includes(e.key)&&!e.target.closest('input,textarea,select,video')&&!document.querySelector('.lightbox.on'))send({move:e.key==='ArrowLeft'?-1:1});if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'||e.key==='/'){e.preventDefault();send({search:true})}});
  send({heads:headings.map(x=>x.innerText),ready:true});
 })();

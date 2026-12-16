@@ -1,4 +1,4 @@
 interface:
-  display_name: "画画吧 2.0 · 灵感图解"
-  short_description: "从原文选择天平、阶段曲线或人物故事等图形，配合九套版式生成离线纪要"
-  default_prompt: "用 $muse-recap 读完选中条目的原文，选一张能讲清关键关系的主图，生成离线图解纪要。"
+  display_name: "画画吧 3.0 · 阅读版"
+  short_description: "重构文章和录音中的场景、案例与证据，生成支持练习的离线图解纪要"
+  default_prompt: "请用 $muse-recap 阅读原文，用其中最有辨识度的细节重构一份图解纪要。"

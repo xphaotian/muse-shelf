@@ -5,7 +5,7 @@ description: 用于灵感收藏馆的单篇蒸馏、全量逐篇重蒸馏、认�
 
 # 灵感蒸馏
 
-在 Muse Shelf 仓库内直接使用。若单独复制安装，须先将 `MUSE_SHELF_ROOT` 设为本地仓库绝对路径；`MUSE_SHELF_DATA` 与工作台一致，默认是仓库内的 `data/`。不要改 `examples/`。
+在 Muse Shelf 仓库内直接使用。若单独复制安装，须先将 `MUSE_SHELF_ROOT` 设为本地仓库绝对路径；`MUSE_SHELF_DATA` 与工作台一致，默认是仓库内的 `data/`。不要改 `examples/`。Windows 桌面包可以用项目根目录下的 `runtime/python.exe` 代替命令里的 python。
 
 把每一次收藏当成一个独立视角。让读者用 15–30 秒说清「这篇多告诉我什么，下次遇到什么事能用」。保留可追溯的灵感来源，提供学习线索。个人结论归用户自己写，不能把作者或模型的看法署成用户认知。
 

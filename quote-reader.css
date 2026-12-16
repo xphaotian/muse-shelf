@@ -1,0 +1,43 @@
+/* Paint the text in place. No inline wrappers, line-height or layout changes. */
+::highlight(muse-quotations){
+ text-decoration:underline solid #e1b468a8 1px;
+ text-underline-offset:.22em;
+}
+:root[data-tone=light] ::highlight(muse-quotations){text-decoration-color:#ab701885}
+::highlight(muse-quotation-target){background-color:#e9b95e42}
+
+.qr-tools{
+ position:fixed;z-index:18;display:flex;align-items:center;
+ max-width:calc(100vw - 20px);padding:4px;gap:2px;
+ border-radius:24px;border:1px solid var(--line);color:var(--text);
+ background:var(--surface);background:color-mix(in srgb,var(--surface) 94%,transparent);
+ backdrop-filter:blur(16px);box-shadow:var(--shadow);
+ font:400 13px/1.5 var(--sans);user-select:none;
+ animation:qr-enter .14s ease-out;
+}
+.qr-tools button{border-radius:20px;gap:6px;padding:7px 11px;outline-offset:1px}
+.qr-tools button:first-child{background:var(--tint);color:var(--accent)}
+.qr-tools button:first-child::before{content:'”';font:700 22px/1 Georgia,serif;height:12px}
+.qr-tools button:last-child{color:var(--dim)}
+.qr-tools button:is(:hover,:focus-visible){background:var(--hi);color:var(--accent)}
+.qr-tools button:first-child:is(:hover,:focus-visible){background:var(--accent);color:var(--ink)}
+@keyframes qr-enter{from{opacity:0;transform:translateY(3px)}}
+@media(max-width:360px){.qr-tools button{padding-inline:8px}}
+@media(pointer:coarse){.qr-tools button{min-height:40px}}
+@media(prefers-reduced-motion:reduce){.qr-tools{animation:none}}
+
+#settings .qr-setting{border-top:1px solid var(--line);padding:12px 0 0}
+#settings .qr-setting button{width:36px;height:21px;border-radius:18px;padding:2px;justify-content:start;background:var(--hi)}
+#settings .qr-setting button::after{
+ content:'';width:15px;height:15px;border-radius:50%;background:var(--dim);transition:transform .18s;
+}
+#settings .qr-setting [aria-checked=true]{background:var(--accent)}
+#settings .qr-setting [aria-checked=true]::after{transform:translateX(15px);background:var(--ink)}
+
+#panel.qr-dialog{width:min(540px,94vw)}
+.qr-list button{
+ width:100%;display:grid;justify-content:stretch;text-align:left;gap:6px;
+ white-space:normal;overflow-wrap:anywhere;padding:16px 0;
+ border-top:1px solid var(--line);font:400 19px/1.65 var(--song);
+}
+.qr-list small{color:var(--dim);font:400 13px/1.5 var(--sans)}

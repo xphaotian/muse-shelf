@@ -32,7 +32,72 @@ class Shelf(unittest.TestCase):
             self.assertTrue(Path(result['source']).is_relative_to(self.data))
         self.command('-c', 'from catalog import Catalogue; c=Catalogue(); '
                      'assert len(c.entries)==10 and not any(e["archived"] for e in c.entries.values())')
+        sample = json.loads(self.command('skills/muse-recap/scripts/muse.py','IDEA_002'))
+        self.assertTrue(sample['recap'] and not sample['note'])
         self.assertFalse((self.data/'个人数据').exists())
+
+    def test_recap3_publish_and_legacy_compatibility(self):
+        self.command('catalog.py')
+        skill = ROOT/'skills/muse-recap'
+        script = skill/'scripts/muse.py'
+        render = skill/'scripts/render.py'
+        key = 'IDEA_001'
+        entry = json.loads(self.command(script, 'read', key, '0', '8000').splitlines()[0])
+        folder = Path(entry['folder'])
+        self.assertTrue(folder.is_relative_to(self.data))
+        page = folder/'纪要.html'
+        plan = folder/'蒸馏/图解.json'
+        meta = folder/'蒸馏/认知.json'
+        sources = [Path(entry['source']), meta, meta.with_name('蒸馏.md')]
+        before = {p: p.read_bytes() for p in sources + [page, plan]}
+        self.command(render, key, plan)  # legacy blocks
+        example = skill/'references/example.json'
+        draft = json.loads(example.read_text('utf8'))
+        for field in ('id','sourceHash','noteHash'):
+            self.assertEqual(draft[field], entry[field])
+        self.command(render, key, example, '--preview', self.data.parent/'preview.html')
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+        self.command(render, key, example, '--publish')
+        result = json.loads(plan.read_text('utf8'))
+        self.assertEqual((result['renderer'],result['schema']), ('3.0','muse.recap/1'))
+        self.assertEqual(result['htmlHash'], hashlib.sha256(page.read_bytes()).hexdigest())
+        self.assertEqual(result['noteHash'], entry['noteHash'])
+        self.assertIn('class="mod practice"', page.read_text('utf8'))
+        self.assertTrue(json.loads(self.command(script, key))['recap'])
+        history, = (folder/'蒸馏/历史').iterdir()
+        for p in (page, plan):
+            self.assertEqual((history/p.name).read_bytes(), before[p])
+        for p in sources:
+            self.assertEqual(p.read_bytes(), before[p])
+        self.command('-c', 'from catalog import Catalogue; e=Catalogue().entries["IDEA_001"]; '
+                     'assert e["hasRecap"] and not e["archived"] and not e["recapStale"]')
+        self.assertFalse((self.data/'个人数据').exists())
+
+    def test_recap3_unavailable_note_and_bad_evidence(self):
+        self.command('catalog.py')
+        skill = ROOT/'skills/muse-recap'
+        script = skill/'scripts/muse.py'
+        key = 'IDEA_001'
+        info = json.loads(self.command(script, key))
+        folder = Path(info['folder'])
+        self.assertTrue(folder.is_relative_to(self.data))
+        (folder/'蒸馏/认知.json').rename(self.data.parent/'held.json')
+        entry = json.loads(self.command(script, key))
+        self.assertFalse(entry['note'])
+        self.assertEqual(entry['noteHash'], '')
+        draft = json.loads((skill/'references/example.json').read_text('utf8'))
+        draft['noteHash'] = ''
+        saved = [folder/'纪要.html', folder/'蒸馏/图解.json']
+        original = [p.read_bytes() for p in saved]
+        path = self.data.parent/'draft.json'
+        path.write_text(json.dumps(draft), 'utf8')
+        self.command(skill/'scripts/render.py', key, path)
+        for field, invalid in [('evidence', ['引用并不存在于这篇原文。'] * 3), ('noteHash', info['noteHash'])]:
+            path.write_text(json.dumps({**draft, field: invalid}), 'utf8')
+            proc = subprocess.run([sys.executable, '-B', '-X', 'utf8', skill/'scripts/render.py',
+                                   key, path, '--publish'], cwd=ROOT, env=self.env, capture_output=True)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertEqual([p.read_bytes() for p in saved], original)
 
     def test_voice_sync(self):
         folder = self.inbox/'01_2026-06-01_Sample'
