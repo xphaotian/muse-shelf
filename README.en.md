@@ -39,6 +39,8 @@
 
 Choose **素材** in the main navigation. The gallery adapts to your window. Reading width stays under the Aa control.
 
+![Muse Visual showing the project's public illustrations in the AI library](docs/visual.png)
+
 - Each direct subfolder of `data/图片素材/` is a reference board. Drag in images and videos, file them from 采集箱 (inbox), or link one picture to several boards. The heart marks a favorite independently. Use 收进素材馆 in the article image viewer to add one picture or its whole set.
 - Numbered pictures such as `Forest (1).webp` and `Forest (2).webp` form a set. A matching Markdown file supplies its caption. The first picture’s caption can be shared. Hover at the right edge for text and SREF codes. Pin the panel, scroll tall images or compare two side by side.
 - The optional Inspiration Collector browser extension works independently. In 画板与目录, grant access to the 图片素材 folder and enable 采集到画板. Ordinary downloads stay separate. Without permission, move the entire group containing `muse.json` from `Downloads/灵感收集器-画板待搬入/图片素材/` into your board. The active gallery checks for changes about every six seconds.
@@ -72,7 +74,7 @@ python -B -X utf8 serve.py         # Full edition
 python -B -X utf8 serve_visual.py  # Or standalone on 127.0.0.1:8789
 ```
 
-Open [127.0.0.1:8779](http://127.0.0.1:8779/) if necessary. Use `python3` if needed. Stop with `Ctrl+C`.
+Open [Shelf on port 8779](http://127.0.0.1:8779/) or [Visual on port 8789](http://127.0.0.1:8789/). Use `python3` if needed. Stop with `Ctrl+C`.
 
 ![An illustrated explanation beside the original article](docs/compare.webp)
 
