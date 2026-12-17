@@ -143,15 +143,15 @@ def exercise(t,url,base):
         pen=ImageDraw.Draw(im);pen.ellipse((165,85,250,170),fill='#efd29b')
         for j in range(9):pen.ellipse((-90-j*10,s[1]//2+j*15,840+j*10,s[1]*2),outline='#ddd2a4',width=2)
         im.save(path);pictures.append(path)
-    wait('.atelier');t.set_input_files('.atelier input[type=file]',pictures)
+    wait('.atelier[data-space=ref]');t.set_input_files('.atelier input[type=file]',pictures)
+    click('.at-picker .primary')
     t.wait_for_function("document.querySelectorAll('.at-card').length>=4")
-    click('[data-at=scope][data-value=local]')
     t.wait_for_function("document.querySelectorAll('.at-card').length===4")
     t.select_option('[data-at-field=format]','png')
     assert t.locator('.at-card').count()==4
     photo('media');compact('media')
-    click('.at-preview');t.fill('.at-reason textarea','安静的金色线条')
-    t.fill('.at-new input','留白');click('[data-at=add-album]');click('[data-at=save]')
+    click('.at-preview');click('.at-ear');t.fill('.at-reason textarea','安静的金色线条')
+    click('[data-at=save]')
     t.wait_for_timeout(330)
     if not t.locator('dialog[open] [data-at=project]').count(): click('.at-preview')
     click('dialog[open] [data-at=project]');click('[data-dest="0"]');wait('[data-visit-project]')
@@ -181,7 +181,7 @@ def exercise(t,url,base):
         assert len(z.namelist())==2 and z.namelist()[1].startswith('media/')
         text=z.read('任务资料.md').decode('utf8')
         assert '空白' in text and '用听众熟悉的场景' not in text and str(base) not in text
-    print('PASS image import, gallery, album, project persistence, full vs excerpt, ZIP with local image')
+    print('PASS image import, gallery, saved note, project persistence, full vs excerpt, ZIP with local image')
     click('#panel [data-close]');click('[data-pj=book]')
     wait('.ed-entry');wait('dialog.ed-dialog',state='hidden');photo('book')
     assert '空白' in dl('[data-ed=md]','md').read_text('utf-8-sig')
@@ -212,10 +212,7 @@ def run():
         if not (app/'desktop.port').exists():
             skill=app/'skills/muse-recap'
             env['MUSE_SHELF_ROOT']=str(app)
-            python=exe if exe.is_file() else sys.executable
-            subprocess.run([python,'-B','-X','utf8',app/'skills/muse-distill/scripts/note.py','IDEA_001',
-                            root/'data/library/认知/assets/IDEA_001/蒸馏/认知.json'],env=env,cwd=app,check=True,stdout=subprocess.PIPE)
-            subprocess.run([python,'-B','-X','utf8',skill/'scripts/render.py','IDEA_001',
+            subprocess.run([sys.executable,'-B','-X','utf8',skill/'scripts/render.py','IDEA_001',
                             skill/'references/example.json','--publish'],env=env,cwd=app,check=True)
         proc=subprocess.Popen([exe if exe.is_file() else sys.executable,'-B','-X','utf8','serve.py','--quiet'],cwd=app,env=env)
         url='http://127.0.0.1:'+port+'/'

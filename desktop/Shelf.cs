@@ -11,13 +11,21 @@ using System.Runtime.InteropServices;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
+#if MUSE_VISUAL
+[assembly:System.Reflection.AssemblyTitle("灵感素材馆 · Muse Visual")]
+#else
 [assembly:System.Reflection.AssemblyTitle("灵感收藏馆 · Muse Shelf")]
-[assembly:System.Reflection.AssemblyVersion("1.1.0.0")]
+#endif
+[assembly:System.Reflection.AssemblyVersion(Shelf.Release + ".0.0")]
+[assembly:System.Reflection.AssemblyInformationalVersion(Shelf.Release)]
 
-sealed class Shelf : Form {
-    const string Title = "灵感收藏馆";
+sealed partial class Shelf : Form {
+    public const string Release = "3.4";
     static readonly string Root = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
-    static readonly string PortFile = Path.Combine(Root, "desktop.port");
+#if !MUSE_VISUAL
+    const string Title = "灵感收藏馆";
+    const uint HotkeyLetter = 'M';
+#endif
     static int port;
     static string origin, profile, instance;
     static readonly JavaScriptSerializer Json = new JavaScriptSerializer();
@@ -45,13 +53,18 @@ sealed class Shelf : Form {
     [STAThread] static void Main(string[] args){
         SetProcessDPIAware(); Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
         try {
-            string env = Environment.GetEnvironmentVariable(File.Exists(PortFile)?"MUSE_PORT":"MUSE_SHELF_PORT");
-            port = int.Parse(env ?? (File.Exists(PortFile)?File.ReadAllText(PortFile).Trim():"8779"));
+#if MUSE_VISUAL
+            ConfigureVisual();
+            Directory.CreateDirectory(profile);
+#else
+            string env = Environment.GetEnvironmentVariable("MUSE_SHELF_PORT");
+            port = int.Parse(env ?? "8779");
             if(port<1 || port>65535)throw new Exception("端口设置不正确。");
             origin="http://127.0.0.1:"+port;
             instance="MuseShelf-"+port;
             profile=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"MuseShelf",port.ToString());
             Directory.CreateDirectory(profile);
+#endif
             bool owner;
             using(var wake=new EventWaitHandle(false,EventResetMode.AutoReset,"Local\\"+instance,out owner)){
                 if(!owner){
@@ -70,10 +83,19 @@ sealed class Shelf : Form {
                     Application.Run();notice.Unregister(null);
                 }
             }
-            if(restart)Process.Start(Application.ExecutablePath);
+            if(restart){
+#if MUSE_VISUAL
+                Process.Start(new ProcessStartInfo(Application.ExecutablePath){UseShellExecute=false,WorkingDirectory=Root});
+#else
+                Process.Start(Application.ExecutablePath);
+#endif
+            }
         } catch(Exception e){Log(e.ToString());MessageBox.Show("启动失败，请检查是否已完整解压。\n"+e.Message,Title);}
     }
     static void Log(string text){
+#if MUSE_VISUAL
+        if(profile==null)return;
+#endif
         try{lock(logLock){var f=Path.Combine(profile,"desktop.log");
             if(File.Exists(f)&&new FileInfo(f).Length>512000){File.Copy(f,f+".old",true);File.WriteAllText(f,"");}
             File.AppendAllText(f,DateTime.Now+"  "+text+Environment.NewLine);}}
@@ -86,12 +108,16 @@ sealed class Shelf : Form {
         Size=new Size(Math.Min(1350,Screen.PrimaryScreen.WorkingArea.Width),Math.Min(900,Screen.PrimaryScreen.WorkingArea.Height));
         loading.Dock=DockStyle.Fill; loading.TextAlign=ContentAlignment.MiddleCenter;
         loading.Font=new Font("Microsoft YaHei UI",16);loading.ForeColor=Color.FromArgb(235,197,137);
+#if MUSE_VISUAL
+        loading.Text="灵 感 素 材 馆\n\nM U S E   V I S U A L";
+#else
         loading.Text="灵 感 收 藏 馆\n\nM U S E   S H E L F";
+#endif
         view.Dock=DockStyle.Fill;view.DefaultBackgroundColor=BackColor;Controls.Add(view);Controls.Add(loading);loading.BringToFront();
         tray.Icon=Icon;tray.Text=Title+" · 正在启动";tray.ContextMenuStrip=menu;
         tray.MouseClick+=(s,e)=>{if(e.Button==MouseButtons.Left)Reveal();};
         splash.Tick+=delegate{splash.Stop();if(!background)Reveal();};
-        ReadState(); BuildMenu(); tray.Visible=true;
+        Chrome(); ReadState(); BuildMenu(); tray.Visible=true;
     }
     void ReadState(){
         try{
@@ -113,10 +139,10 @@ sealed class Shelf : Form {
     }
     void ToggleHotkey(){
         if(hotkey){UnregisterHotKey(Handle,1);hotkey=false;}
-        else if(!(hotkey=RegisterHotKey(Handle,1,0x4003,77)))MessageBox.Show("Ctrl + Alt + M 已被占用。",Title);
+        else if(!(hotkey=RegisterHotKey(Handle,1,0x4003,HotkeyLetter)))MessageBox.Show("Ctrl + Alt + "+(char)HotkeyLetter+" 已被占用。",Title);
     }
     protected override void WndProc(ref Message msg){
-        if(msg.Msg==0x312)Reveal();base.WndProc(ref msg);
+        if(Borders(ref msg))return;if(msg.Msg==0x312)Reveal();base.WndProc(ref msg);
     }
     void Reveal(){
         if(quitting)return; background=false;
@@ -132,12 +158,19 @@ sealed class Shelf : Form {
         item.Click+=delegate{try{action();}catch(Exception e){Log(e.ToString());MessageBox.Show(e.Message,Title);}};menu.Items.Add(item);
     }
     void BuildMenu(){
-        menu.Items.Clear();Item("打开收藏馆",Reveal);
+        menu.Items.Clear();
+#if MUSE_VISUAL
+        Item("打开素材馆",Reveal);
+        Item("刷新素材馆",()=>Run("location.reload()"),ready);
+        Item("打开素材库目录",OpenVisualLibrary,ready);
+#else
+        Item("打开收藏馆",Reveal);
         Item("同步微信录音",()=>Run("syncVoice()"),ready);
         Item("刷新知识库",()=>Run("watchNow()"),ready);
         Item("打开知识库目录",()=>{if(!Directory.Exists(library))throw new DirectoryNotFoundException("知识库目录不可用");Process.Start(library);},ready);
         menu.Items.Add(new ToolStripSeparator());
         Item("从浏览器导入阅读记录…",()=>Run("importReading()"),ready);
+#endif
         Item("在浏览器中打开",()=>Process.Start(origin+"/"),ready);
         Item("开机启动",()=>{
             if(File.Exists(startupLink))File.Delete(startupLink);
@@ -147,13 +180,19 @@ sealed class Shelf : Form {
                 lnk.WorkingDirectory=Root;lnk.Arguments="--tray";lnk.Save();
             } BuildMenu();
         },true,File.Exists(startupLink));
-        Item("快捷唤醒  Ctrl + Alt + M",()=>{ToggleHotkey();SaveState();BuildMenu();},true,hotkey);
+        Item("快捷唤醒  Ctrl + Alt + "+(char)HotkeyLetter,()=>{ToggleHotkey();SaveState();BuildMenu();},true,hotkey);
         menu.Items.Add(new ToolStripSeparator());
-        Item("重新启动",()=>Quit(true)); Item("退出收藏馆",()=>Quit(false));
+        Item("重新启动",()=>Quit(true));
+#if MUSE_VISUAL
+        Item("退出素材馆",()=>Quit(false));
+#else
+        Item("退出收藏馆",()=>Quit(false));
+#endif
     }
     async void Run(string script){
         Reveal();try{await view.ExecuteScriptAsync(script);}catch(Exception ex){Log(ex.Message);}
     }
+#if !MUSE_VISUAL
     async Task<Info> Probe(){
         try{
             var req=(HttpWebRequest)WebRequest.Create(origin+"/desktop-info");req.Proxy=null; req.AllowAutoRedirect=false;
@@ -181,6 +220,7 @@ sealed class Shelf : Form {
             throw new Exception("无法启动本地馆藏。请检查知识库目录，或先关闭占用端口 "+port+" 的旧窗口。");
         library=info.library;
     }
+#endif
     static void External(string url){
         Uri uri;if(Uri.TryCreate(url,UriKind.Absolute,out uri)&&(uri.Scheme=="https"||uri.Scheme=="http")){
             try{Process.Start(uri.AbsoluteUri);}catch(Exception ex){Log(ex.Message);}
@@ -197,13 +237,24 @@ sealed class Shelf : Form {
             core.WebMessageReceived+=(s,e)=>{
                 if(!e.Source.StartsWith(origin+"/",StringComparison.Ordinal))return;
                 string key;try{key=e.TryGetWebMessageAsString();}catch(ArgumentException){return;}
+                Native(key);
+#if !MUSE_VISUAL
                 if(key!=null && System.Text.RegularExpressions.Regex.IsMatch(key,"^[a-f0-9]{32}$"))External(origin+"/#transfer/"+key);
+#endif
             };
             core.NavigationStarting+=(s,e)=>{if(!e.Uri.StartsWith(origin+"/",StringComparison.Ordinal)){e.Cancel=true;if(e.IsUserInitiated)External(e.Uri);}};
             core.NavigationCompleted+=(s,e)=>{
                 if(quitting)return;
-                if(!e.IsSuccess){if(!ready)Failed(new Exception("阅读页面无法加载。"));return;}
-                splash.Stop();loading.Hide();view.Show();ready=true;tray.Text=Title;BuildMenu();if(!background && !Visible)Reveal();else if(Visible)view.Focus();
+                if(!e.IsSuccess){
+#if MUSE_VISUAL
+                    if(!ready)Failed(new Exception("素材馆页面无法加载。"));
+#else
+                    if(!ready)Failed(new Exception("阅读页面无法加载。"));
+#endif
+                    return;
+                }
+                splash.Stop();loading.Hide();view.Show();ready=true;
+                tray.Text=Title+" "+Release;BuildMenu();if(!background && !Visible)Reveal();else if(Visible)view.Focus();
             };
             core.Navigate(origin+"/");
         }catch(Exception e){if(!quitting)Failed(e);}
@@ -216,7 +267,11 @@ sealed class Shelf : Form {
     protected override void OnFormClosing(FormClosingEventArgs e){
         if(!quitting && e.CloseReason==CloseReason.UserClosing){
             e.Cancel=true;background=true;SaveState();Hide();
-            if(ready)view.ExecuteScriptAsync("checkpoint();document.querySelectorAll('video,audio').forEach(m=>m.pause())");
+            if(ready)view.ExecuteScriptAsync(
+#if !MUSE_VISUAL
+                "checkpoint();"+
+#endif
+                "document.querySelectorAll('video,audio').forEach(m=>m.pause())");
             return;
         }
         base.OnFormClosing(e);if(!quitting)Quit(false);
@@ -224,10 +279,23 @@ sealed class Shelf : Form {
     async void Quit(bool again){
         if(closing)return;closing=true;quitting=true;restart=again;splash.Stop();
         SaveState();if(hotkey)UnregisterHotKey(Handle,1);
+#if !MUSE_VISUAL
         try{if(ready)await Task.WhenAny(view.ExecuteScriptAsync("checkpoint()"),Task.Delay(1500));}catch(Exception e){Log(e.Message);}
+#endif
         Hide();view.Dispose();tray.Text=Title+" · 正在结束服务";
         if(server!=null){
-            try{server.StandardInput.Close();await Task.Run(()=>server.WaitForExit());}
+            try{
+                server.StandardInput.Close();
+#if MUSE_VISUAL
+                await Task.Run(()=>{
+                    if(server.WaitForExit(330000))return;
+                    try{server.Kill();}catch(InvalidOperationException){if(!server.HasExited)throw;}
+                    server.WaitForExit();
+                });
+#else
+                await Task.Run(()=>server.WaitForExit());
+#endif
+            }
             catch(Exception e){Log(e.Message);}server.Dispose();
         }
         tray.Visible=false;tray.Dispose();menu.Dispose();splash.Dispose();Application.ExitThread();

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN" data-tone="dark" data-edition="visual">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>灵感素材馆</title>
+  <link rel="icon" href="art/flame.png">
+  <link rel="stylesheet" href="main.css">
+  <link rel="stylesheet" href="atelier.css">
+  <link rel="stylesheet" href="responsive.css">
+  <link rel="stylesheet" href="visual-board.css">
+  <link rel="stylesheet" href="video-cards.css">
+  <link rel="stylesheet" href="video-viewer.css">
+  <link rel="stylesheet" href="visual.css">
+</head>
+<body>
+  <main id="app" class="wrap"></main>
+  <div id="visual-settings" hidden>
+    <button type="button" id="visual-more" aria-label="外观与偏好" aria-expanded="false" aria-controls="visual-pop">···</button>
+    <div id="visual-pop" hidden>
+      <div class="at-preferences">
+        <button data-option="tone">外观 <small></small></button>
+        <button data-option="wheel">看图滚轮 <small></small></button>
+        <button data-option="showEmpty" role="switch">显示空画板 <i aria-hidden="true"></i></button>
+      </div>
+      <button id="visual-path" title="复制素材所在文件夹">复制素材目录</button>
+    </div>
+  </div>
+  <script src="visual-board.js"></script>
+  <script src="video-cards.js"></script>
+  <script src="video-viewer.js"></script>
+  <script src="atelier.js"></script>
+  <script src="visual.js"></script>
+</body>
+</html>

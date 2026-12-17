@@ -1,12 +1,21 @@
-# Muse Shelf · 灵感收藏馆
+# Muse Shelf 3.4 · 灵感收藏馆
 
-[简体中文](README.md) · [Version 3.0 guide](docs/upgrade-3.0.en.md) · [Acceptance checklist](验收清单.html) · [Examples](examples/library) · [Agent skills](skills)
+[简体中文](README.md) · [3.4 changes and upgrade guide](docs/upgrade-3.4.en.md) · [Muse Visual guide](灵感素材馆使用说明.md#english) · [Acceptance checklist](验收清单.html) · [Examples](examples/library) · [Agent skills](skills)
 
 > **On the surface, a refined, quiet private gallery of inspiration that invites you to wander. Behind it, a local knowledge system that different agents can keep maintaining, organizing and distilling.**
 >
 > Distillation makes each article worth keeping. The Visual Recap skill (画画吧) makes each one easier to understand.
 
-[**Download for Windows x64**](https://github.com/xphaotian/muse-shelf/releases/latest/download/MuseShelf-Windows-x64.zip) · [Release notes & checksum](https://github.com/xphaotian/muse-shelf/releases/latest) · [Run from source](#run-from-source)
+## Choose one download · Windows x64
+
+| What you want to do | Download 3.4 | After extraction, open |
+| --- | --- | --- |
+| Read, highlight, build projects and collect images and videos | [Muse Shelf · Full](https://github.com/xphaotian/muse-shelf/releases/download/v3.4/MuseShelf-Windows-x64.zip) | `灵感收藏馆.exe` |
+| Organize visual references and your own AI creations | [Muse Visual · Standalone](https://github.com/xphaotian/muse-shelf/releases/download/v3.4/MuseVisual-Windows-x64.zip) | `灵感素材馆.exe` |
+
+**Muse Shelf already includes the visual boards.** Muse Visual runs on its own, without the article index. They use separate storage by default. Both portable packages include Python and offline fonts. The interface is in Chinese.
+
+[Release notes and SHA-256](https://github.com/xphaotian/muse-shelf/releases/tag/v3.4) · [Upgrade from 3.0](docs/upgrade-3.4.en.md) · [Run from source](#run-from-source)
 
 ![Muse Shelf home](docs/home.webp)
 
@@ -18,13 +27,26 @@
 
 **Coming from the browser?** Stop the old console server first. Right-click the tray icon → **从浏览器导入阅读记录**. Confirm in the browser you used before. If the default browser is wrong, leave its prompt unanswered and paste the temporary address shown in the desktop window into your old browser within three minutes. This one-time copy merges history, keeps existing desktop positions, and applies the browser’s appearance settings. The original stays intact. Favorites and archives live in `data/`.
 
-**Try 3.0.** Open the home menu → 验收与反馈 for a local checklist. In a project, select only the materials you need, then preview the handoff and approximate token count. Local paths are opt-in.
+**Try 3.4.** Open the home menu → 验收与反馈 for a local checklist. In a project, select only the materials you need, then preview the handoff and approximate token count. Local paths are opt-in.
 
 **Home** picks up to five unarchived articles, mixing favorites, frequent reads, longer texts, illustrated pieces and surprises. Hover at the top right of the cover to pin a slot or replace the image. Shuffling keeps pinned slots. Random reading still draws from the available articles. Missing covers get local artwork. Reframe or reset a custom cover without editing the original.
 
 **Offline typography** works without installation or network access. Article titles use locally available FangZheng QingKeBen YueSong or Lemi YueYingSong, falling back to bundled Source Han Serif SC 400. Gold headings use Source Han Serif SC 900. Body text prefers local PingFang and falls back to bundled Source Han Sans SC. Use `Aa` for Light, Regular, Medium or serif text.
 
 **Updating:** Quit from the tray and back up `data/`, `inbox/` and custom configuration. Extract the new version to a separate folder. Copy your folders back before launching, or reuse your existing `MUSE_SHELF_DATA` location. Keep the same port. Recreate shortcuts and re-enable launch at login if you move the app. Never run two copies against the same data.
+
+## 3.4 · Visual boards, AI assets and Markdown editing
+
+Choose **素材** in the main navigation. The gallery adapts to your window. Reading width stays under the Aa control.
+
+- Each direct subfolder of `data/图片素材/` is a reference board. Drag in images and videos, file them from 采集箱 (inbox), or link one picture to several boards. The heart marks a favorite independently. Use 收进素材馆 in the article image viewer to add one picture or its whole set.
+- Numbered pictures such as `Forest (1).webp` and `Forest (2).webp` form a set. A matching Markdown file supplies its caption. The first picture’s caption can be shared. Hover at the right edge for text and SREF codes. Pin the panel, scroll tall images or compare two side by side.
+- The optional Inspiration Collector browser extension works independently. In 画板与目录, grant access to the 图片素材 folder and enable 采集到画板. Ordinary downloads stay separate. Without permission, move the entire group containing `muse.json` from `Downloads/灵感收集器-画板待搬入/图片素材/` into your board. The active gallery checks for changes about every six seconds.
+- 局部收藏 saves a PNG with a link back to its source. Select several pictures for 情绪板 (moodboard), arrange them, choose reference roles, copy the brief and export a PNG. Visual matching uses local color and composition analysis.
+- AI 资产库 stores your images and videos in `data/AI资产库/`. Record the model, prompt and notes. Playback depends on available codecs. Replace `data` with your configured data folder when using `MUSE_SHELF_DATA`. Back up both media folders and the personal data folder.
+- Hover to preview a video, click to loop it and scroll between videos. Save a frame as a cover or add it to a moodboard. Mark a clip with I / O. Copy a storyboard brief or shot analysis prompt. MP4 export, embedded poster extraction and fallback playback require optional FFmpeg and FFprobe. See the [visual guide](灵感素材馆使用说明.md#english).
+- Deleting a local asset moves the source file to the Windows Recycle Bin after confirmation. Ctrl+Z restores the last batch while the app is running. Use 隐藏素材 to hide an item without moving it.
+- Use the brush under Aa to edit formatted Markdown directly. Changes write to the source after about one second of inactivity. Use Ctrl+S to save immediately or 历史 for the last ten backups. Compare conflicting versions before saving. Library backups live in `个人数据/.md-editor-backups/`. For files opened through the browser’s optional file picker, history stays in that browser’s local site data.
 
 ## From collecting to reuse
 
@@ -46,7 +68,8 @@ Quick captures live in `data/金句/金句待整理.md`. Select one or two regis
 [Download the source ZIP](https://github.com/xphaotian/muse-shelf/archive/refs/heads/main.zip) and extract it. Use Python 3.11+ and a recent Edge or Chrome. No pip packages, Node.js, database or model account required. Source archives do not contain an EXE; see the [desktop build notes](desktop/README.md).
 
 ```sh
-python -B -X utf8 serve.py
+python -B -X utf8 serve.py         # Full edition
+python -B -X utf8 serve_visual.py  # Or standalone on 127.0.0.1:8789
 ```
 
 Open [127.0.0.1:8779](http://127.0.0.1:8779/) if necessary. Use `python3` if needed. Stop with `Ctrl+C`.
@@ -95,4 +118,4 @@ This is a single-user loopback service. Do not expose it to the public internet.
 
 The samples combine short reading-note excerpts on *Oppose Book Worship*, *On Practice* and *On Contradiction* with fictional exercises. They are not reproductions of the original essays. Covers were generated for this project. The bundled Source Han fonts have separate [SIL OFL 1.1 licenses](fonts/README.md).
 
-Code: [MIT](LICENSE). The bundled [Marked renderer](vendor/LICENSE.md) retains its original license. Run tests with `python -B -m unittest discover -s tests`.
+Code: [MIT](LICENSE). Bundled [Marked, ProseMirror, DOMPurify, KaTeX and highlight.js](vendor/) retain their own licenses. Run tests with `python -B -m unittest discover -s tests`.

@@ -2,24 +2,24 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3.0 验收清单 · 灵感收藏馆</title>
+<title>3.4 验收清单 · 灵感收藏馆</title>
 <link rel="stylesheet" href="main.css"><link rel="icon" href="mark.svg">
 <style>
 main{width:min(94%,900px);margin:58px auto 100px}h1{font:42px var(--title);margin:14px 0}p,small{color:var(--dim);font-size:14px;line-height:1.8}.links{display:flex;gap:14px;flex-wrap:wrap;margin:22px 0 34px}.links a{color:var(--accent)}.case{display:grid;grid-template-columns:52px 1fr auto;gap:10px 14px;padding:18px 8px;border-top:1px solid var(--line);align-items:start}.id{color:var(--accent);font:18px Chip,monospace}.case p{margin:7px 0 0}.case label{white-space:nowrap;cursor:pointer;font-size:13px}.case input{accent-color:var(--accent)}#status{position:sticky;top:10px;z-index:2;padding:12px 16px;border:1px solid var(--line);border-radius:15px;background:var(--surface);box-shadow:var(--shadow);color:var(--accent)}@media(max-width:620px){main{margin-top:25px}.case{grid-template-columns:40px 1fr}.case>div:last-child{grid-column:2}}
 </style>
 </head>
 <body><main>
-<div class="label"><i></i>灵感收藏馆　/　3.0</div>
+<div class="label"><i></i>灵感收藏馆　/　3.4</div>
 <h1>升级验收</h1>
 <p>这是公开版的无私人数据验收清单。示例编号以当前示例馆藏为准；涉及真实资料时，只使用隔离数据，不执行迁移、全量蒸馏或测试性归档。</p>
-<div class="links"><a href="README.md">中文说明</a><a href="README.en.md">English guide</a><a href="docs/upgrade-3.0.md">功能边界与升级说明</a><a href="docs/upgrade-3.0.en.md">English 3.0 guide</a></div>
+<div class="links"><a href="README.md">中文说明</a><a href="README.en.md">English guide</a><a href="docs/upgrade-3.4.md">功能边界与升级说明</a><a href="docs/upgrade-3.4.en.md">English 3.4 guide</a></div>
 <div id="status"></div><section id="list"></section>
 </main><script>
 const checks=[
  ['A01','用示例馆藏搜索一个标题、正文词和金句。','命中可预览，点击后能回到对应阅读位置。'],
  ['A02','添加一个临时 Markdown/TXT 目录，再搜索并打开文件。','只读索引建立成功；移除来源不删除原文件。'],
  ['A03','在正文选一段文字，收为金句，再从金句回到来源。','金句保存到待整理；原句和出处仍然可见。'],
- ['A04','打开素材馆，筛选格式，选两件素材并排查看。','图片可预览；窄屏没有横向溢出。'],
+ ['A04','导入两张样图到素材馆，筛选格式，选两件素材并排查看。','图片可预览；窄屏没有横向溢出。'],
  ['A05','新建项目，加入文章、选段或素材，预览四种资料范围。','可看到交付文本和粗略 token 数；ZIP 只含勾选内容。'],
  ['A06','编一份私人选集，导出 Markdown 与离线 HTML。','HTML 可离线打开；浏览器打印可另存为 PDF。'],
  ['A07','交给 Agent 之前查看单篇蒸馏/图解提示词。','提示词使用仓库内技能路径或实际安装路径，不自动执行、不归档。'],
@@ -27,9 +27,26 @@ const checks=[
  ['A09','添加一份有分段和说话人标题的测试对谈，用两个关键词检索。','可定位原话，选择片段加入项目。移除目录后原文件保留。'],
  ['A10','在素材馆多选两张图，加入同一项目两次。','重复素材会跳过。打包前取消勾选一张，ZIP 里仅附选中的图片。'],
  ['A11','选一句金句制作海报并导出。','PNG 能独立打开，原文保持不变。'],
- ['A12','在全部馆藏按标签筛选，再打开原文。','标签只用于检索和筛选，文章标签随本地 Markdown 文件维护。']
+ ['A12','在全部馆藏按标签筛选，再打开原文。','标签只用于检索和筛选，文章标签随本地 Markdown 文件维护。'],
+ ["B01", "在漫游页缩放窗口，最大化后还原", "导航、封面和卡片两侧对齐，超宽屏增加列数。阅读行宽仍由 Aa 控制。"],
+ ["B02", "在隔离目录放入两张图片和一段视频，打开我的画板", "每个一级文件夹对应一个画板，普通文章配图和视频不会自动混入。"],
+ ["B03", "用收集器的「采集到画板」保存一组配图，也试一次普通下载", "画板接收主动采集的图片和可选文案。普通下载保持独立。"],
+ ["B04", "采集箱选一张图收入画板，再关联另一画板", "分拣后离开采集箱。两个画板共享同一原图，点心形才加入精品。"],
+ ["B05", "搜索 SREF 或文案，切换单张和套图", "默认逐张展示。悬停展开文案，能固定、复制参数，取消固定后离开可收起。"],
+ ["B06", "打开长图，再选两张并排查看", "可纵向滚动、缩放、按原始尺寸查看，并可开启同步滚动。"],
+ ["B07", "从长图框选一块，保存到练习画板", "新图能从详情回到原图，原图内容不变。"],
+ ["B08", "多选图片制作情绪板，调整顺序和参考用途", "可复制说明、导出 PNG，另存到 AI 资产库后仍能找到提示词。"],
+ ["B09", "给 AI 资产库导入一张图和一段短片", "两类作品可以筛选，填写模型与提示词后，刷新仍可搜到。"],
+ ["B10", "打开练习文章中的配图，先选一张，再收整组", "只有主动选择的图加入画板，并能回到原文。"],
+ ["B11", "在临时副本中点 Aa 下的画笔，试加粗、高亮、分栏", "直接在排版后的正文中编辑，停笔后自动保存。可从历史恢复上一份内容。"],
+ ["B12", "用两个窗口编辑同一份练习文档", "较晚保存的一方收到冲突提示，可以对比版本，另一方的修改不会被静默覆盖。"],
+ ["C01", "用独立素材馆打开空目录，创建画板，拖入练习图和两个视频", "只出现素材馆与 AI 资产库，退出重启后还能看到文件。"],
+ ["C02", "预览视频并单击播放，滚动切换，再点留白", "视频自动循环，滚轮跳过图片，留白能关闭查看器。"],
+ ["C03", "截帧后回到视频，设置封面，按 I 和 O 收藏片段", "回到原时刻，封面和片段能在刷新后找回。未安装 FFmpeg 时仍可保存标记。"],
+ ["C04", "在本地测试画板删除一张可丢弃的副本，按 Ctrl+Z", "确认后源文件到回收站，撤销后返回原位。同名文件不被覆盖。"],
+ ["C05", "把窗口最大化再还原，切换明暗模式", "标题栏与背景一致，窗口不遮挡任务栏，点击还原后尺寸稳定。"]
 ];
-const key='muse-public-acceptance-v1',state=JSON.parse(localStorage.getItem(key)||'{}'),root=document.querySelector('#list');
+const key='muse-public-acceptance-v3.4',state=JSON.parse(localStorage.getItem(key)||'{}'),root=document.querySelector('#list');
 for(const [id,step,expect] of checks){const row=document.createElement('article');row.className='case';row.innerHTML='<span class="id">'+id+'</span><div>'+step+'<p>'+expect+'</p></div><label><input type="checkbox"> 通过</label>';const box=row.querySelector('input');box.checked=!!state[id];box.onchange=()=>{state[id]=box.checked;localStorage.setItem(key,JSON.stringify(state));update()};root.append(row)}
 function update(){const done=checks.filter(([id])=>state[id]).length;document.querySelector('#status').textContent=done+' / '+checks.length+' 已完成'}update();
 </script></body></html>

@@ -1,0 +1,18 @@
+#visual-settings{position:relative;margin-left:1px;flex:none}
+#visual-more{width:34px;height:34px;border-radius:50%;font-size:18px;letter-spacing:.09em}
+#visual-more:is(:hover,[aria-expanded=true]){background:var(--surface);color:var(--accent)}
+#visual-pop{position:absolute;right:0;top:calc(100% + 10px);z-index:22;width:min(245px,87vw);box-shadow:var(--shadow);padding:10px;border:1px solid var(--line);background:var(--surface);border-radius:16px}
+#visual-pop button{font:14px/1.5 var(--sans);padding:10px 12px;color:var(--text);background:transparent}
+#visual-pop button:hover{background:var(--hi)}
+#visual-pop small{color:var(--dim)}
+#visual-path{width:100%;justify-content:flex-start;margin-top:6px;border-top:1px solid var(--line);white-space:normal;word-break:break-all}
+#app .at-head .at-actions{min-width:0}
+#app .at-actions .at-search{min-width:165px}
+@media(max-width:600px){
+  #app .at-actions{width:100%;flex-wrap:wrap}
+  #app .at-actions .at-search{flex:1 0 100%;width:100%;max-width:none}
+  #visual-settings{margin-left:auto}
+  #app .at-spaces{flex-wrap:wrap;gap:9px}
+  #app .at-spaces button[aria-pressed=true]{font-size:26px}
+  #app .at-head .at-actions .at-import{padding-inline:12px}
+}

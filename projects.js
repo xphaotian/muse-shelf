@@ -107,6 +107,7 @@ window.Projects=(()=>{
       ${p.source?'<button data-pj="folder">关联目录 ↗</button>':''}
       <button data-pj="note">写想法</button>
       <button data-pj="search">${icon('search',15)} 找资料</button>
+      <button data-pj="mood">情绪板</button>
       <button data-pj="book">编选集</button>
       <button data-pj="pack" class="primary">整理资料包 ${icon('go',16)}</button>
      </div></div>
@@ -171,6 +172,7 @@ window.Projects=(()=>{
   if(op==='search')return searchPanel();
   if(op==='note')return note();
   if(op==='pack')return pack();
+  if(op==='mood')return Atelier.mood(chosen());
   if(op==='book')return Edition.book({title:project.title,items:chosen()});
   if(!x||!['remove','up','down'].includes(op))return;
   if(op==='remove'&&!confirm('从项目移除此项及摘录？不会删除原始文件。'))return;

@@ -31,7 +31,7 @@ document.addEventListener('pointerover',e=>{
 });
 document.addEventListener('pointerout',e=>{
  if(e.pointerType==='mouse'&&moreOpen()&&e.target.closest(moreArea)&&!e.relatedTarget?.closest?.(moreArea)){
-  clearTimeout(moreTimer);moreTimer=setTimeout(closeMore,700);
+  clearTimeout(moreTimer);moreTimer=setTimeout(closeMore,300);
  }
 });
 document.addEventListener('pointerdown',e=>{if(moreOpen()&&!e.target.closest(moreArea))closeMore()});
@@ -86,8 +86,16 @@ function tagPanel(){
  const pool=basePool().filter(r=>!state.lib||r.lib===state.lib);
  modal('筛选馆藏',`<div class="pills">${[['','全部状态'],['none','未蒸馏'],['hasNote','已有蒸馏'],['hasRecap','已有图解']].map(([v,t])=>`<button data-product="${v}" ${pressed(v,state.product)}>${t}</button>`).join('')}</div><p>多选时，显示同时拥有这些标签的内容。标签由本地维护文件和 Agent 管理。</p><div class="pills">${OTT_DATA.tags.map(t=>[t,pool.filter(e=>e.labels.includes(t)).length]).filter(([t,n])=>n||state.tags.includes(t)).map(([t,n])=>`<button data-tag="${esc(t)}" aria-pressed="${state.tags.includes(t)}">${esc(t)} <small>${n}</small></button>`).join('')}</div><button data-close class="primary">查看 ${results.length} 条</button> <button data-extract="filter">萃取 ↗</button>`,'tag-panel');
 }
+function galleryOptions(){
+ const prefs=window.Atelier?.preferences;
+ if(!prefs||!document.querySelector('.atelier'))return '';
+ return `<div class="at-preferences" role="group" aria-label="素材馆偏好">
+   <button data-at-pref="wheel" title="按住 Ctrl 滚动始终缩放图片">看图滚轮 <small>${prefs.wheel==='zoom'?'缩放图片':'上下翻图'}</small></button>
+   <button data-at-pref="showEmpty" role="switch" aria-checked="${prefs.showEmpty}">显示空画板 <i aria-hidden="true"></i></button>
+ </div>`;
+}
 function showMenu(){
- openMore('我的收藏馆',`<div class="menu-list"><button data-page="recent">最近阅读 <small>${setting('recent',[]).length}</small></button><button data-page="archive">归档 <small>${rows.filter(r=>r.archived).length}</small></button><button data-page="media">素材馆</button><button data-page="edition">私人出版</button><button data-page="talk">对谈</button><button data-page="sources">检索来源</button>${Quotes.homeOption()}<button data-export>导出精品与专辑</button><button data-privacy>记录阅读和搜索历史 <small>${privateMode()?'关':'开'}</small></button><button data-clear>清除历史与阅读进度</button><a href="验收清单.html" target="_blank">验收与反馈 ${icon('up',15)}</a></div>`);
+ openMore('我的收藏馆',`<div class="menu-list"><button data-page="recent">最近阅读 <small>${setting('recent',[]).length}</small></button><button data-page="archive">归档 <small>${rows.filter(r=>r.archived).length}</small></button><button data-page="media">素材馆</button>${galleryOptions()}<button data-page="edition">私人出版</button><button data-page="talk">对谈</button><button data-page="sources">检索来源</button>${Quotes.homeOption()}<button data-export>导出精品与专辑</button><button data-privacy>记录阅读和搜索历史 <small>${privateMode()?'关':'开'}</small></button><button data-clear>清除历史与阅读进度</button><a href="验收清单.html" target="_blank">验收与反馈 ${icon('up',15)}</a></div>`);
 }
 function promptFor(r,kind){
  const p=r.local,id=r.id,note=kind==='note',skill=note?'muse-distill':'muse-recap',script=note?'note':'render';
@@ -168,6 +176,11 @@ async function syncVoice(){
 function handleTool(el,ev){
  const d=el.dataset;
  if(d.closeMore!=null)closeMore(true);
+ else if(d.atPref){
+  const value=Atelier.togglePreference(d.atPref);
+  if(d.atPref==='wheel')el.querySelector('small').textContent=value==='zoom'?'缩放图片':'上下翻图';
+  else el.setAttribute('aria-checked',String(value));
+ }
  else if(d.menu!=null||d.info!=null){
   if(!moreOpen()){if(d.menu!=null)showMenu();else info()}
   else if(ev.pointerType==='touch')closeMore();

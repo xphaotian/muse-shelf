@@ -1,0 +1,379 @@
+/* All styles stay inside the module's native dialogs. */
+.vb-dialog {
+  --vb-edge:color-mix(in srgb,var(--accent) 38%,var(--line));
+  --vb-pad:clamp(16px,1.9vw,30px);
+  --vb-muted:color-mix(in srgb,var(--surface) 40%,var(--bg));
+  --vb-warn:#ffb5a5;
+  margin:auto;
+  padding:0;
+  width:min(94vw,1440px);
+  height:min(92dvh,1060px);
+  max-width:100%;
+  max-height:100dvh;
+  border:1px solid var(--line);
+  background:var(--surface);
+  border-radius:21px;
+  box-shadow:var(--shadow),0 28px 88px #0a0f1429;
+  color:var(--text);
+  font:400 14px/1.55 var(--sans);
+  overflow:hidden;
+}
+:root[data-tone=light] .vb-dialog {--vb-warn:#a73823}
+.vb-dialog::backdrop {background:#0a1013a3;backdrop-filter:blur(7px)}
+.vb-dialog *, .vb-dialog *::before, .vb-dialog *::after {box-sizing:border-box}
+.vb-dialog [hidden], .vb-dialog .vb-notice:empty {display:none!important}
+.vb-shell, .vb-dialog .vb-main {display:flex;flex-direction:column;min-height:0;min-width:0}
+.vb-shell {height:100%;position:relative}
+.vb-dialog .vb-main {flex:1}
+.vb-dialog :is(button,select,input,textarea) {
+  font:inherit;
+  color:inherit;
+  min-width:0;
+  margin:0;
+  border:1px solid transparent;
+  border-radius:9px;
+  background:transparent;
+  accent-color:var(--accent);
+}
+.vb-dialog button, .vb-dialog select {
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  gap:6px;
+  cursor:pointer;
+  min-height:35px;
+  font-size:13px;
+  padding:5px 12px;
+  white-space:nowrap;
+  transition:background-color .15s,color .15s,border-color .15s;
+}
+.vb-dialog select {background:var(--vb-muted);border-color:var(--line);padding:4px 7px}
+.vb-dialog option {color:var(--text);background:var(--surface)}
+.vb-dialog button.vb-icon {width:33px;min-height:33px;flex:none;padding:0;color:var(--dim)}
+.vb-dialog button:disabled, .vb-dialog select:disabled {opacity:.42;cursor:default}
+.vb-dialog button:is(:hover:not(:disabled),[aria-pressed=true]) {background:var(--tint);color:var(--accent)}
+.vb-dialog :is(select,input,textarea):hover:not(:disabled) {border-color:var(--vb-edge)}
+.vb-dialog :focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+.vb-dialog button.vb-primary {background:var(--accent);color:var(--ink);border-radius:22px;padding:9px 19px;font-weight:500;font-size:14px}
+.vb-dialog button.vb-primary:hover:not(:disabled) {color:var(--ink);background:color-mix(in srgb,var(--accent) 86%,var(--text))}
+.vb-dialog .vb-head, .vb-dialog .vb-foot, .vb-dialog .vb-row, .vb-dialog .vb-bar, .vb-dialog .vb-strip,
+.vb-dialog .vb-zoom, .vb-dialog .vb-coords, .vb-dialog .vb-group, .vb-dialog .vb-config, .vb-dialog .vb-add,
+.vb-dialog .vb-quality, .vb-dialog .vb-search {display:flex;align-items:center;gap:9px;min-width:0}
+.vb-head, .vb-foot, .vb-strip, .vb-bar {flex:none;padding-inline:var(--vb-pad)}
+.vb-head {min-height:66px;border-bottom:1px solid var(--line)}
+.vb-head h2 {margin:0;display:flex;gap:12px;align-items:center;font:400 23px/1.4 var(--title);letter-spacing:.045em;white-space:nowrap}
+.vb-head h2 svg {width:22px;height:22px;color:var(--accent)}
+.vb-dialog .vb-meta {margin-inline:7px auto;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.vb-dialog .vb-head button {border-radius:50%;background:var(--vb-muted)}
+.vb-dialog .vb-head button svg {width:19px;height:19px}
+.vb-dialog .vb-group {gap:2px;background:var(--vb-muted);border:1px solid var(--line);border-radius:12px;padding:3px}
+.vb-group button {min-height:30px;padding:4px 11px}
+.vb-dialog .vb-foot {padding-block:13px;border-top:1px solid var(--line);gap:12px}
+.vb-foot p, .vb-foot>span, .vb-quality {margin:0 auto 0 0;font-size:13px;color:var(--dim)}
+.vb-foot button:not(.vb-primary) {border-color:var(--line);border-radius:20px;padding:8px 14px}
+.vb-dialog .vb-notice {
+  position:absolute;
+  inset:auto 50% 78px auto;
+  transform:translateX(50%);
+  width:max-content;
+  max-width:94%;
+  max-height:24%;
+  overflow:auto;
+  overflow-wrap:anywhere;
+  z-index:5;
+  padding:10px 19px;
+  border:1px solid var(--vb-edge);
+  border-radius:13px;
+  font-size:14px;
+  color:var(--accent);
+  background:var(--surface);
+  box-shadow:var(--shadow);
+}
+.vb-dialog .vb-notice.vb-error, .vb-broken strong {color:var(--vb-warn)}
+.vb-dialog .vb-desk {
+  background:radial-gradient(circle at center,color-mix(in srgb,var(--dim) 13%,transparent) .8px,transparent 1px)
+    0 0/18px 18px,var(--bg);
+  min-height:0;
+  min-width:0;
+}
+.vb-dialog :is(.vb-viewport,.vb-list,.vb-side,.vb-options) {overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--dim) 40%,transparent) transparent}
+
+/* Pixel crop */
+.vb-dialog.vb-crop {width:min(94vw,1240px)}
+.vb-dialog .vb-bar, .vb-dialog .vb-strip {justify-content:space-between;padding-block:10px;flex-wrap:wrap}
+.vb-dialog .vb-zoom {gap:4px}
+.vb-zoom output {min-width:54px;text-align:center;color:var(--dim);font:13px Consolas,monospace}
+.vb-dialog .vb-viewport {flex:1;overflow:auto;scrollbar-gutter:stable both-edges;overflow-anchor:none}
+.vb-dialog .vb-viewport:focus-visible {outline:1px solid var(--vb-edge);outline-offset:-2px}
+.vb-mat {display:flex;min-width:100%;min-height:100%;width:max-content;padding:16px}
+.vb-placeholder {margin:auto;color:var(--dim);white-space:normal;max-width:78vw;text-align:center}
+.vb-stage {
+  position:relative;
+  margin:auto;
+  flex:none;
+  cursor:crosshair;
+  touch-action:none;
+  user-select:none;
+  box-shadow:var(--shadow);
+  isolation:isolate;
+}
+.vb-dialog .vb-stage img {display:block;width:100%;height:100%;max-width:none;pointer-events:none}
+.vb-dialog .vb-selection {
+  --vb-mark:#ffda91;
+  position:absolute;
+  z-index:1;
+  cursor:move;
+  color:var(--vb-mark);
+  outline:2px solid var(--vb-mark);
+  box-shadow:inset 0 0 0 1px #17140bb3;
+  background:linear-gradient(90deg,transparent calc(100% - 1px),#fff5 0) 0 0 / 33.33333% 100%,
+    linear-gradient(transparent calc(100% - 1px),#fff5 0) 0 0 / 100% 33.33333%;
+}
+.vb-dialog .vb-selection:focus-visible {outline-color:#fff1c6;outline-offset:0}
+.vb-selection::before {
+  content:attr(data-size);
+  position:absolute;
+  top:8px;
+  left:8px;
+  padding:4px 8px;
+  color:#fff9ed;
+  background:#0c1316cc;
+  font:12px/1.3 Consolas,monospace;
+  white-space:nowrap;
+  pointer-events:none;
+  border-radius:6px;
+}
+.vb-selection i {
+  position:absolute;
+  width:22px;
+  height:22px;
+  left:50%;
+  top:50%;
+  translate:-50% -50%;
+  cursor:ns-resize;
+  display:grid;
+  place-items:center;
+}
+.vb-selection i::after {content:'';display:block;width:10px;height:10px;border-radius:50%;background:#fff6de;border:1px solid #604018;box-shadow:0 1px 3px #0004}
+.vb-selection [data-edge*=n] {top:0}
+.vb-selection [data-edge*=s] {top:100%}
+.vb-selection [data-edge*=w] {left:0;cursor:ew-resize}
+.vb-selection [data-edge*=e] {left:100%;cursor:ew-resize}
+.vb-selection :is([data-edge=nw],[data-edge=se]) {cursor:nwse-resize}
+.vb-selection :is([data-edge=ne],[data-edge=sw]) {cursor:nesw-resize}
+.vb-panning {cursor:grab;touch-action:none}
+.vb-panning:active {cursor:grabbing}
+.vb-panning .vb-selection {pointer-events:none}
+.vb-dialog .vb-coords {gap:7px;font-size:13px;color:var(--dim)}
+.vb-coords label {display:flex;align-items:center;gap:7px}
+.vb-dialog .vb-coords input {
+  width:76px;
+  padding:7px 4px 7px 9px;
+  font:14px Consolas,monospace;
+  color:var(--text);
+  border-color:var(--line);
+  background:var(--vb-muted);
+}
+.vb-dialog .vb-coords small {font-size:13px}
+
+/* Board */
+.vb-editor {display:grid;grid-template-columns:minmax(0,1fr) clamp(354px,30vw,424px);flex:1;min-height:0}
+.vb-preview {display:flex;flex-direction:column;align-items:stretch;gap:16px;padding:16px var(--vb-pad)}
+.vb-dialog .vb-config {flex-wrap:wrap;justify-content:center;font-size:13px}
+.vb-config label {display:inline-flex;align-items:center;gap:6px;color:var(--dim);cursor:pointer;padding:6px}
+.vb-config input {width:15px;height:15px;flex:none;cursor:pointer}
+.vb-space {flex:1;min-height:0;display:grid;place-items:center;grid-template:100% / 100%}
+.vb-page {position:relative;box-shadow:var(--shadow),0 2px 4px #1112}
+.vb-page canvas,.vb-targets {display:block;position:absolute;inset:0;width:100%;height:100%}
+.vb-dialog .vb-targets button {
+  position:absolute;
+  display:block;
+  min-height:0;
+  border:0;
+  border-radius:0;
+  padding:0;
+  cursor:grab;
+}
+.vb-dialog .vb-targets button:hover:not(:disabled), .vb-dialog .vb-targets button:focus-visible, .vb-dialog .vb-targets button.vb-drop {
+  background:transparent;
+  box-shadow:inset 0 0 0 2px #ffdf9b,inset 0 0 0 3px #50370a99;
+  outline:0;
+}
+.vb-dialog .vb-targets button.vb-drop {background:#fed68852}
+.vb-empty {display:grid;gap:14px;color:var(--dim);justify-items:center}
+.vb-empty>svg {color:var(--accent);width:35px;height:35px;stroke-width:1.1}
+.vb-empty strong {font:22px/1.4 var(--song)}
+.vb-empty button, .vb-dialog .vb-add button:first-child {background:var(--tint);color:var(--accent)}
+.vb-preview .vb-hint {text-align:center;color:var(--dim);font-size:12px;margin:0}
+.vb-side {min-width:0;min-height:0;display:flex;flex-direction:column;border-left:1px solid var(--line);overflow-y:auto}
+.vb-dialog .vb-add {padding:14px 16px;gap:4px;border-bottom:1px solid var(--line);justify-content:space-between;flex-wrap:wrap}
+.vb-add button {padding:5px 8px;gap:5px}
+.vb-list {flex:1;min-height:116px;overflow-y:auto;padding:0 15px}
+.vb-card {display:grid;align-items:center;gap:11px;grid-template-columns:65px minmax(0,1fr);padding:11px 2px;scroll-margin-block:10px}
+.vb-card+.vb-card {border-top:1px solid var(--line)}
+.vb-dialog .vb-thumb {
+  position:relative;
+  overflow:hidden;
+  height:69px;
+  width:100%;
+  padding:0;
+  border:0;
+  background:var(--hi);
+  cursor:grab;
+}
+.vb-dialog .vb-thumb img {width:100%;height:100%;object-fit:cover}
+.vb-dialog .vb-thumb.vb-drop {outline:2px solid var(--accent);outline-offset:1px}
+.vb-index {
+  position:absolute;
+  top:0;
+  left:0;
+  background:#131d20ce;
+  color:#fff8eb;
+  font:13px/1.5 Georgia,serif;
+  border-radius:0 0 6px;
+  padding-inline:6px;
+}
+.vb-details {min-width:0}
+.vb-details strong {margin-right:auto;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-weight:500}
+.vb-dialog .vb-details .vb-row {gap:4px}
+.vb-dialog .vb-details .vb-row+.vb-row {margin-top:5px}
+.vb-dialog .vb-details button.vb-icon {width:27px;min-height:27px}
+.vb-details button svg {width:15px;height:15px}
+.vb-details select, .vb-details button {padding:3px 5px;min-height:32px;font-size:13px}
+.vb-details [data-field=role] {flex:1}
+.vb-details [data-vb=full] {flex:none}
+.vb-brief {padding:13px 17px 16px;border-top:1px solid var(--line)}
+.vb-brief h3 {font-size:15px;font-weight:500;margin:0 auto 0 0}
+.vb-brief button[data-vb] {padding-inline:7px;color:var(--accent)}
+.vb-dialog .vb-brief textarea {
+  display:block;
+  width:100%;
+  height:clamp(90px,15dvh,165px);
+  resize:vertical;
+  min-height:68px;
+  max-height:38dvh;
+  margin-top:7px;
+  padding:10px 13px;
+  background:var(--vb-muted);
+  border-color:var(--line);
+  font:13px/1.7 var(--sans);
+  scrollbar-width:thin;
+}
+.vb-dialog .vb-brief textarea:focus {border-color:var(--vb-edge)}
+.vb-edited {color:var(--accent);font-size:12px;padding-top:6px}
+.vb-quality select {color:var(--text)}
+.vb-quality span {font-variant-numeric:tabular-nums;white-space:nowrap}
+.vb-dialog[aria-busy=true] {cursor:progress}
+
+/* Reference picker */
+.vb-dialog.vb-picker {width:min(90vw,820px);height:min(80dvh,730px)}
+.vb-picker .vb-main {padding-top:16px}
+.vb-dialog .vb-search {margin:0 var(--vb-pad) 15px;padding:9px 13px;border-radius:14px;border:1px solid var(--line);background:var(--vb-muted);color:var(--dim)}
+.vb-dialog .vb-search:focus-within {border-color:var(--accent)}
+.vb-dialog .vb-search input {flex:1;color:var(--text);border:none;outline:none;padding:0;background:transparent}
+.vb-options {
+  flex:1;
+  min-height:0;
+  overflow:auto;
+  display:grid;
+  align-content:start;
+  gap:12px;
+  padding:5px var(--vb-pad) 20px;
+  grid-template-columns:repeat(auto-fill,minmax(126px,1fr));
+  color:var(--dim);
+}
+.vb-dialog button.vb-option {
+  display:block;
+  position:relative;
+  text-align:left;
+  padding:5px;
+  border-radius:12px;
+}
+.vb-dialog .vb-option img {display:block;width:100%;aspect-ratio:1.25;object-fit:cover;background:var(--hi);border-radius:8px}
+.vb-dialog .vb-option span,.vb-dialog .vb-option small {display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin:4px 2px 0}
+.vb-dialog .vb-option small:empty {display:none}
+.vb-option[aria-pressed=true] {border-color:var(--accent)}
+.vb-option[aria-pressed=true]::after {content:'✓';position:absolute;right:10px;top:10px;border-radius:50%;color:var(--ink);background:var(--accent);width:24px;line-height:24px;text-align:center}
+.vb-dialog button.vb-more {grid-column:1/-1;background:var(--vb-muted);color:var(--accent)}
+.vb-picker .vb-foot {flex-wrap:wrap}
+
+@media (max-width:1050px) {
+  .vb-dialog {width:97vw;height:96dvh}
+  .vb-dialog .vb-config {gap:5px}
+  .vb-dialog .vb-foot {gap:7px}
+  .vb-crop .vb-strip {gap:5px}
+  .vb-crop .vb-row {gap:2px}
+  .vb-crop .vb-row button {padding-inline:7px}
+  .vb-coords label {gap:3px}
+  .vb-dialog .vb-coords input {width:68px}
+}
+@media (max-width:800px) {
+  .vb-dialog, .vb-dialog.vb-crop, .vb-dialog.vb-picker {
+    width:100%;height:100dvh;max-width:100%;border:0;border-radius:0;--vb-pad:14px;
+  }
+  .vb-dialog .vb-head {min-height:52px}
+  .vb-head h2 {font-size:20px;gap:7px}
+  .vb-head h2 svg {width:19px;height:19px}
+  .vb-dialog .vb-meta {margin-left:0;font-size:12px}
+  .vb-editor {grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,46%) minmax(0,1fr)}
+  .vb-preview {padding:9px 12px 13px;gap:9px}
+  .vb-preview .vb-hint {display:none}
+  .vb-side {border:0;border-top:1px solid var(--line)}
+  .vb-dialog .vb-add {padding:8px var(--vb-pad);justify-content:center;gap:10px}
+  .vb-list {flex:none;min-height:0;overflow:visible}
+  .vb-list:empty {display:none}
+  .vb-card {padding-block:7px}
+  .vb-brief {padding:9px var(--vb-pad)}
+  .vb-dialog .vb-foot {padding-block:10px;flex-wrap:wrap}
+  .vb-mood .vb-foot button {font-size:13px;padding:7px 10px}
+  .vb-dialog .vb-foot p {font-size:12px;flex:1}
+  .vb-dialog .vb-strip, .vb-dialog .vb-bar {justify-content:center;padding-block:7px}
+  .vb-dialog .vb-bar {justify-content:space-between}
+  .vb-dialog .vb-strip {gap:4px 10px}
+  .vb-dialog .vb-coords {gap:6px}
+  .vb-dialog .vb-coords input {width:70px;padding-inline:5px}
+  .vb-dialog .vb-zoom {gap:0}
+}
+@media (max-width:600px) {
+  .vb-dialog .vb-quality {width:100%;justify-content:center;gap:7px;font-size:12px}
+  .vb-quality select {min-height:29px;padding:2px 6px}
+  .vb-mood .vb-foot {justify-content:center}
+  .vb-mood .vb-notice {bottom:106px}
+  .vb-dialog .vb-zoom button:not(.vb-icon), .vb-dialog .vb-group button {padding-inline:7px;font-size:12px}
+  .vb-dialog .vb-zoom button.vb-icon {width:27px}
+  .vb-dialog .vb-zoom output {min-width:45px;font-size:12px}
+  .vb-crop .vb-bar {justify-content:center;gap:6px 14px}
+  .vb-crop .vb-group button svg {display:none}
+  .vb-dialog .vb-coords {display:grid;width:100%;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .vb-dialog .vb-coords input {width:100%}
+  .vb-dialog .vb-coords small {display:none}
+  .vb-dialog .vb-config select, .vb-dialog .vb-config label {font-size:12px;padding-inline:4px;min-height:32px}
+  .vb-dialog .vb-add {gap:4px;padding-inline:7px}
+  .vb-dialog .vb-add button {padding-inline:6px}
+  .vb-picker .vb-foot>span {width:100%;text-align:center}
+  .vb-picker .vb-foot {justify-content:center}
+}
+@media (max-width:400px) {
+  .vb-dialog .vb-head h2 {font-size:18px}
+  .vb-dialog .vb-add button {font-size:12px;gap:4px}
+  .vb-mood .vb-foot button {padding-inline:9px}
+  .vb-mood .vb-foot button svg {display:none}
+  .vb-card {grid-template-columns:54px minmax(0,1fr);gap:7px}
+  .vb-dialog .vb-details select {font-size:12px;padding-inline:2px}
+  .vb-dialog .vb-details .vb-row {gap:2px}
+  .vb-options {gap:6px}
+  .vb-dialog .vb-foot p {line-height:1.4}
+}
+@media (max-height:550px) {
+  .vb-dialog .vb-head {min-height:42px}
+  .vb-dialog .vb-bar,.vb-dialog .vb-strip,.vb-dialog .vb-foot {padding-block:4px}
+  .vb-crop .vb-foot p {display:none}
+  .vb-crop .vb-foot {justify-content:end}
+  .vb-mood .vb-main {overflow-y:auto;overscroll-behavior:contain}
+  .vb-mood .vb-editor {min-height:350px}
+  .vb-dialog .vb-add {padding-block:4px}
+  .vb-dialog .vb-brief textarea {height:70px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .vb-dialog * {transition:none!important;animation:none!important}
+}

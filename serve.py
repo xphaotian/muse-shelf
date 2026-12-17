@@ -3,14 +3,16 @@ from extraction import Archive
 from home import Home
 from project_store import ProjectStore
 from atelier import AtelierStore
+from visual_library import VisualLibrary
+import md_editor
 from muse_index import MuseIndex
 from quotes_store import QuoteStore
 from transfer import Transfer
 transfer = Transfer()
 import wetype_sync
-import mimetypes, threading, subprocess, webbrowser, urllib.request
-from urllib.parse import urlsplit, unquote, parse_qs
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import threading, subprocess, webbrowser, urllib.request
+from http.server import ThreadingHTTPServer
+from visual_http import MediaHandler, VideoTools
 
 PORT = int(os.environ.get('MUSE_SHELF_PORT','8779'))
 ORIGIN = f'http://127.0.0.1:{PORT}'
@@ -18,6 +20,7 @@ STATE = PERSONAL/'精品.json'
 home = Home(STATE.parent)
 projects = ProjectStore(STATE.parent)
 atelier = AtelierStore(STATE.parent)
+visual = VisualLibrary(STATE.parent, DATA, atelier)
 index = MuseIndex(STATE.parent)
 quotes = QuoteStore(DATA / '金句', STATE.parent)
 lock = threading.RLock()
@@ -55,49 +58,12 @@ def snapshot(previous=None):
         e['archived']=bool(data['reasons'].get(e['id']))
     return data
 
-class Handler(BaseHTTPRequestHandler):
-    def log_message(self,*args): pass
-    def headers_for(self,size,typ,code=200,extra=None):
-        self.send_response(code)
-        self.send_header('Content-Type',typ)
-        self.send_header('Content-Length',str(size))
-        self.send_header('Cache-Control','no-store' if not typ.startswith(('image/','video/','font/')) else 'private,max-age=300')
-        self.send_header('X-Content-Type-Options','nosniff')
-        self.send_header('Referrer-Policy','no-referrer')
-        if typ.startswith(('text/javascript','application/json')):
-            self.send_header('Cross-Origin-Resource-Policy','same-origin')
-        for k,v in (extra or {}).items(): self.send_header(k,v)
-        self.end_headers()
-    def reply(self,obj,typ='application/json',code=200,extra=None):
-        payload = (obj if isinstance(obj,str) else json.dumps(obj,ensure_ascii=False)).encode()
-        self.headers_for(len(payload),typ+'; charset=utf-8',code,extra)
-        self.wfile.write(payload)
-    def stream(self,p):
-        if not p.is_file(): return self.send_error(404)
-        size=p.stat().st_size
-        typ=mimetypes.guess_type(p.name)[0] or 'application/octet-stream'
-        if p.suffix=='.woff2':typ='font/woff2'
-        if p.suffix=='.js': typ='text/javascript'
-        if p.suffix=='.css': typ='text/css'
-        span=re.fullmatch('bytes=(\\d+)-(\\d*)',self.headers.get('Range',''))
-        start,end,code=0,size-1,200
-        extra={'Accept-Ranges':'bytes'}
-        if span:
-            start=int(span[1]);end=min(end,int(span[2] or end));code=206
-            if start>end:return self.send_error(416)
-            extra['Content-Range']=f'bytes {start}-{end}/{size}'
-        remain=end-start+1
-        self.headers_for(remain,typ,code,extra)
-        with p.open('rb') as f:
-            f.seek(start)
-            while remain:
-                block=f.read(min(131072,remain))
-                if not block:break
-                self.wfile.write(block);remain-=len(block)
-    def handle_request(self,post=False):
+class Handler(MediaHandler):
+    origin, library, video = ORIGIN, visual, VideoTools(visual)
+
+    def handle_request(self,post,path,args):
         global cat,job
-        if self.headers.get('Host')!=ORIGIN[7:]: return self.send_error(403)
-        url=urlsplit(self.path);path=unquote(url.path);args=parse_qs(url.query)
+        if self.media_route(path,args,post,cat):return
         if post and path=='/cover':
             if self.headers.get('Origin')!=ORIGIN or self.headers.get('Content-Type')!='image/webp':return self.send_error(403)
             n=int(self.headers.get('Content-Length',0))
@@ -108,18 +74,23 @@ class Handler(BaseHTTPRequestHandler):
         if post:
             if self.headers.get('Origin')!=ORIGIN or self.headers.get('Content-Type')!='application/json':return self.send_error(403)
             n=int(self.headers.get('Content-Length',0))
-            limit={'/transfer':8000000,'/atelier':24000000,'/bundle':16000000}.get(path,2000000)
+            limit={'/md-editor':13000000,'/transfer':8000000,'/bundle':16000000}.get(path,2000000)
             if not 0<n<=limit:return self.send_error(400)
             data=json.loads(self.rfile.read(n))
             if path=='/projects':return self.reply(projects.handle(data))
-            if path=='/atelier':return self.reply(atelier.handle(data))
             if path=='/bundle':
-                body=projects.bundle(data,cat.files,atelier)
+                body=projects.bundle(data,cat.files,atelier,visual)
                 self.headers_for(len(body),'application/zip',extra={'Content-Disposition':'attachment; filename="muse.zip"'})
                 self.wfile.write(body)
                 return
             if path=='/find':return self.reply(index.handle(data,cat,quotes,archive))
             with lock:
+                if path=='/md-editor':
+                    if data.get('op') not in ('load','open','read'):check(not job['running'],'请等同步结束')
+                    result=md_editor.handle(data,cat)
+                    if result.get('changed'):
+                        refresh()
+                    return self.reply(result)
                 if path=='/quotes':return self.reply(quotes.update(data))
                 if path=='/home':return self.reply(home.update(data,cat.entries))
                 if path=='/transfer':return self.reply(transfer.exchange(data))
@@ -158,8 +129,6 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_error(404)
         if path=='/desktop-info':
             return self.reply(dict(root=str(HERE),library=str(BASE),pid=os.getpid()))
-        if path.startswith('/atelier/'):return self.stream(atelier.file(path[9:]))
-        if path=='/health':return self.reply('muse')
         if path=='/quotes':
             with lock:return self.reply(quotes.snapshot(args.get('from',[None])[0]))
         if path=='/status':return self.reply(job)
@@ -186,22 +155,18 @@ class Handler(BaseHTTPRequestHandler):
         p=(HERE/path[1:]).resolve()
         if p.parent==HERE/'fonts' and p.name in ('SourceHanSerifSC-VF.otf.woff2','SourceHanSansSC-VF.otf.woff2'):
             return self.stream(p)
-        if p in (HERE/'README.md',HERE/'README.en.md',HERE/'docs/upgrade-3.0.md',HERE/'docs/upgrade-3.0.en.md') and p.is_file():
+        if p in (HERE/'README.md',HERE/'README.en.md',HERE/'docs/upgrade-3.0.md',HERE/'docs/upgrade-3.0.en.md',
+                 HERE/'docs/upgrade-3.4.md',HERE/'docs/upgrade-3.4.en.md',HERE/'灵感素材馆使用说明.md') and p.is_file():
             return self.reply(read(p),'text/plain')
         static = {'index.html','验收清单.html','app.js','tools.js','reader.js','workflow.js','bridge.js',
                   'design.js','main.css','gallery.css','workflow.css','mark.svg','desktop.js','home.js','prints.js','home.css','quotes.js','quotes.css','quote-reader.js','quote-reader.css',
-                  'projects.js','desk.js','desk.css','edition.js','edition.css','atelier.css','atelier.js'}
-        if ((p.parent==HERE and p.name in static) or p==HERE/'vendor/marked.umd.js'
+                  'projects.js','desk.js','desk.css','edition.js','edition.css','atelier.css','atelier.js','responsive.css','visual-board.js','visual-board.css','md-editor.js','md-editor.css','md-rich.js',
+                  'video-cards.js','video-cards.css','video-viewer.js','video-viewer.css'}
+        if ((p.parent==HERE and p.name in static) or (p.parent==HERE/'vendor' and
+                p.name in ('marked.umd.js','reading.min.js','prosemirror.min.js','prosemirror.css'))
                 or (p.parent==HERE/'art' and p.suffix in ('.webp','.png'))):
             return self.stream(p)
         return self.send_error(404)
-    def dispatch(self,post):
-        try:self.handle_request(post)
-        except (ConnectionError, BrokenPipeError):pass
-        except Exception as e:
-            print(e);self.reply({'error':str(e)},code=400)
-    def do_GET(self):self.dispatch(False)
-    def do_POST(self):self.dispatch(True)
 
 if __name__=='__main__':
     ThreadingHTTPServer.request_queue_size=64
@@ -221,6 +186,7 @@ if __name__=='__main__':
     elif '--quiet' not in sys.argv:webbrowser.open(ORIGIN)
     server.serve_forever()
     server.server_close()
+    Handler.video.finish_exports()
     if '--desktop' in sys.argv:
         with lock:pass
         while job['running']:time.sleep(.25)

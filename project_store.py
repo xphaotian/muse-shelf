@@ -82,7 +82,7 @@ class ProjectStore:
                     raise ValueError('请选择有效资料')
                 if x['kind'] in ('image','video') and not x['url']:
                     raise ValueError('缺少本地素材')
-                if x['url'] and not x['url'].startswith(('/asset?f=', '/atelier/')):
+                if x['url'] and not x['url'].startswith(('/asset?f=', '/atelier/', '/visual-file/')):
                     raise ValueError('只能引用收藏馆里的本地素材')
                 keys = ('kind', 'url') if x['url'] else ('kind','articleId','ref','text','mode','line')
                 if any(all(row[k] == x[k] for k in keys) for row in items):
@@ -103,7 +103,7 @@ class ProjectStore:
             tmp.replace(self.file)
             return dict(data, current=p['id'])
 
-    def bundle(self, d, files, atelier):
+    def bundle(self, d, files, atelier, visual=None):
         """Pack a preview and explicitly selected, registered media. No arbitrary input paths."""
         with self.lock:
             data = self.read()
@@ -125,6 +125,8 @@ class ProjectStore:
                 u = urlsplit(x['url'])
                 if u.path == '/asset':
                     f = files.get(parse_qs(u.query).get('f', [''])[0])
+                elif u.path.startswith('/visual-file/') and visual:
+                    f = visual.file(u.path[13:])
                 else:
                     f = atelier.file(u.path.split('/')[-1])
                 if not f or not f.is_file() or f.resolve() != f:

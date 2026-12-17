@@ -4,6 +4,7 @@ import binascii
 from contextlib import closing
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -42,6 +43,8 @@ def _source(value, kind):
             or '\\' in path or '//' in path or any(x in ('.', '..') for x in path.split('/'))
             or any(ord(c) < 32 for c in url + path)):
         raise ValueError('素材地址不正确')
+    if not parts.query and re.fullmatch(r'/visual-file/[a-f0-9]{64}\.(?:jpg|jpeg|png|gif|bmp|avif|webp|mp4|webm|m4v|mov)',path) and ext.search(path):
+        return url
     if parts.path == '/asset':
         values = parse_qs(parts.query, max_num_fields=4)
         if set(values) == {'f'} and len(values['f']) == 1 and ext.search(values['f'][0]):
@@ -53,6 +56,26 @@ def _source(value, kind):
         if re.fullmatch(r'/frame/[\w.-]+/.+', path) and ext.search(path):
             return url
     raise ValueError('请选择馆藏中的图片或视频')
+
+
+def _seconds(value):
+    if type(value) not in (float, int) or not 0 <= value <= 604800 or not math.isfinite(value):
+        raise ValueError('视频时间无效')
+    return round(value, 3)
+
+
+def _clips(values):
+    if not isinstance(values, list) or len(values) > 300:
+        raise ValueError('每段视频最多保存 300 个片段')
+    clips = {}
+    for value in values:
+        if not isinstance(value, dict):
+            raise ValueError('视频片段无效')
+        start, end = _seconds(value.get('start')), _seconds(value.get('end'))
+        if end <= start:
+            raise ValueError('终点必须晚于起点')
+        clips[start, end] = dict(start=start, end=end, title=_text(value.get('title', ''), 100, '片段名'))
+    return [clips[k] for k in sorted(clips)]
 
 
 def _decode(value):
@@ -112,6 +135,22 @@ class AtelierStore:
         finally:
             Path(temp.name).unlink(missing_ok=True)
 
+    def video_covers(self, remember=()):
+        """A dedicated video cover remains a companion when its movie is recycled."""
+        if _linked(self.root) or _linked(self.db):
+            raise ValueError('素材目录不正确')
+        if not remember and not self.db.is_file():
+            return set()
+        if remember:
+            self.root.mkdir(parents=True,exist_ok=True)
+        with closing(sqlite3.connect(self.db,timeout=8)) as con, con:
+            if remember:
+                con.execute('CREATE TABLE IF NOT EXISTS video_covers (identity TEXT PRIMARY KEY)')
+                con.executemany('INSERT OR IGNORE INTO video_covers VALUES (?)', [(key,) for key in remember])
+            elif not con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='video_covers'").fetchone():
+                return set()
+            return {row[0] for row in con.execute('SELECT identity FROM video_covers')}
+
     def handle(self, data):
         """list -> {items}; collect/import/update -> {item, duplicate}."""
         if not isinstance(data, dict) or data.get('op') not in ('list', 'collect', 'import', 'update'):
@@ -147,11 +186,32 @@ class AtelierStore:
             if op == 'update':
                 if data.get('version') != item['version']:
                     raise ValueError('素材已在别处修改，请刷新后再试')
-                for name in ('liked', 'hidden'):
+                for name in ('liked', 'hidden', 'split', 'filed', 'collected'):
                     if name in data:
                         if type(data[name]) is not bool:
                             raise ValueError('收藏状态不正确')
                         item[name] = data[name]
+                if 'boardIds' in data:
+                    ids=data['boardIds']
+                    if not isinstance(ids,list) or len(ids)>100 or any(not isinstance(k,str) or not re.fullmatch(r'[a-f0-9]{64}',k) for k in ids):
+                        raise ValueError('请检查关联画板')
+                    item['boardIds']=list(dict.fromkeys(ids))
+                for field,limit in [('recipe',16000),('model',160),('seriesId',300),('parentUrl',8192),('cropRect',300)]:
+                    if field in data:
+                        item[field]=_text(data[field],limit,'创作资料')
+                if 'coverTime' in data or 'clips' in data:
+                    if item['kind'] != 'video':
+                        raise ValueError('请在视频上保存封面或片段')
+                    if 'coverTime' in data:
+                        at = data['coverTime']
+                        item['coverTime'] = _seconds(at) if at is not None else None
+                    if 'clips' in data:
+                        item['clips'] = _clips(data['clips'])
+                if 'frameTime' in data:
+                    if item['kind'] != 'image' or not item.get('parentUrl', '').startswith('/visual-file/'):
+                        raise ValueError('请指定截帧的来源视频')
+                    _source(item['parentUrl'], 'video')
+                    item['frameTime'] = _seconds(data['frameTime'])
                 if 'reason' in data:
                     item['reason'] = _text(data['reason'], 1000, '喜欢原因')
                 if 'albums' in data:

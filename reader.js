@@ -157,7 +157,7 @@ function changeMode(key,hit=null){
   if(key==='digest'&&r.images.length)text.insertAdjacentHTML('beforeend',`<h2>馆藏图片</h2><div class="photos">${r.images.map(f=>`<img loading="lazy" src="${esc(urlFor(f))}" alt="馆藏图片">`).join('')}</div>`);
   for(const table of text.querySelectorAll('table')){const div=document.createElement('div');div.className='table-scroll';table.replaceWith(div);div.append(table)}
   enhanceText(text,r);
-  const heads=[...text.querySelectorAll('h1,h2,h3,h4,h5,h6')];toc(heads.map((el,i)=>{el.id='h'+i;return el.innerText}));
+  const heads=[...text.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(h=>!h.closest('[data-archive-columns]'));toc(heads.map((el,i)=>{el.id='h'+i;return el.innerText}));
  }
  $('#estimate').textContent='约 '+Math.max(1,Math.ceil((modes[key]||'').replace(/\s/g,'').length/420))+' 分钟';
  window.scrollTo({top:framed?0:pos.y||0,behavior:'instant'});

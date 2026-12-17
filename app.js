@@ -21,7 +21,7 @@ function loadFull(){
   const js=document.createElement('script');js.src=root+'full.js';js.onload=js.onerror=()=>resolve(window.OTT_FULL||{});document.head.append(js);
  });return fullPromise;
 }
-function setTone(t){doc.dataset.tone=t;frameSend({type:'wb-scheme',mode:t,tone:t});save('tone',t);$$('button[data-tone]').forEach(el=>{el.innerHTML=icon(t==='dark'?'sun':'moon',20);el.title=t==='dark'?'浅色模式':'深色模式'})}
+function setTone(t){if(desktopHost)window.chrome.webview.postMessage('tone:'+t);doc.dataset.tone=t;frameSend({type:'wb-scheme',mode:t,tone:t});save('tone',t);$$('button[data-tone]').forEach(el=>{el.innerHTML=icon(t==='dark'?'sun':'moon',20);el.title=t==='dark'?'浅色模式':'深色模式'})}
 setTone(setting('tone','dark'));$$('[data-symbol]').forEach(el=>el.innerHTML=icon(el.dataset.symbol));
 function randomItem(arr){return arr[Math.floor(Math.random()*arr.length)]}
 function featuredBlock(){

@@ -19,3 +19,7 @@ Thumbs.db
 /*.exe
 /*.exe.config
 /desktop.port
+/个人数据/
+/我的素材/
+/素材目录.txt
+*.sqlite3*
