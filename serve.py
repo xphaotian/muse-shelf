@@ -1,4 +1,5 @@
 from catalog import *
+from book_assets import is_book_asset
 from extraction import Archive
 from home import Home
 from project_store import ProjectStore
@@ -153,9 +154,11 @@ class Handler(MediaHandler):
             if p.is_relative_to(folder) and p.suffix.lower() in media:return self.stream(p)
         if path=='/':path='/index.html'
         p=(HERE/path[1:]).resolve()
+        if is_book_asset(HERE,p):return self.stream(p)
         if p.parent==HERE/'fonts' and p.name in ('SourceHanSerifSC-VF.otf.woff2','SourceHanSansSC-VF.otf.woff2'):
             return self.stream(p)
         if p in (HERE/'README.md',HERE/'README.en.md',HERE/'docs/upgrade-3.0.md',HERE/'docs/upgrade-3.0.en.md',
+                 HERE/'docs/upgrade-3.5.md',HERE/'docs/upgrade-3.5.en.md',
                  HERE/'docs/upgrade-3.4.md',HERE/'docs/upgrade-3.4.en.md',HERE/'灵感素材馆使用说明.md') and p.is_file():
             return self.reply(read(p),'text/plain')
         static = {'index.html','验收清单.html','app.js','tools.js','reader.js','workflow.js','bridge.js',

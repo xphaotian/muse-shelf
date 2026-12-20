@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN" data-tone="dark">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' blob:; worker-src 'self'; frame-src blob:; img-src data: blob:; media-src blob: data:; font-src 'self' data: blob:; connect-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>本地阅读 · 灵感收藏馆</title>
+<link rel="stylesheet" href="reader.css">
+<script type="module" src="reader.js"></script>
+</head>
+<body>
+<header>
+ <button id="back" aria-label="返回收藏馆" title="返回收藏馆 · Esc"><svg viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></svg></button>
+ <button id="menu" aria-expanded="false" aria-controls="outline" title="目录" hidden><svg viewBox="0 0 24 24"><path d="M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11"/></svg><span>目录</span></button>
+ <div id="name"><small id="kind"></small><strong id="title"></strong></div>
+ <div id="sizes" hidden><button id="minus" aria-label="减小">−</button><button id="size" title="重置"></button><button id="plus" aria-label="增大">+</button></div>
+ <button id="tone" aria-label="切换明暗" title="切换明暗"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg></button>
+ <button id="choose" title="打开其他文件 · Ctrl + O"><svg viewBox="0 0 24 24"><path d="M3 19V5h6l2 2h9v4M3 19l3-8h16l-3 8Z"/></svg><span>换一本</span></button>
+</header>
+<main>
+ <aside id="outline" hidden><h2>目 录</h2><nav></nav></aside>
+ <section id="stage" tabindex="0" aria-label="阅读区域"></section>
+ <div id="status" role="status"><em>本 地 阅 读</em><h1>正在打开…</h1><p>文件仅在本机读取</p><button id="retry" hidden>打开其他文件</button></div>
+</main>
+<footer hidden>
+ <span id="section"></span>
+ <button id="previous" title="上一页 · ←" aria-label="上一页"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+ <input type="range" id="seek" aria-label="阅读进度" min="0" max="1000">
+ <button id="next" title="下一页 · →" aria-label="下一页"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+ <div id="location"><input id="number" hidden inputmode="numeric" aria-label="跳到指定页"><output></output></div>
+</footer>
+</body></html>

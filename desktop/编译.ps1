@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 $output = (Resolve-Path -LiteralPath $OutputDirectory).Path
 Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
-    $sources = @('desktop\Shelf.cs', 'desktop\Window.cs')
+    $sources = @('desktop\Shelf.cs', 'desktop\Window.cs', 'desktop\DesktopSession.cs')
     $buildFlags = @()
     $name = '灵感收藏馆.exe'
     if ($Visual) {

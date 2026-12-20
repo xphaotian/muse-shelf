@@ -2,20 +2,25 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3.4 验收清单 · 灵感收藏馆</title>
+<title>3.5 验收清单 · 灵感收藏馆</title>
 <link rel="stylesheet" href="main.css"><link rel="icon" href="mark.svg">
 <style>
 main{width:min(94%,900px);margin:58px auto 100px}h1{font:42px var(--title);margin:14px 0}p,small{color:var(--dim);font-size:14px;line-height:1.8}.links{display:flex;gap:14px;flex-wrap:wrap;margin:22px 0 34px}.links a{color:var(--accent)}.case{display:grid;grid-template-columns:52px 1fr auto;gap:10px 14px;padding:18px 8px;border-top:1px solid var(--line);align-items:start}.id{color:var(--accent);font:18px Chip,monospace}.case p{margin:7px 0 0}.case label{white-space:nowrap;cursor:pointer;font-size:13px}.case input{accent-color:var(--accent)}#status{position:sticky;top:10px;z-index:2;padding:12px 16px;border:1px solid var(--line);border-radius:15px;background:var(--surface);box-shadow:var(--shadow);color:var(--accent)}@media(max-width:620px){main{margin-top:25px}.case{grid-template-columns:40px 1fr}.case>div:last-child{grid-column:2}}
 </style>
 </head>
 <body><main>
-<div class="label"><i></i>灵感收藏馆　/　3.4</div>
+<div class="label"><i></i>灵感收藏馆　/　3.5</div>
 <h1>升级验收</h1>
 <p>这是公开版的无私人数据验收清单。示例编号以当前示例馆藏为准；涉及真实资料时，只使用隔离数据，不执行迁移、全量蒸馏或测试性归档。</p>
-<div class="links"><a href="README.md">中文说明</a><a href="README.en.md">English guide</a><a href="docs/upgrade-3.4.md">功能边界与升级说明</a><a href="docs/upgrade-3.4.en.md">English 3.4 guide</a></div>
+<div class="links"><a href="README.md">中文说明</a><a href="README.en.md">English guide</a><a href="docs/upgrade-3.5.md">功能边界与升级说明</a><a href="docs/upgrade-3.5.en.md">English 3.5 guide</a></div>
 <div id="status"></div><section id="list"></section>
 </main><script>
 const checks=[
+ ['D01','完整解压新版到可写目录，连续双击同一个入口，再从托盘退出。','只唤醒一个窗口，不需要 window.pid。独立版也要验证。'],
+ ['D02','点书本或拖入一本未加密 EPUB，打开目录、调整字号、翻页，返回后再选原书。','返回原来的馆藏页；重开书籍可续读。原文件不变。'],
+ ['D03','打开多页 PDF，调整缩放、输入页码、选择一段文字。','跳到正确页；有文本层时可复制，扫描件原样显示。'],
+ ['D04','打开含标题、图片、表格的 DOCX，再打开旧 DOC、中文 TXT。','DOCX 保留图文，旧 DOC 显示正文。文件不入库、不触发归档。'],
+ ['D05','关掉阅读历史再打开书，翻页后退出。测试损坏和加密文件。','无痕时不读取或写入文档进度。异常文件有提示，可换一本或返回。'],
  ['A01','用示例馆藏搜索一个标题、正文词和金句。','命中可预览，点击后能回到对应阅读位置。'],
  ['A02','添加一个临时 Markdown/TXT 目录，再搜索并打开文件。','只读索引建立成功；移除来源不删除原文件。'],
  ['A03','在正文选一段文字，收为金句，再从金句回到来源。','金句保存到待整理；原句和出处仍然可见。'],
@@ -46,7 +51,7 @@ const checks=[
  ["C04", "在本地测试画板删除一张可丢弃的副本，按 Ctrl+Z", "确认后源文件到回收站，撤销后返回原位。同名文件不被覆盖。"],
  ["C05", "把窗口最大化再还原，切换明暗模式", "标题栏与背景一致，窗口不遮挡任务栏，点击还原后尺寸稳定。"]
 ];
-const key='muse-public-acceptance-v3.4',state=JSON.parse(localStorage.getItem(key)||'{}'),root=document.querySelector('#list');
+const key='muse-public-acceptance-v3.5',state=JSON.parse(localStorage.getItem(key)||'{}'),root=document.querySelector('#list');
 for(const [id,step,expect] of checks){const row=document.createElement('article');row.className='case';row.innerHTML='<span class="id">'+id+'</span><div>'+step+'<p>'+expect+'</p></div><label><input type="checkbox"> 通过</label>';const box=row.querySelector('input');box.checked=!!state[id];box.onchange=()=>{state[id]=box.checked;localStorage.setItem(key,JSON.stringify(state));update()};root.append(row)}
 function update(){const done=checks.filter(([id])=>state[id]).length;document.querySelector('#status').textContent=done+' / '+checks.length+' 已完成'}update();
 </script></body></html>

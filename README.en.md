@@ -1,6 +1,6 @@
-# Muse Shelf 3.4 · 灵感收藏馆
+# Muse Shelf 3.5 · 灵感收藏馆
 
-[简体中文](README.md) · [3.4 changes and upgrade guide](docs/upgrade-3.4.en.md) · [Muse Visual guide](灵感素材馆使用说明.md#english) · [Acceptance checklist](验收清单.html) · [Examples](examples/library) · [Agent skills](skills)
+[简体中文](README.md) · [3.5 changes and upgrade guide](docs/upgrade-3.5.en.md) · [Muse Visual guide](灵感素材馆使用说明.md#english) · [Acceptance checklist](验收清单.html) · [Examples](examples/library) · [Agent skills](skills)
 
 > **On the surface, a refined, quiet private gallery of inspiration that invites you to wander. Behind it, a local knowledge system that different agents can keep maintaining, organizing and distilling.**
 >
@@ -8,14 +8,14 @@
 
 ## Choose one download · Windows x64
 
-| What you want to do | Download 3.4 | After extraction, open |
+| What you want to do | Download 3.5 | After extraction, open |
 | --- | --- | --- |
-| Read, highlight, build projects and collect images and videos | [Muse Shelf · Full](https://github.com/xphaotian/muse-shelf/releases/download/v3.4/MuseShelf-Windows-x64.zip) | `灵感收藏馆.exe` |
-| Organize visual references and your own AI creations | [Muse Visual · Standalone](https://github.com/xphaotian/muse-shelf/releases/download/v3.4/MuseVisual-Windows-x64.zip) | `灵感素材馆.exe` |
+| Read books, PDFs and Word files, highlight, build projects and collect images and videos | [Muse Shelf · Full](https://github.com/xphaotian/muse-shelf/releases/download/v3.5/MuseShelf-Windows-x64.zip) | `灵感收藏馆.exe` |
+| Organize visual references and your own AI creations | [Muse Visual · Standalone](https://github.com/xphaotian/muse-shelf/releases/download/v3.5/MuseVisual-Windows-x64.zip) | `灵感素材馆.exe` |
 
 **Muse Shelf already includes the visual boards.** Muse Visual runs on its own, without the article index. They use separate storage by default. Both portable packages include Python and offline fonts. The interface is in Chinese.
 
-[Release notes and SHA-256](https://github.com/xphaotian/muse-shelf/releases/tag/v3.4) · [Upgrade from 3.0](docs/upgrade-3.4.en.md) · [Run from source](#run-from-source)
+[Release notes and SHA-256](https://github.com/xphaotian/muse-shelf/releases/tag/v3.5) · [Upgrading](docs/upgrade-3.5.en.md) · [Run from source](#run-from-source)
 
 ![Muse Shelf home](docs/home.webp)
 
@@ -27,7 +27,7 @@
 
 **Coming from the browser?** Stop the old console server first. Right-click the tray icon → **从浏览器导入阅读记录**. Confirm in the browser you used before. If the default browser is wrong, leave its prompt unanswered and paste the temporary address shown in the desktop window into your old browser within three minutes. This one-time copy merges history, keeps existing desktop positions, and applies the browser’s appearance settings. The original stays intact. Favorites and archives live in `data/`.
 
-**Try 3.4.** Open the home menu → 验收与反馈 for a local checklist. In a project, select only the materials you need, then preview the handoff and approximate token count. Local paths are opt-in.
+**Try 3.5.** Open the home menu → 验收与反馈 for a local checklist. In a project, select only the materials you need, then preview the handoff and approximate token count. Local paths are opt-in.
 
 **Home** picks up to five unarchived articles, mixing favorites, frequent reads, longer texts, illustrated pieces and surprises. Hover at the top right of the cover to pin a slot or replace the image. Shuffling keeps pinned slots. Random reading still draws from the available articles. Missing covers get local artwork. Reframe or reset a custom cover without editing the original.
 
@@ -35,7 +35,17 @@
 
 **Updating:** Quit from the tray and back up `data/`, `inbox/` and custom configuration. Extract the new version to a separate folder. Copy your folders back before launching, or reuse your existing `MUSE_SHELF_DATA` location. Keep the same port. Recreate shortcuts and re-enable launch at login if you move the app. Never run two copies against the same data.
 
-## 3.4 · Visual boards, AI assets and Markdown editing
+## 3.5 · Open e-books, PDFs and Word files
+
+Choose the **book icon**, use **··· → 电子书与文档**, press **Ctrl+Alt+O** or drop a file onto Home. Esc returns to the gallery. Select the same file again to resume.
+
+- Read unencrypted EPUB 2/3, MOBI, compatible AZW/AZW3, FB2, FBZ, FB2.ZIP, CBZ and TXT. Use an available outline or adjust reflowable text.
+- Zoom, jump and select existing PDF text. DOCX/DOCM reflow headings, tables and common embedded images; classic DOC is body text only.
+- Local and read-only, with no upload or automatic import. No Office installation needed. See [limits and upgrades](docs/upgrade-3.5.en.md) and [open-source components](维护/reader/README.md).
+
+**Access denied on window.pid?** Both launchers no longer depend on that file. Quit the old app and extract a fresh Windows ZIP to a writable folder. No need to delete your profile or run as administrator.
+
+## Visual boards, AI assets and Markdown editing
 
 Choose **素材** in the main navigation. The gallery adapts to your window. Reading width stays under the Aa control.
 

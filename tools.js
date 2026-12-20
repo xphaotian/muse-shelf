@@ -95,7 +95,7 @@ function galleryOptions(){
  </div>`;
 }
 function showMenu(){
- openMore('我的收藏馆',`<div class="menu-list"><button data-page="recent">最近阅读 <small>${setting('recent',[]).length}</small></button><button data-page="archive">归档 <small>${rows.filter(r=>r.archived).length}</small></button><button data-page="media">素材馆</button>${galleryOptions()}<button data-page="edition">私人出版</button><button data-page="talk">对谈</button><button data-page="sources">检索来源</button>${Quotes.homeOption()}<button data-export>导出精品与专辑</button><button data-privacy>记录阅读和搜索历史 <small>${privateMode()?'关':'开'}</small></button><button data-clear>清除历史与阅读进度</button><a href="验收清单.html" target="_blank">验收与反馈 ${icon('up',15)}</a></div>`);
+ openMore('我的收藏馆',`<div class="menu-list"><button data-books>电子书与文档 <small>PDF · Word</small></button><button data-page="recent">最近阅读 <small>${setting('recent',[]).length}</small></button><button data-page="archive">归档 <small>${rows.filter(r=>r.archived).length}</small></button><button data-page="media">素材馆</button>${galleryOptions()}<button data-page="edition">私人出版</button><button data-page="talk">对谈</button><button data-page="sources">检索来源</button>${Quotes.homeOption()}<button data-export>导出精品与专辑</button><button data-privacy>记录阅读和搜索历史 <small>${privateMode()?'关':'开'}</small></button><button data-clear>清除历史与阅读进度</button><a href="验收清单.html" target="_blank">验收与反馈 ${icon('up',15)}</a></div>`);
 }
 function promptFor(r,kind){
  const p=r.local,id=r.id,note=kind==='note',skill=note?'muse-distill':'muse-recap',script=note?'note':'render';
@@ -196,7 +196,7 @@ function handleTool(el,ev){
  else if(d.filterAlbum!=null){state.album=[null,'',...MINE.albums][Number(d.filterAlbum)];state.n=24;gallery()}
  else if(d.membership!=null||d.rename!=null||d.delete!=null)manageAlbum(d);
  else if(d.privacy!=null){save('private',!privateMode());checkpoint();showMenu()}
- else if(d.clear!=null){if(confirm('清除本浏览器中的阅读、搜索历史和进度？精品不受影响。')){['recent','files','search','positions','resume','lastHero','visits'].forEach(k=>localStorage.removeItem('muse-'+k));showMenu();if(page==='recent')gallery()}}
+ else if(d.clear!=null){if(confirm('清除本浏览器中的阅读、搜索历史和进度？精品不受影响。')){['recent','files','search','positions','resume','lastHero','visits','books'].forEach(k=>localStorage.removeItem('muse-'+k));showMenu();if(page==='recent')gallery()}}
  else if(d.export!=null)download('精品与专辑.json',JSON.stringify(MINE,null,2));
  else if(d.tags!=null)tagPanel();
  else if(d.tag!=null){if(readId)gotoPage('library',{tags:[d.tag]});else{state.tags=state.tags.includes(d.tag)?state.tags.filter(t=>t!==d.tag):[...state.tags,d.tag];state.n=24;gallery();if(panel.open)tagPanel()}}

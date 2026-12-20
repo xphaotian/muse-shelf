@@ -46,6 +46,8 @@ class MediaHandler(BaseHTTPRequestHandler):
         typ={'.mp4':'video/mp4','.m4v':'video/mp4','.webm':'video/webm','.mov':'video/quicktime'}.get(p.suffix.lower(),typ)
         if p.suffix=='.woff2':typ='font/woff2'
         if p.suffix=='.js': typ='text/javascript'
+        if p.suffix=='.wasm':typ='application/wasm'
+        if p.suffix=='.html':typ='text/html'
         if p.suffix=='.css': typ='text/css'
         span=re.fullmatch('bytes=(\\d+)-(\\d*)',self.headers.get('Range',''))
         start,end,code=0,size-1,200

@@ -4,4 +4,10 @@
 *.bat text eol=crlf
 *.ico binary
 *.woff2 binary
+*.bcmap binary
+*.pfb binary
+*.wasm binary
+*.icc binary
+vendor/books/** -text
+vendor/books/*.js -diff linguist-generated=true
 fonts/*-LICENSE.txt -text

@@ -20,6 +20,8 @@ The initial build downloads the pinned CPython embedded distribution and Microso
 
 ## 版本与文件范围 / Release boundaries
 
-两个包共用一个 Git 标签。发布前核对 `VERSION` 和 `Shelf.Release`，采用一位小数（如 `3.4`）。在 Git 上提交审核过的源码，再制作发布包。独立版使用 [文件清单](独立版文件.py) 从干净副本取文件，不带文章、示例、编辑器、技能或用户设置。两个程序分别启动自己的入口，默认不共享个人数据。
+两个包共用一个 Git 标签。发布前核对 `VERSION` 和 `Shelf.Release`，采用一位小数（如 `3.5`）。在 Git 上提交审核过的源码，再制作发布包。独立版使用 [文件清单](独立版文件.py) 从干净副本取文件，不带文章、示例、编辑器、技能或用户设置。两个程序分别启动自己的入口，默认不共享个人数据。
 
 Both packages use one Git tag. Match `VERSION` with `Shelf.Release` before building. The visual-only package is assembled from an explicit allowlist in a clean export. It runs without the catalog, article editor, samples, skills or user settings. The source checkout can build both launchers. The full ZIP starts Muse Shelf and includes its visual boards under 素材. The standalone ZIP starts Muse Visual.
+
+As of 3.5, a named event owns single-instance activation. An optional session-only memory mapping assists foreground activation; no PID file is read or written. A WebView profile write check uses a unique, delete-on-close probe. The tray reports a fallback profile without moving existing records. See [profile recovery](../docs/upgrade-3.5.en.md).

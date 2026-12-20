@@ -1,0 +1,14 @@
+{
+  "dependencies": {
+    "@zip.js/zip.js": "2.27.0",
+    "buffer": "6.0.3",
+    "esbuild": "0.28.2",
+    "events": "3.3.0",
+    "fflate": "0.8.4",
+    "mammoth": "1.13.1",
+    "pdfjs-dist": "6.5.438",
+    "process": "0.11.10",
+    "readable-stream": "3.6.2",
+    "word-extractor": "1.0.4"
+  }
+}

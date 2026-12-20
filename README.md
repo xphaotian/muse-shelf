@@ -1,6 +1,6 @@
-# Muse Shelf · 灵感收藏馆 3.4
+# Muse Shelf · 灵感收藏馆 3.5
 
-[English guide](README.en.md) · [3.4 更新与升级指南](docs/upgrade-3.4.md) · [独立素材馆](灵感素材馆使用说明.md) · [本地验收清单](验收清单.html) · [示例馆藏](examples/library) · [配套技能](skills)
+[English guide](README.en.md) · [3.5 更新与升级指南](docs/upgrade-3.5.md) · [独立素材馆](灵感素材馆使用说明.md) · [本地验收清单](验收清单.html) · [示例馆藏](examples/library) · [配套技能](skills)
 
 > **前台是一座精致、安静、好逛的私人灵感收藏馆；后台是一套可以由不同 Agent 持续维护、整理、蒸馏的本地知识系统。**
 >
@@ -8,14 +8,14 @@
 
 ## 选择一个版本 · Windows x64
 
-| 想做什么 | 下载 3.4 | 解压后双击 |
+| 想做什么 | 下载 3.5 | 解压后双击 |
 | --- | --- | --- |
-| 阅读文章、摘金句、做专题和项目，也收藏图片与视频 | [灵感收藏馆 · 完整版](https://github.com/xphaotian/muse-shelf/releases/download/v3.4/MuseShelf-Windows-x64.zip) | `灵感收藏馆.exe` |
-| 只整理参考图、视频和自己生成的 AI 作品 | [灵感素材馆 · 独立版](https://github.com/xphaotian/muse-shelf/releases/download/v3.4/MuseVisual-Windows-x64.zip) | `灵感素材馆.exe` |
+| 阅读电子书、PDF、Word 和文章、摘金句、做专题和项目，也收藏图片与视频 | [灵感收藏馆 · 完整版](https://github.com/xphaotian/muse-shelf/releases/download/v3.5/MuseShelf-Windows-x64.zip) | `灵感收藏馆.exe` |
+| 只整理参考图、视频和自己生成的 AI 作品 | [灵感素材馆 · 独立版](https://github.com/xphaotian/muse-shelf/releases/download/v3.5/MuseVisual-Windows-x64.zip) | `灵感素材馆.exe` |
 
 **完整版已经包含素材馆。** 只想看图和视频，选独立版即可。两版使用同一套画板，默认各自保存资料。独立版不启动文章索引。两个包均含本地运行环境和离线字体。
 
-[发布说明和 SHA-256](https://github.com/xphaotian/muse-shelf/releases/tag/v3.4) · [从 3.0 升级](docs/upgrade-3.4.md) · [从源码运行](#从源码运行)
+[发布说明和 SHA-256](https://github.com/xphaotian/muse-shelf/releases/tag/v3.5) · [从旧版升级](docs/upgrade-3.5.md) · [从源码运行](#从源码运行)
 
 ![灵感收藏馆首页](docs/home.webp)
 
@@ -25,7 +25,7 @@
 2. 按 `/` 搜索 `IDEA_001`，依次看 **蒸馏 → 图解纪要 → 原文 → 对照**。点心形加入精品，按 `Aa` 调整字体、字号和行宽。再打开 `IDEA_002` 的「图解纪要」，试试画画吧 3.0 的可展开问答和练习。
 3. 点 **×** 收到系统托盘，再次双击图标唤醒。右键托盘火焰可同步录音、打开知识库、重启或彻底退出。开机启动、`Ctrl + Alt + M` 唤醒默认关闭。
 
-**体验 3.4**　从首页右上角「···」打开「验收与反馈」逐项试用。给 Agent 交接资料时，先在项目里勾选本次要用的内容，再核对预览和 Token 粗估。默认不附本机路径。
+**体验 3.5**　从首页右上角「···」打开「验收与反馈」逐项试用。给 Agent 交接资料时，先在项目里勾选本次要用的内容，再核对预览和 Token 粗估。默认不附本机路径。
 
 **首页**会从未归档的文章里挑出最多五篇，兼顾精品、常读、长文、图文和偶然发现。鼠标移到主图右上角可以固定文章或更换封面。点「换一组」会保留固定位置，「随机读一篇」仍可读到其他文章。无图文章会在本地自动配图。自选封面可以调整取景或恢复默认，原图保持不变。
 
@@ -35,7 +35,17 @@
 
 **更新**：从托盘退出，备份 `data/`、`inbox/` 和自定义配置。解压新版到新目录，首次启动前复制回这些目录，或继续指向原来的 `MUSE_SHELF_DATA`。保持端口不变；如果换了位置，重新设置桌面快捷方式和开机启动。不要用两份应用同时修改同一份数据。
 
-## 3.4 · 素材馆、AI 资产库与阅读编辑
+## 3.5 · 打开电子书、PDF 和 Word
+
+点击首页右上的**书本**，或「··· → 电子书与文档」。也可以按 **Ctrl+Alt+O**，或拖一个文件到首页。按 Esc 返回。重新选择同一文件可以续读。
+
+- 未加密的 EPUB 2/3、MOBI、兼容的 AZW/AZW3、FB2、FBZ、FB2.ZIP、CBZ 和 TXT。支持目录、翻页；流式文字可调字号。
+- PDF 可缩放、跳页、选择已有文字；DOCX/DOCM 以阅读版展示标题、表格和常见内嵌图，旧 DOC 仅读正文。
+- 本机只读，不上传、不自动入库。无需安装 Office、阅读插件或在线服务。详见[限制与升级](docs/upgrade-3.5.md)及[开源组件](维护/reader/README.md)。
+
+**如果旧版启动时报 window.pid 访问被拒绝**：新版两个入口都不再使用该文件。请下载上面的 Windows ZIP，退出旧版后解压到新的可写目录。不要删除旧配置或强制以管理员身份运行。
+
+## 素材馆、AI 资产库与阅读编辑
 
 在顶部点 **素材**。最大化时，首页和画板会按窗口宽度调整列数。正文的行宽仍由 Aa 单独控制。
 

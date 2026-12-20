@@ -23,3 +23,5 @@ Thumbs.db
 /我的素材/
 /素材目录.txt
 *.sqlite3*
+/维护/reader/node_modules/
+/维护/reader/foliate-js/

@@ -20,7 +20,7 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly:System.Reflection.AssemblyInformationalVersion(Shelf.Release)]
 
 sealed partial class Shelf : Form {
-    public const string Release = "3.4";
+    public const string Release = "3.5";
     static readonly string Root = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
 #if !MUSE_VISUAL
     const string Title = "灵感收藏馆";
@@ -29,7 +29,7 @@ sealed partial class Shelf : Form {
     static int port;
     static string origin, profile, instance;
     static readonly JavaScriptSerializer Json = new JavaScriptSerializer();
-    static bool restart;
+    static bool restart, recoveryProfile;
     static readonly object logLock = new object();
     readonly string startupLink = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup),instance + ".lnk");
     readonly string stateFile = Path.Combine(profile, "window.json");
@@ -48,32 +48,32 @@ sealed partial class Shelf : Form {
     [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr hwnd,int id);
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr hwnd);
     [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
-    [DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int pid);
     [DllImport("kernel32.dll", CharSet=CharSet.Unicode)] static extern bool SetDllDirectory(string folder);
     [STAThread] static void Main(string[] args){
         SetProcessDPIAware(); Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
         try {
 #if MUSE_VISUAL
             ConfigureVisual();
-            Directory.CreateDirectory(profile);
+            const string product = "MuseVisual";
 #else
+            const string product = "MuseShelf";
             string env = Environment.GetEnvironmentVariable("MUSE_SHELF_PORT");
             port = int.Parse(env ?? "8779");
             if(port<1 || port>65535)throw new Exception("端口设置不正确。");
             origin="http://127.0.0.1:"+port;
             instance="MuseShelf-"+port;
             profile=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"MuseShelf",port.ToString());
-            Directory.CreateDirectory(profile);
 #endif
             bool owner;
             using(var wake=new EventWaitHandle(false,EventResetMode.AutoReset,"Local\\"+instance,out owner)){
                 if(!owner){
-                    int ownerPid;
-                    try{if(int.TryParse(File.ReadAllText(Path.Combine(profile,"window.pid")),out ownerPid))AllowSetForegroundWindow(ownerPid);}catch(IOException){}
+                    DesktopSession.GrantFocus(instance);
                     wake.Set();return;
                 }
-                File.WriteAllText(Path.Combine(profile,"window.pid"),Process.GetCurrentProcess().Id.ToString());
+                profile=DesktopSession.Profile(profile,product,port,out recoveryProfile);
+                if(recoveryProfile)Log("原桌面配置目录不可写，启用备用目录："+profile);
                 SetDllDirectory(Path.Combine(Root,"runtime"));
+                using(var hint=DesktopSession.Publish(instance))
                 using(var app=new Shelf(Array.IndexOf(args,"--tray")>=0)){
                     var handle=app.Handle;
                     var notice=ThreadPool.RegisterWaitForSingleObject(wake,(o,t)=>{
@@ -90,16 +90,14 @@ sealed partial class Shelf : Form {
                 Process.Start(Application.ExecutablePath);
 #endif
             }
-        } catch(Exception e){Log(e.ToString());MessageBox.Show("启动失败，请检查是否已完整解压。\n"+e.Message,Title);}
+        } catch(Exception e){Log(e.ToString());MessageBox.Show("无法启动"+Title+"。\n"+e.Message,Title);}
     }
     static void Log(string text){
-#if MUSE_VISUAL
-        if(profile==null)return;
-#endif
+        if(String.IsNullOrEmpty(profile))return;
         try{lock(logLock){var f=Path.Combine(profile,"desktop.log");
             if(File.Exists(f)&&new FileInfo(f).Length>512000){File.Copy(f,f+".old",true);File.WriteAllText(f,"");}
             File.AppendAllText(f,DateTime.Now+"  "+text+Environment.NewLine);}}
-        catch(IOException){}catch(UnauthorizedAccessException){}
+        catch(IOException){}catch(UnauthorizedAccessException){}catch(System.Security.SecurityException){}
     }
     Shelf(bool hidden){
         background=hidden; Text=Title;Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
@@ -159,6 +157,9 @@ sealed partial class Shelf : Form {
     }
     void BuildMenu(){
         menu.Items.Clear();
+        if(recoveryProfile)Item("正在使用备用桌面配置…",()=>MessageBox.Show(
+            "原配置目录不可写。窗口和阅读记录暂存于：\n"+profile+
+            "\n\n已有记录未删除，原目录恢复可写后重启即可重新使用。馆藏和素材位置不变。",Title));
 #if MUSE_VISUAL
         Item("打开素材馆",Reveal);
         Item("刷新素材馆",()=>Run("location.reload()"),ready);
@@ -253,6 +254,8 @@ sealed partial class Shelf : Form {
 #endif
                     return;
                 }
+                if(recoveryProfile&&!ready)tray.ShowBalloonTip(6000,Title,
+                    "原配置目录不可写，已使用备用桌面配置。资料位置未变，详情见托盘菜单。",ToolTipIcon.Info);
                 splash.Stop();loading.Hide();view.Show();ready=true;
                 tray.Text=Title+" "+Release;BuildMenu();if(!background && !Visible)Reveal();else if(Visible)view.Focus();
             };
