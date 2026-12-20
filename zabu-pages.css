@@ -1,0 +1,68 @@
+/* The notebook uses the existing reading face, page surface and accent. */
+#zabu .z-hearth{color:var(--accent);font:500 15px/1.7 var(--song);margin:-7px 0 12px}
+#zabu[data-view=bind] .z-about{border-top:1px solid var(--line);padding-top:12px;margin-top:20px}
+#zabu[data-view=light] .z-bar{margin-top:13px;padding-top:12px}
+#zabu[data-view=light] form{margin-top:14px;border-top:1px solid var(--line)}
+#zabu[data-view=light] h2{margin:12px 0}
+#zabu [hidden]{display:none!important}
+#zabu:is([data-view=journal],[data-view=entry]){width:min(660px,calc(100vw - 28px))}
+#zabu:is([data-view=journal],[data-view=entry]) .z-shell{padding:24px clamp(21px,5vw,56px) 34px;background:linear-gradient(95deg,var(--tint),transparent 3%,transparent)}
+#zabu[data-view=entry] h2{font:400 clamp(26px,4vw,34px)/1.36 var(--song);margin:32px 0 22px}
+#zabu[data-view=journal] h2{font-size:32px;margin:22px 0 6px}
+#zabu[data-view=welcome] .z-lamp+h2{margin-bottom:26px}
+#zabu .z-hand{white-space:pre-wrap;user-select:text;font:400 clamp(17px,2.3vw,20px)/1.98 var(--song);letter-spacing:.028em;padding:3px 0 20px}
+.z-hand::selection,.z-hand *::selection{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+.z-jhead,.z-inline-note,.z-pending{display:flex;align-items:center;gap:7px;color:var(--dim);font-size:14px}
+.z-jhead>[data-za=schedule],.z-inline-note>button,.z-pending>button:last-child{margin-left:auto}
+.z-jhead>[data-za=schedule]{display:inline-flex;gap:6px;max-width:50%;text-align:left}
+.z-jhead>[data-za=schedule]:hover,.z-pending button:hover,#zabu .z-new,.z-note button:hover,#zabu button[data-za=journal]:hover{color:var(--accent)}
+#zabu .z-jhead{margin-bottom:22px}
+.z-hint{display:inline-flex;align-items:center;position:relative}
+#zabu .z-hint button{width:16px;height:16px;border-radius:50%;padding:0;font:500 12px/14px var(--sans);border:1px solid currentColor}
+.z-hint [role=tooltip]{display:none;position:absolute;top:calc(100% + 4px);left:clamp(-112px,-14vw,-30px);width:min(254px,65vw);font-size:13px;padding:12px 15px;color:var(--text);border-radius:12px;background:var(--surface);border:1px solid var(--z-rim);box-shadow:0 6px 24px #10141835;z-index:3}
+.z-hint:is(:hover,:focus-within,.z-pinned-tip) [role=tooltip]{display:block}
+#zabu .z-leaves{border-top:1px solid var(--line)}
+#zabu .z-leaf{display:grid;grid-template-columns:132px minmax(0,1fr);gap:5px 12px;width:100%;text-align:left;border-bottom:1px solid var(--line);padding:18px 3px;align-items:baseline}
+.z-leaf time{font:400 13px/1.8 var(--sans);color:var(--dim)}
+.z-leaf b{color:var(--accent);font-size:12px;margin-left:8px}
+.z-leaf strong{font:400 20px/1.5 var(--song);transition:color .15s}
+.z-leaf:hover strong{color:var(--accent)}
+.z-leaf span{font:400 14px/1.8 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim);grid-column:2}
+#zabu .z-sample{margin:22px 0 26px;text-align:center;border-radius:10px;padding:26px 18px;background:radial-gradient(ellipse at 50% 60%,var(--tint), transparent 80%);border-block:1px solid var(--line)}
+.z-sample svg{color:var(--accent)}
+#zabu .z-sample small{margin-top:2px;letter-spacing:.14em}
+#zabu .z-sample blockquote{white-space:pre-line;max-width:18em;margin:16px auto;font:400 19px/1.8 var(--song);color:var(--text);text-wrap:pretty}
+.z-shell .z-bar button:not(.z-solid){display:inline-flex;align-items:center;gap:6px}
+#zabu .z-bar button:not(.z-solid):hover{color:var(--accent)}
+#zabu .z-notes{margin-top:18px}
+#zabu .z-note{margin:17px 0;padding-left:14px;border-left:2px solid var(--z-rim);font-size:14px;white-space:pre-wrap}
+#zabu .z-note p{color:var(--text);font-size:15px}
+.z-note q{display:block;color:var(--dim);margin-bottom:6px}
+#z-selected{color:var(--accent);border-left:2px solid currentColor;padding-left:10px;margin:10px 0;font-size:14px}
+#zabu .z-note button{font-size:12px;color:var(--dim)}
+#zabu .z-inline-note{margin-top:12px}
+#zabu .z-inline-note label{margin:0}
+#zabu .z-pending{margin-top:14px;flex-wrap:wrap;color:var(--accent)}
+#zabu #z-order{font-size:14px;overflow-wrap:anywhere}
+#zabu .z-bar .z-new[data-za=journal]+button[data-za=journal]{display:none}
+#zabu[data-view=journal] .z-bar .z-solid:only-child{margin-right:0}
+#zabu .z-inline-note{flex-wrap:wrap}
+#zabu .z-note{white-space:normal}
+#zabu .z-note :is(q,p){white-space:pre-wrap}
+#zabu .z-jhead [role=tooltip]{left:-96px}
+#zabu[data-view=schedule] .z-jhead [role=tooltip]{left:-54px}
+#zabu .z-pending[hidden]{display:none}
+html[data-z-season=summer] .z-lamp #z-fire stop:first-child{stop-color:#b4ecff}
+html[data-z-season=summer] .z-lamp #z-fire stop:nth-child(2){stop-color:#62b7ea}
+html[data-z-season=summer] .z-lamp #z-fire stop:last-child{stop-color:#367bcb}
+html[data-z-season=summer] .z-lamp .z-flare{filter:drop-shadow(0 0 9px #58bfff66)}
+html[data-z-season=summer] .z-lamp .z-flare path:last-child{fill:#efffff}
+html[data-z-unread] .logo .z-wick[aria-haspopup]:after{content:'✦';font-size:16px;line-height:1;top:-6px;left:75%;opacity:1;width:auto;height:auto;color:var(--accent);background:none;box-shadow:none;text-shadow:0 0 6px var(--surface);animation:none}
+@media(max-width:525px){
+ #zabu .z-leaf{grid-template-columns:1fr;gap:3px}
+ .z-leaf span{grid-column:1}
+ #zabu .z-jhead{flex-wrap:wrap;font-size:13px}
+ #zabu .z-jhead>[data-za=schedule]{max-width:100%}
+ #zabu .z-top .z-eyebrow{letter-spacing:0}
+ #zabu .z-sample blockquote{font-size:17px}
+}

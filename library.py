@@ -1,5 +1,6 @@
 """Shared, local-only Markdown library used by the web app and both agent skills."""
 from datetime import date, datetime
+from itertools import chain
 from pathlib import Path
 import json
 import os
@@ -8,8 +9,10 @@ import shutil
 import tempfile
 import time
 
+from zabu_setup import location
+
 HERE = Path(__file__).resolve().parent
-DATA = Path(os.getenv('MUSE_SHELF_DATA', HERE / 'data')).expanduser().resolve()
+DATA = location()
 BASE = DATA / 'library'
 EXPORT = DATA / 'voice'
 PERSONAL = DATA / '个人数据'
@@ -72,10 +75,25 @@ def articles():
             yield key, VOICE, local(path), local(path.parent), True
 
 
-def sources():
+def filed_articles():
+    """Only user-confirmed Markdown packages under library/ are visible to the skills."""
+    index = local(PERSONAL/'阅读与标签.json')
+    if not index.is_file():
+        return
+    for key, row in json.loads(content(index))['items'].items():
+        path = BASE/row['file']
+        if (not re.fullmatch(r'MS_[0-9]+',key) or not path.is_relative_to(BASE)
+                or path.suffix.lower() not in ('.md','.markdown')
+                or not path.parent.name.startswith(key+'_')
+                or path.resolve()!=path or not path.is_file()):
+            continue
+        yield key,path.relative_to(BASE).parts[0],path,path.parent,False
+
+
+def sources(include_filed=True):
     init()
     rows = {}
-    for key, lib, path, folder, voice in articles():
+    for key, lib, path, folder, voice in chain(articles(),filed_articles() if include_filed else ()):
         if key in rows:
             raise ValueError(f'Duplicate ID: {key}')
         raw = content(path)
@@ -90,7 +108,7 @@ def sources():
 
 def entries():
     items, frames = [], {}
-    for key, row in sources().items():
+    for key, row in sources(include_filed=False).items():
         path, folder = row['entry'], row['folder']
         raw = content(path)
         voice = row['mode'] == 'trans'

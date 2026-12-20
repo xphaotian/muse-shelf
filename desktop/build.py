@@ -20,7 +20,8 @@ VISUAL = '灵感素材馆.exe'
 def release_version():
     version = (ROOT/'VERSION').read_text('utf8').strip()
     source = (ROOT/'desktop/Shelf.cs').read_text('utf8')
-    if not re.fullmatch(r'[1-9][0-9]*\.[0-9]',version) or f'const string Release = "{version}";' not in source:
+    if (not re.fullmatch(r'[1-9][0-9]*\.[0-9]',version)
+            or re.findall(r'const string Release = "(.*?)";',source)!=[version]):
         raise ValueError('Check VERSION and both desktop launchers before packaging')
     return version
 
@@ -97,7 +98,7 @@ def package(cache, output, visual_output=None):
         src = Path(work)/'source.zip'
         subprocess.run(['git','archive','--format=zip','--output='+str(src),'HEAD'],cwd=ROOT,check=True)
         with zipfile.ZipFile(src) as z:
-            private = {'data','inbox','runtime','desktop.port','个人数据','我的素材','素材目录.txt','项目档案'}
+            private = {'data','inbox','runtime','desktop.port','.muse-library.json','个人数据','我的素材','素材目录.txt','项目档案'}
             if any(n.split('/')[0].lower() in private or n.endswith(('.sqlite3','.exe','.log')) for n in z.namelist()):
                 raise ValueError('Private or generated directory in Git export')
             z.extractall(clean)

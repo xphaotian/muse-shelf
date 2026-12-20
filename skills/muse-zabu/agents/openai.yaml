@@ -1,0 +1,4 @@
+interface:
+  display_name: "扎布 · 书房管家"
+  short_description: "陪你读一段书、想一件事，偶尔写几句炉边小事。"
+  default_prompt: "请用 $muse-zabu 陪我读这一段，说说你自己的看法。"

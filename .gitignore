@@ -25,3 +25,5 @@ Thumbs.db
 *.sqlite3*
 /维护/reader/node_modules/
 /维护/reader/foliate-js/
+
+/.muse-library.json

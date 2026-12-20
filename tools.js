@@ -60,6 +60,7 @@ async function editLikes(change,done){
  catch(e){if(panel.open)panel.close();toast(e.message)}finally{writing=false}
 }
 function toggleLike(id){
+ if(records.get(id)?.temp)return Muse.filing(true);
  const prev=MINE.likes[id];editLikes(d=>{if(prev)delete d.likes[id];else d.likes[id]=[]},()=>{
   if(prev){undo=()=>editLikes(d=>d.likes[id]=prev.filter(a=>d.albums.includes(a)),()=>toast('已恢复精品'));toast('已取消收藏','undo','撤销')}
   else{undo=()=>albumPanel(id);toast('已加入精品','undo','放入专辑')}
@@ -95,7 +96,7 @@ function galleryOptions(){
  </div>`;
 }
 function showMenu(){
- openMore('我的收藏馆',`<div class="menu-list"><button data-books>电子书与文档 <small>PDF · Word</small></button><button data-page="recent">最近阅读 <small>${setting('recent',[]).length}</small></button><button data-page="archive">归档 <small>${rows.filter(r=>r.archived).length}</small></button><button data-page="media">素材馆</button>${galleryOptions()}<button data-page="edition">私人出版</button><button data-page="talk">对谈</button><button data-page="sources">检索来源</button>${Quotes.homeOption()}<button data-export>导出精品与专辑</button><button data-privacy>记录阅读和搜索历史 <small>${privateMode()?'关':'开'}</small></button><button data-clear>清除历史与阅读进度</button><a href="验收清单.html" target="_blank">验收与反馈 ${icon('up',15)}</a></div>`);
+ openMore('我的收藏馆',`<div class="menu-list"><button data-zabu-settings>书房管家 <small>${esc(window.Zabu?.profile().name||'扎布')}</small></button><button data-study>书房 <small>藏书与重读</small></button><button data-books>临时阅读 <small>电子书 · PDF · Word</small></button><button data-page="recent">最近阅读 <small>${setting('recent',[]).length}</small></button><button data-page="archive">归档 <small>${rows.filter(r=>r.archived).length}</small></button><button data-page="media">素材馆</button>${galleryOptions()}<button data-page="edition">私人出版</button><button data-page="talk">对谈</button><button data-page="sources">检索来源</button>${Quotes.homeOption()}<button data-export>导出精品与专辑</button><button data-privacy>记录阅读和搜索历史 <small>${privateMode()?'关':'开'}</small></button><button data-clear>清除历史与阅读进度</button><a href="验收清单.html" target="_blank">验收与反馈 ${icon('up',15)}</a></div>`);
 }
 function promptFor(r,kind){
  const p=r.local,id=r.id,note=kind==='note',skill=note?'muse-distill':'muse-recap',script=note?'note':'render';
@@ -115,8 +116,8 @@ ${setup}先阅读 SKILL.md，在该技能目录运行命令。路径与本条不
 }
 function showPrompt(kind){const r=records.get(readId);modal(kind==='note'?'单篇蒸馏':'画画吧 3.0 · 图解纪要',`<p>复制给 WorkBuddy。发布后自动识别，保留进度和归档状态。</p><textarea readonly>${esc(promptFor(r,kind))}</textarea><button class="primary" data-copy-prompt>复制提示词</button>`,'task')}
 function info(){
- const r=records.get(readId);
- openMore('条目信息',`<p>${esc(r.id+' · '+r.lib+' · '+r.date)}${r.archived?' · 已归档':''}</p><h3>${esc(r.topic||r.title)}</h3><p>${esc(statusLine(r))}${privateMode()?'':' · '+readingStatus(r.id)}</p><div class="pills">${r.labels.map(t=>`<button data-tag="${esc(t)}">#${esc(t)}</button>`).join('')}</div><div class="menu-list"><button data-project-article>加入项目</button>${MINE.likes[r.id]?`<button data-albums="${r.id}">放入专辑</button>`:''}<button data-prompt="note">${r.hasNote?'重新蒸馏':'蒸馏'} · 复制提示词</button><button data-prompt="recap">画画吧 · 复制图解提示词</button>${archiveActions(r)}${r.assetFiles.length?`<button data-view-assets>查看素材 · ${r.assetFiles.length}</button>`:''}<button data-copy-body>${isVideoMode(current)?'复制原文':'复制当前全文'}</button><a href="#read/${r.id}" target="_blank" data-window>独立窗口阅读 ${icon('up',15)}</a></div>${Object.entries(r.local).filter(([k])=>k!=='note'||r.hasNote).filter(([k])=>k!=='recap'||r.custom).map(([k,p])=>`<div class="file"><small>${esc(p)}</small><div><button data-path="${k}">复制路径</button>${k!=='folder'||r.hasFolder?`<button data-file="${k}">打开${({entry:'条目',full:'原文',folder:'目录',recap:'纪要',note:'蒸馏',trans:'逐字稿'})[k]}</button><button data-reveal="${k}">定位</button>`:''}</div></div>`).join('')}`);
+ const r=records.get(readId);if(r.temp)return Muse.info(r);
+ openMore('条目信息',`<p>${esc(r.id+' · '+r.lib+' · '+r.date)}${r.archived?' · 已归档':''}</p><h3>${esc(r.topic||r.title)}</h3><p>${esc(statusLine(r))}${privateMode()?'':' · '+readingStatus(r.id)}</p><div class="pills">${r.labels.map(t=>`<button data-tag="${esc(t)}">#${esc(t)}</button>`).join('')}</div><div class="menu-list"><button data-project-article>加入项目</button>${MINE.likes[r.id]?`<button data-albums="${r.id}">放入专辑</button>`:''}${r.external?'<button data-ms="file">移动至…</button>':''}<button data-prompt="note">${r.hasNote?'重新蒸馏':'蒸馏'} · 复制提示词</button><button data-prompt="recap">画画吧 · 复制图解提示词</button>${archiveActions(r)}${r.assetFiles.length?`<button data-view-assets>查看素材 · ${r.assetFiles.length}</button>`:''}<button data-copy-body>${isVideoMode(current)?'复制原文':'复制当前全文'}</button><a href="#read/${r.id}" target="_blank" data-window>独立窗口阅读 ${icon('up',15)}</a></div>${Object.entries(r.local).filter(([k])=>k!=='note'||r.hasNote).filter(([k])=>k!=='recap'||r.custom).map(([k,p])=>`<div class="file"><small>${esc(p)}</small><div><button data-path="${k}">复制路径</button>${k!=='folder'||r.hasFolder?`<button data-file="${k}">打开${({entry:'条目',full:'原文',folder:'目录',recap:'纪要',note:'蒸馏',trans:'逐字稿'})[k]}</button><button data-reveal="${k}">定位</button>`:''}</div></div>`).join('')}`);
 }
 const privateMode=()=>setting('private',false);
 function addRecent(key,v){if(!privateMode())save(key,[v,...setting(key,[]).filter(x=>x!==v)].slice(0,key==='recent'?60:10))}
@@ -176,11 +177,6 @@ async function syncVoice(){
 function handleTool(el,ev){
  const d=el.dataset;
  if(d.closeMore!=null)closeMore(true);
- else if(d.atPref){
-  const value=Atelier.togglePreference(d.atPref);
-  if(d.atPref==='wheel')el.querySelector('small').textContent=value==='zoom'?'缩放图片':'上下翻图';
-  else el.setAttribute('aria-checked',String(value));
- }
  else if(d.menu!=null||d.info!=null){
   if(!moreOpen()){if(d.menu!=null)showMenu();else info()}
   else if(ev.pointerType==='touch')closeMore();
@@ -189,14 +185,19 @@ function handleTool(el,ev){
  else if(d.close!=null)el.closest('dialog')?.close();
 
  else if(d.window!=null){ev.preventDefault();window.open(el.href,'_blank','noopener,width=1160,height=880')}
+ else if(d.atPref){
+  const value=Atelier.togglePreference(d.atPref);
+  if(d.atPref==='wheel')el.querySelector('small').textContent=value==='zoom'?'缩放图片':'上下翻图';
+  else el.setAttribute('aria-checked',String(value));
+ }
  else if(d.page)gotoPage(d.page);
  else if(d.heart)toggleLike(d.heart);
  else if(d.undo!=null){$('#toast').hidden=true;undo?.()}
  else if(d.albums!=null)albumPanel(d.albums);
  else if(d.filterAlbum!=null){state.album=[null,'',...MINE.albums][Number(d.filterAlbum)];state.n=24;gallery()}
  else if(d.membership!=null||d.rename!=null||d.delete!=null)manageAlbum(d);
- else if(d.privacy!=null){save('private',!privateMode());checkpoint();showMenu()}
- else if(d.clear!=null){if(confirm('清除本浏览器中的阅读、搜索历史和进度？精品不受影响。')){['recent','files','search','positions','resume','lastHero','visits','books'].forEach(k=>localStorage.removeItem('muse-'+k));showMenu();if(page==='recent')gallery()}}
+ else if(d.privacy!=null){save('private',!privateMode());checkpoint();showMenu();if(page==='study'&&!readId)BookRoom.render(false)}
+ else if(d.clear!=null){if(confirm('清除本浏览器中的阅读、搜索历史和进度？精品不受影响。')){['recent','files','search','positions','resume','lastHero','visits','books'].forEach(k=>localStorage.removeItem('muse-'+k));showMenu();if(page==='recent')gallery();if(page==='study'&&!readId)BookRoom.render(false)}}
  else if(d.export!=null)download('精品与专辑.json',JSON.stringify(MINE,null,2));
  else if(d.tags!=null)tagPanel();
  else if(d.tag!=null){if(readId)gotoPage('library',{tags:[d.tag]});else{state.tags=state.tags.includes(d.tag)?state.tags.filter(t=>t!==d.tag):[...state.tags,d.tag];state.n=24;gallery();if(panel.open)tagPanel()}}

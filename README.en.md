@@ -1,47 +1,60 @@
-# Muse Shelf 3.5 · 灵感收藏馆
+# Muse Shelf 4.3 · 灵感收藏馆
 
-[简体中文](README.md) · [3.5 changes and upgrade guide](docs/upgrade-3.5.en.md) · [Muse Visual guide](灵感素材馆使用说明.md#english) · [Acceptance checklist](验收清单.html) · [Examples](examples/library) · [Agent skills](skills)
+[简体中文](README.md) · [Start with Zabu / upgrade](docs/upgrade-4.3.en.md) · [Muse Visual guide](灵感素材馆使用说明.md#english) · [Acceptance checklist](验收清单.html) · [Examples](examples/library) · [Agent skills](skills)
 
 > **On the surface, a refined, quiet private gallery of inspiration that invites you to wander. Behind it, a local knowledge system that different agents can keep maintaining, organizing and distilling.**
 >
 > Distillation makes each article worth keeping. The Visual Recap skill (画画吧) makes each one easier to understand.
 
+## Start with WorkBuddy · Windows x64
+
+Paste the entire block into one normal WorkBuddy desktop task. It can handle download and setup where permitted. **You confirm your own room and chat.** Already installed? [Upgrade without losing data](docs/upgrade-4.3.en.md#upgrading).
+
+```text
+Help me set up Muse Shelf 4.3 and Zabu on Windows x64. Download only MuseShelf-Windows-x64.zip and SHA256SUMS.txt from https://github.com/xphaotian/muse-shelf/releases/tag/v4.3. Match the ZIP's SHA-256 before extracting everything into a new writable folder. Never overwrite an installation, elevate privileges or disable security protections.
+In MuseShelf follow docs/upgrade-4.3.en.md. Run runtime\python.exe -B -X utf8 install_zabu.py to install muse-zabu. Use 维护/扎布专家.txt verbatim to create my private 藏书人｜扎布 expert. Stop on a name conflict; explain any manual step. Start 灵感收藏馆.exe and guide me through choosing a library, sending its start message and 核对并连接. Do not read or move my files, share the expert, supply a receipt or schedule tasks. Report only completed steps and my next click.
+```
+
+[Step-by-step tutorial](docs/upgrade-4.3.en.md) · [Private expert template](维护/扎布专家.txt) · [Zabu guide](skills/muse-zabu/SKILL.md)
+
+Open the flame → 更多 → 专属对话 → 生成启动词. Send that message in your private expert chat, pin the unique title, paste the last line of the reply into Shelf and select **核对并连接**. For offline reading, skip WorkBuddy and download the full app below.
+
 ## Choose one download · Windows x64
 
-| What you want to do | Download 3.5 | After extraction, open |
+| What you want to do | Download 4.3 | After extraction, open |
 | --- | --- | --- |
-| Read books, PDFs and Word files, highlight, build projects and collect images and videos | [Muse Shelf · Full](https://github.com/xphaotian/muse-shelf/releases/download/v3.5/MuseShelf-Windows-x64.zip) | `灵感收藏馆.exe` |
-| Organize visual references and your own AI creations | [Muse Visual · Standalone](https://github.com/xphaotian/muse-shelf/releases/download/v3.5/MuseVisual-Windows-x64.zip) | `灵感素材馆.exe` |
+| Read books, PDFs and Word files, highlight, build projects and collect images and videos | [Muse Shelf · Full](https://github.com/xphaotian/muse-shelf/releases/download/v4.3/MuseShelf-Windows-x64.zip) | `灵感收藏馆.exe` |
+| Organize visual references and your own AI creations | [Muse Visual · Standalone](https://github.com/xphaotian/muse-shelf/releases/download/v4.3/MuseVisual-Windows-x64.zip) | `灵感素材馆.exe` |
 
 **Muse Shelf already includes the visual boards.** Muse Visual runs on its own, without the article index. They use separate storage by default. Both portable packages include Python and offline fonts. The interface is in Chinese.
 
-[Release notes and SHA-256](https://github.com/xphaotian/muse-shelf/releases/tag/v3.5) · [Upgrading](docs/upgrade-3.5.en.md) · [Run from source](#run-from-source)
+[Release notes and SHA-256](https://github.com/xphaotian/muse-shelf/releases/tag/v4.3) · [Upgrading](docs/upgrade-4.3.en.md) · [Run from source](#run-from-source)
 
 ![Muse Shelf home](docs/home.webp)
 
 ## Open the gallery
 
 1. On Windows 10/11 x64, **extract the entire ZIP** to a writable folder. Double-click the flame icon `灵感收藏馆.exe`. Keep the adjacent configuration file and the `runtime/` and `fonts/` folders. Python is included. Microsoft Edge WebView2 Runtime and .NET Framework 4.7.2 or newer are required. The app is unsigned; verify the source and SHA-256 checksum.
-2. The interface and examples are in Chinese. Press `/` and search for `IDEA_001`. Try **蒸馏** (insight card), **图解纪要** (visual recap), **原文** (source) and **对照** (side by side). Tap the heart to save a favorite or `Aa` to adjust typography. Open 图解纪要 on `IDEA_002` to try the new interactive questions and exercises.
+2. Accept the default library or choose an external empty folder. Keep the samples checked for this walkthrough. Press `/` and search for `IDEA_001`. Try **蒸馏** (insight card), **图解纪要** (visual recap), **原文** (source) and **对照** (side by side). Tap the heart to save a favorite or `Aa` to adjust typography. Open 图解纪要 on `IDEA_002` to try the new interactive questions and exercises.
 3. **×** hides the window in the tray. Open the app again to bring it back. Right-click the tray flame to sync transcripts, open the library, restart or quit (**退出收藏馆**). Launch at login and `Ctrl + Alt + M` are opt-in.
 
 **Coming from the browser?** Stop the old console server first. Right-click the tray icon → **从浏览器导入阅读记录**. Confirm in the browser you used before. If the default browser is wrong, leave its prompt unanswered and paste the temporary address shown in the desktop window into your old browser within three minutes. This one-time copy merges history, keeps existing desktop positions, and applies the browser’s appearance settings. The original stays intact. Favorites and archives live in `data/`.
 
-**Try 3.5.** Open the home menu → 验收与反馈 for a local checklist. In a project, select only the materials you need, then preview the handoff and approximate token count. Local paths are opt-in.
+**Try 4.3.** Open the home menu → 验收与反馈 for a local checklist. In a project, select only the materials you need, then preview the handoff and approximate token count. Local paths are opt-in.
 
 **Home** picks up to five unarchived articles, mixing favorites, frequent reads, longer texts, illustrated pieces and surprises. Hover at the top right of the cover to pin a slot or replace the image. Shuffling keeps pinned slots. Random reading still draws from the available articles. Missing covers get local artwork. Reframe or reset a custom cover without editing the original.
 
 **Offline typography** works without installation or network access. Article titles use locally available FangZheng QingKeBen YueSong or Lemi YueYingSong, falling back to bundled Source Han Serif SC 400. Gold headings use Source Han Serif SC 900. Body text prefers local PingFang and falls back to bundled Source Han Sans SC. Use `Aa` for Light, Regular, Medium or serif text.
 
-**Updating:** Quit from the tray and back up `data/`, `inbox/` and custom configuration. Extract the new version to a separate folder. Copy your folders back before launching, or reuse your existing `MUSE_SHELF_DATA` location. Keep the same port. Recreate shortcuts and re-enable launch at login if you move the app. Never run two copies against the same data.
+**Updating:** [Check external library and profile locations](docs/upgrade-4.3.en.md#upgrading). Quit from the tray and back up `data/`, `inbox/` and custom configuration. Extract the new version to a separate folder. Copy your folders back before launching, or reuse your existing `MUSE_SHELF_DATA` location. Keep the same port. Recreate shortcuts and re-enable launch at login if you move the app. Never run two copies against the same data.
 
-## 3.5 · Open e-books, PDFs and Word files
+## 4.3 · Reading room, quotes and Zabu
 
-Choose the **book icon**, use **··· → 电子书与文档**, press **Ctrl+Alt+O** or drop a file onto Home. Esc returns to the gallery. Select the same file again to resume.
+Choose the **book icon** to link a folder, use **··· → 临时阅读**, press **Ctrl+Alt+O** or drop a file onto Home. Esc returns to the gallery. Select the same file again to resume. Save a passage to 金句, return to its source, or review what will go to your private expert before sending. Browser mode is copy-only.
 
 - Read unencrypted EPUB 2/3, MOBI, compatible AZW/AZW3, FB2, FBZ, FB2.ZIP, CBZ and TXT. Use an available outline or adjust reflowable text.
 - Zoom, jump and select existing PDF text. DOCX/DOCM reflow headings, tables and common embedded images; classic DOC is body text only.
-- Local and read-only, with no upload or automatic import. No Office installation needed. See [limits and upgrades](docs/upgrade-3.5.en.md) and [open-source components](维护/reader/README.md).
+- Local and read-only, with no upload or automatic import. No Office installation needed. See [limits and upgrades](docs/upgrade-4.3.en.md) and [open-source components](维护/reader/README.md).
 
 **Access denied on window.pid?** Both launchers no longer depend on that file. Quit the old app and extract a fresh Windows ZIP to a writable folder. No need to delete your profile or run as administrator.
 
@@ -90,7 +103,7 @@ Open [Shelf on port 8779](http://127.0.0.1:8779/) or [Visual on port 8789](http:
 
 ## Add your own writing
 
-The first launch copies `examples/` to `data/` only if `data/` does not exist. To start empty, create `data/` before the first launch. To add a library, create a file such as `data/library/Travel/TRIP_001.md` in UTF-8:
+The desktop app offers examples at first launch. The source CLI seeds the default data folder only when missing. To start empty, create `data/` before the first launch. To add a library, create a file such as `data/library/Travel/TRIP_001.md` in UTF-8:
 
 ```md
 # A walk through the city
@@ -108,6 +121,7 @@ The folder names the library. Use a globally unique, stable ID in the form `LETT
 
 Use `···` in the reader to copy a prompt into a trusted local-file agent. The bundled skills work directly in the checkout. The reader itself does not call a model. The agent writes the content; scripts validate and publish it.
 
+- [Zabu](skills/muse-zabu/SKILL.md): reading assistance, local notes and optional journaling. No scheduled jobs by default.
 - [Distill](skills/muse-distill/SKILL.md): one card per source, including evidence, applicability and differences from related entries.
 - [Illustrate 3.0](skills/muse-recap/SKILL.md) creates offline chapters with exercises, source references and support for legacy recaps. It includes 31 diagram types, 50 vector icons and nine layouts.
 - **专题** (topics): select at least two sources, ask a question and copy the task prompt. Only sources included in a validated synthesis are automatically archived. Reopen a source from the report, restore an individual item or undo the batch. Single-article processing never changes archive status.

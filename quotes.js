@@ -199,6 +199,7 @@ window.Quotes=(()=>{
  async function locate(item){
   closeMore();panel.close();const a=item.anchor;if(!a)return;
   if(immersive)exitScene();
+  if(a.mode==='book')return BookRoom.locate(a);
   const same=readId===a.article;
   if(same){
    if(available.includes(a.mode)&&a.mode!==current)changeMode(a.mode);
@@ -379,6 +380,24 @@ window.Quotes=(()=>{
   else if(e.key!=='/')return;
   e.preventDefault();e.stopImmediatePropagation();
  });
- return {get items(){return book.items},route,render,home,homeOption,poll,quick,edit,remove,view,locate,reveal,
+ // The reader runs in a modal frame. Report feedback there, not behind it.
+ async function saveBook(draft,previous){
+  await poll(true);
+  if(!book.revision||issue)throw Error(issue||'金句库未就绪');
+  if(previous && previous!==find(previous.id) && JSON.stringify(previous)!==JSON.stringify(find(previous.id)))
+    throw Error('金句已在别处更新，请重新打开');
+  const revision=book.revision, data={op:'save',...draft};
+  let x=await commit(data,revision);
+  if(x.similarId){
+   if(!confirm('金句馆中已有相似内容，仍要单独收录吗？'))return null;
+   x=await commit({...data,force:true},revision);
+  }
+  const item=find(x.savedId||x.duplicateId);
+  if(!item)throw Error('未能保存金句');
+  return {item,duplicate:!!x.duplicateId,undo:!draft.id&&x.savedId?async()=>{
+    await commit({op:'remove',id:item.id},x.revision)
+  }:null};
+ }
+ return {saveBook,get items(){return book.items},route,render,home,homeOption,poll,quick,edit,remove,view,locate,reveal,
   previewing:()=>!!preview&&preview===readId};
 })();

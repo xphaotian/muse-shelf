@@ -1,0 +1,185 @@
+/* One point of light, not a floating chat window. */
+.z-wick{position:relative;isolation:isolate;overflow:visible;flex:none;border-radius:24%;outline-offset:4px}
+.z-wick:before,.z-wick:after{content:"";pointer-events:none;position:absolute;opacity:0}
+.z-wick:before{inset:-65%;z-index:-1;background:radial-gradient(closest-side,#ffb3566b,transparent);transition:opacity .28s}
+.z-wick:after{width:4px;height:4px;top:0;left:66%;border-radius:50%;background:#efa453;box-shadow:-10px 4px 2px #ffa244,5px 8px #ffcb76}
+.logo:hover .z-wick img{transform:none}
+:root:not([data-z-quiet]) .z-wick:is(:hover,:focus-visible):before{opacity:.85}
+.read-head .utilities .z-wick img{width:22px;height:22px}
+.focus .z-wick{display:none!important}
+.qr-tools{flex-wrap:wrap;justify-content:center}
+.qr-tools [data-qr=zabu]{color:var(--accent);max-width:10em;overflow:hidden}
+.z-welcome{display:grid;place-items:center;padding:16px}
+.z-welcome .z-shell,#zabu{
+ --z-rim:color-mix(in srgb,var(--accent) 22%,var(--line));--z-hot:var(--accent);
+ background:radial-gradient(ellipse 75% 210px at 80% -38px,#dfa04915,transparent),var(--surface);
+ color:var(--text);border:1px solid var(--z-rim);border-radius:24px;
+ box-shadow:0 28px 110px #040f123d,0 3px 13px #060b0b18,inset 0 1px #fff1;
+ width:min(504px,calc(100vw - 28px));max-width:none;
+}
+#zabu{padding:0;overscroll-behavior:contain;max-height:min(90dvh,860px);scrollbar-width:thin;transform-origin:var(--zx,50%) var(--zy,50%)}
+#zabu[data-view="home"]{width:min(526px,calc(100vw - 28px))}
+#zabu::backdrop{background:#070f1382;backdrop-filter:blur(5px)}
+:root[data-tone=light] #zabu::backdrop{background:#2f282142}
+.z-shell{font:400 15px/1.7 var(--sans);padding:22px 32px 24px;position:relative;overflow-wrap:anywhere}
+.z-welcome .z-shell{padding:36px}
+.z-shell :is(h1,h2){margin:24px 0 20px;letter-spacing:.018em;font:400 29px/1.42 var(--song);outline:0}
+.z-shell .z-seal{margin-bottom:26px}
+.z-top,.z-bar,.z-inline,.z-chips,.z-pinned{display:flex;align-items:center;gap:12px}
+.z-top{min-height:32px;margin:0 -7px 0 0;gap:4px}
+.z-top button{height:32px;width:32px;border-radius:50%;color:var(--dim)}
+.z-top [data-za=back]{margin-left:-8px}
+.z-top button:hover,.z-pinned button:hover{color:var(--accent);background:var(--tint)}
+.z-eyebrow{color:var(--accent);font:550 13px/1.6 var(--sans);letter-spacing:.075em;flex:1}
+.z-lamp{pointer-events:none;width:156px;height:auto;position:absolute;right:28px;top:38px;color:var(--accent)}
+.z-flare{transform-origin:29px 64px;filter:drop-shadow(0 0 9px #ff8b3555)}
+.z-stars{transform-origin:81px 23px}
+.z-shell .z-lamp+h2{margin-top:34px;margin-right:128px}
+#zabu[data-view=welcome] .z-lamp+h2{font-size:25px;max-width:10em}
+.z-shell p:not(.z-eyebrow),.z-shell small,.z-shell label,.z-shell .z-bar{color:var(--dim);font:400 14px/1.75 var(--sans)}
+.z-shell small{display:block;font-size:13px;margin-top:7px}
+.z-shell label{display:block;margin-top:14px}
+.z-shell :is(label,summary){font-size:14px}
+.z-shell .z-context{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:-7px 0 11px;max-width:calc(100% - 120px)}
+.z-shell :is(input:not([type=checkbox]),textarea,select),#z-compose,.z-inline{
+ display:block;color:var(--text);background:color-mix(in srgb,var(--bg) 75%,transparent);
+ font:400 15px/1.65 var(--sans);margin-top:6px;padding:9px 13px;width:100%;min-width:0;
+ border:1px solid var(--line);outline:none;border-radius:11px;transition:border-color .2s,box-shadow .2s
+}
+.z-shell select option{background:var(--surface);color:var(--text)}
+.z-shell textarea{height:auto;margin-bottom:0;resize:vertical;max-height:35dvh}
+.z-shell :is(input:not([type=checkbox]),textarea,select):focus,.z-shell .z-inline:focus-within,#z-compose:focus-within{
+ border-color:color-mix(in srgb,var(--accent) 72%,transparent);box-shadow:0 0 0 3px var(--tint)
+}
+.z-shell .z-inline,#z-compose{display:flex;align-items:center;padding:4px 13px 4px 0}
+#z-compose{margin-top:20px;align-items:flex-end;padding:4px 10px 9px 2px;border-radius:16px}
+.z-shell .z-inline input:not([type=checkbox]),#z-compose textarea{border:none;background:transparent;box-shadow:none;margin:0}
+#z-compose textarea{resize:none;font-size:16px;line-height:1.6;min-height:68px}
+#z-compose button{flex:none;border-radius:50%;height:33px;width:33px;background:var(--accent);color:var(--ink)}
+#z-compose button:hover{transform:translateX(2px)}
+.z-shell :is(input,textarea)::placeholder{color:var(--dim);opacity:.79}
+.z-chips{margin:18px 0 4px;gap:8px;flex-wrap:wrap}
+.z-chips button{font-size:14px;gap:7px;border-radius:22px;padding:7px 12px;border:1px solid var(--line)}
+.z-chips svg{color:var(--accent)}
+.z-chips button:hover{background:var(--tint);border-color:var(--z-rim)}
+.z-bar{margin-top:22px;border-top:1px solid var(--line);padding-top:17px;justify-content:flex-end;flex-wrap:wrap;row-gap:8px}
+.z-bar>:first-child{margin-right:auto}
+.z-shell .z-bar>select{width:auto;margin-top:0;padding:7px 10px;font-size:14px}
+.z-bar span{font-size:13px}
+.z-shell :is(.z-solid,a.z-solid){background:var(--accent);color:var(--ink);border-radius:24px;min-height:39px;display:inline-flex;align-items:center;gap:5px;padding:8px 19px;font:500 14px/1.55 var(--sans)}
+.z-shell .z-solid:hover{box-shadow:0 3px 12px var(--tint);transform:translateY(-1px);filter:brightness(1.06)}
+.z-shell button:disabled{opacity:.48;cursor:default;transform:none}
+.z-shell .z-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.z-shell .z-pair:first-child label{margin-top:0}
+.z-shell .z-path{color:var(--dim);font-size:13px;margin:18px 0 11px;overflow-wrap:anywhere}
+.z-shell .z-path small{color:var(--text);margin:0}
+.z-shell details{padding:10px 0;border-top:1px solid var(--line)}
+.z-shell summary{cursor:pointer;color:var(--dim)}
+.z-shell summary:hover,.z-shell details[open]>summary{color:var(--accent)}
+.z-shell details p,.z-samples,.z-checks{margin-top:12px}
+.z-shell .z-list{display:grid;margin:18px 0 4px}
+.z-list button{border-top:1px solid var(--line);padding:14px 2px;gap:12px;justify-content:flex-start}
+.z-list button svg:first-child{color:var(--accent)}
+.z-list button svg:last-child{margin-left:auto;color:var(--dim)}
+.z-list button small{margin:0}
+.z-tick input{flex:none;accent-color:var(--accent);width:16px;height:16px;margin:0}
+.z-shell label.z-tick{display:flex;align-items:center;gap:10px;cursor:pointer;color:var(--text);padding:6px 0}
+.z-checks{max-height:34dvh;overflow:auto;overscroll-behavior:contain}
+.z-checks .z-tick{margin-top:0;overflow-wrap:anywhere}
+.z-samples span,.z-pinned>:first-child{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:auto;min-width:0;line-height:2.4}
+.z-pinned button:last-child,.z-inline button{color:var(--accent)}
+.z-shell [role=status]:not(:empty),.z-shell [role=alert]:not(:empty){font-size:14px;margin-top:15px;color:var(--accent)}
+.z-shell .z-err[role=status]:not(:empty),.z-shell [role=alert]:not(:empty){color:color-mix(in srgb,var(--text) 36%,#e54526)}
+#z-material,#z-public{font-size:14px;line-height:1.8}
+#z-excerpt{margin:0;font:400 16px/1.8 var(--song)}
+#zabu .z-tick small{margin:0 0 0 auto;font-size:12px}
+#z-preview[open] summary{margin-bottom:10px}
+#z-preview{border-top:0}
+#zabu[aria-busy=true] button{cursor:progress}
+@keyframes z-appear{from{transform:scale(.91);opacity:.2}to{transform:scale(1);opacity:1}}
+@keyframes z-return{to{opacity:0;transform:scale(.94)}}
+@keyframes z-embers{0%{opacity:0;transform:translateY(4px)}35%{opacity:1}100%{opacity:0;transform:translate(2px,-8px)}}
+@keyframes z-spark{from{transform:scale(.25);opacity:.05}75%{transform:scale(1.09) rotate(5deg)}}
+@keyframes z-trail{from{stroke-dashoffset:128}to{stroke-dashoffset:0}}
+@keyframes z-dim{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ :root:not([data-z-quiet]) .z-wick:hover:after{animation:z-embers .64s ease-out}
+ :root:not([data-z-quiet]) .z-wick:hover img{transform:translateY(-2px) rotate(-4deg)}
+ :root:not([data-z-quiet]) #zabu[open]{animation:z-appear .3s cubic-bezier(.15,.83,.28,1)}
+ :root:not([data-z-quiet]) #zabu[open]::backdrop{animation:z-dim .22s ease-out}
+ :root:not([data-z-quiet]) #zabu .z-stars,:root:not([data-z-quiet]) #zabu .z-flare{animation:z-spark .52s .06s both}
+ :root:not([data-z-quiet]) #zabu .z-trail{stroke-dasharray:128;animation:z-trail .66s ease-out}
+ :root:not([data-z-quiet]) #zabu.z-out[open]{animation:z-return .16s ease-in both}
+ :root:not([data-z-quiet]) #zabu.z-out::backdrop{animation:z-dim .16s ease-in reverse both}
+}
+@media(max-width:520px){
+ .z-shell,.z-welcome .z-shell{padding:18px 20px 20px}
+ .z-shell .z-lamp{width:96px;top:48px;right:12px}
+ .z-shell .z-lamp+h2{margin-top:25px;margin-right:82px;font-size:23px}
+ .z-shell .z-context{max-width:100%}
+ .z-chips button{padding:6px 9px;gap:4px;font-size:13px}
+ .z-chips{gap:5px}
+ .z-bar{gap:8px}
+ .z-shell .z-bar>select{max-width:118px}
+ .z-shell :is(.z-solid,a.z-solid){padding-inline:13px}
+ .z-shell .z-pair{gap:10px}
+ .z-shell select{padding-inline:7px}
+}
+@media(max-width:390px){
+ .z-shell .z-lamp{width:78px}
+ .z-chips svg{display:none}
+ .z-top{gap:0}
+ .z-shell .z-lamp+h2{font-size:21px;margin-right:65px}
+ .z-shell .z-pair{grid-template-columns:1fr}.z-shell .z-bar>select{max-width:100%;flex-basis:100%}
+}
+@media(max-height:540px){.z-lamp{display:none}.z-shell .z-lamp+h2{margin:12px 0}}
+
+
+.z-empty{text-align:center;padding:clamp(60px,24vh,260px) 0}
+.z-empty h1{font:400 clamp(25px,3vw,40px)/1.4 var(--song)}
+.z-empty p{font-size:15px;color:var(--dim);margin:14px 0 26px}
+.z-empty button{font-size:15px;gap:9px;padding:9px 18px;border-radius:24px}
+.z-empty button:first-child{color:var(--accent);background:var(--tint)}
+@media(max-height:560px){
+ #zabu .z-bar{position:sticky;bottom:0;background:var(--surface);padding:10px 0;box-shadow:0 8px 0 9px var(--surface)}
+ #zabu .z-shell{padding-block:12px}
+ #zabu .z-top{position:sticky;top:0;z-index:1;background:var(--surface);box-shadow:0 -6px 0 6px var(--surface)}
+ #zabu h2{font-size:22px;margin:12px 0}
+}
+
+
+/* Keep the type and amber lamp; make the reading surface a quiet popover. */
+#zabu[data-anchored]{
+ position:fixed;inset:auto;margin:0;z-index:30;
+ width:min(464px,calc(100vw - 20px));max-height:min(80dvh,740px,var(--z-room,740px));overflow:auto;
+ border-radius:18px;box-shadow:0 12px 46px #07101633,0 2px 9px #070d1124,inset 0 1px #fff1
+}
+#zabu[data-anchored][data-view=home]{width:min(396px,calc(100vw - 20px))}
+#zabu[data-anchored] .z-shell{padding:14px 20px 17px}
+#zabu[data-anchored] .z-lamp{width:90px;right:16px;top:36px}
+#zabu[data-anchored] h2{font-size:23px;margin:10px 0 14px}
+#zabu[data-anchored] .z-lamp+h2{margin:8px 76px 11px 0}
+#zabu[data-anchored] .z-context{max-width:calc(100% - 74px);font-size:13px}
+#zabu[data-anchored] #z-compose{margin-top:12px;padding-bottom:6px}
+#zabu[data-anchored] #z-question{font-size:15px;min-height:56px;padding:5px 10px}
+#zabu[data-anchored] .z-chips{gap:6px;margin:12px 0 0}
+#zabu[data-anchored] .z-chips button{font-size:13px;gap:5px;padding:6px 9px}
+#zabu[data-anchored] .z-bar{margin-top:14px;padding-top:12px;gap:7px}
+#zabu[data-anchored] .z-bar span{font-size:12px}
+#zabu[data-anchored] .z-bar button:not(.z-solid){font-size:13px}
+@media(prefers-reduced-motion:no-preference){
+ :root:not([data-z-quiet]) #zabu[data-anchored][open]:not(.z-out){animation-duration:.16s}
+}
+
+#zabu .z-connect:not([hidden]){display:inline-flex;color:var(--accent);font:500 13px/1.7 var(--sans);padding:4px 0}
+#zabu .z-connect:hover{text-decoration:underline;text-underline-offset:3px}
+#zabu .z-about{margin-top:13px}
+#zabu .z-about p{margin:7px 0 0}
+#zabu #z-order{font-size:14px;overflow-wrap:anywhere;margin-top:12px}
+@media(max-height:540px){
+ #zabu[data-anchored] .z-bar{position:static;box-shadow:none}
+ #zabu[data-anchored] .z-shell{padding-block:9px}
+ #zabu[data-anchored][data-view=home] .z-lamp+h2{margin:4px 0 6px;font-size:20px}
+ #zabu[data-anchored] .z-context{display:none}
+ #zabu[data-anchored] #z-compose{margin-top:8px}
+}

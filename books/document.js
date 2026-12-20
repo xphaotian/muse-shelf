@@ -26,11 +26,20 @@ export async function read(file,ext,ui,last) {
     throw {hint:'为保证阅读流畅，Word 文件请控制在 100 MB 以内，TXT 请控制在 16 MB 以内。'};
   const {stage,actions,clamp}=ui;
   const article=document.createElement('article');
-  article.style.setProperty('--measure',ui.width+'px');
-  article.style.fontFamily=ui.font;
-  article.style.fontWeight=ui.weight;
+  if(ext==='txt'||ext==='doc')article.className='plain';
   let label='纯文本';
-  if(ext==='txt') article.textContent=decode(await file.arrayBuffer());
+  if(ext==='txt'){
+    const text=decode(await file.arrayBuffer());
+    // Keep line separators and exact original characters; bound generated headings.
+    const rx=/^[ \t　]{0,8}(?:第[零一二三四五六七八九十百千万〇两0-9]{1,16}[章卷篇节回部]|chapter\s+\d+)[^\r\n]{0,64}$/gmi;
+    let offset=0,count=0;
+    for(const m of text.matchAll(rx)){
+      if(++count>2500)break;
+      article.append(text.slice(offset,m.index));
+      const h=document.createElement('h2');h.textContent=m[0];article.append(h);offset=m.index+m[0].length;
+    }
+    article.append(text.slice(offset));
+  }
   else {
     const result=await word(file,ext);
     if(result.kind==='doc'){
@@ -55,16 +64,48 @@ export async function read(file,ext,ui,last) {
     label:h.textContent, depth:Number(h.tagName[1])-1, node:h, jump:()=>h.scrollIntoView()
   }));
   ui.outline(items);
+  const {project}=await import('./selections.js');
+  // The first heading can sit below our tracking line because of paper padding.
+  // Keep a real preface, but never hand off a blank preface instead of chapter 1.
+  const lead=document.createRange();
+  lead.selectNodeContents(article);
+  if(items.length)lead.setEndBefore(items[0].node);
+  const first=items.length&&!lead.toString().trim()?items[0]:undefined;
+  const current=()=>items.findLast(item=>item.node.getBoundingClientRect().top<=stage.getBoundingClientRect().top+90)||first;
+  const heading=r=>items.findLast(x=>r.comparePoint(x.node,0)<=0)?.label||label;
+  ui.bind(article,0,heading);
+  actions.parts=async function*(){yield {part:0,text:project(article).text,label:ui.title}};
+  actions.part=async part=>{if(part!==0)throw Error('找不到对应章节')};
+  actions.reveal=r=>{stage.scrollTop+=r.getBoundingClientRect().top-stage.getBoundingClientRect().top-stage.clientHeight*.34;update()};
+  actions.chapter=()=>{
+    const item=current(),next=items[items.indexOf(item)+1],r=document.createRange();
+    r.selectNodeContents(article);
+    if(item)r.setStartBefore(item.node);
+    if(next)r.setEndBefore(next.node);
+    const text=r.toString();
+    if(!items.length&&text.length>10500){
+      const offset=Math.round(fraction*(text.length-10500));return text.slice(offset,offset+10500);
+    }
+    return text;
+  };
   const scrollRange=()=>Math.max(0,stage.scrollHeight-stage.clientHeight);
   let fraction=clamp(last.position,0,1), size, raf, ready=false;
   function update() {
     if(!ready)return;
     fraction=scrollRange()?stage.scrollTop/scrollRange():0;
-    const section=items.findLast(item=>item.node.offsetTop<=stage.scrollTop+70);
+    const section=current();
     ui.mark(section);
     ui.progress({position:fraction,size},fraction,section?.label||label);
   }
   actions.seek=f=>{stage.scrollTop=f*scrollRange();update();};
+  actions.restore=s=>actions.seek(s.position||0);
+  actions.restyle=()=>{
+    article.style.setProperty('--measure',ui.style.width+'px');
+    article.style.fontFamily=ui.font();article.style.fontWeight=ui.style.weight;
+    article.style.lineHeight=ui.style.line;
+    if(ready)actions.seek(fraction);
+  };
+  actions.restyle();
   actions.step=dir=>stage.scrollBy({top:dir*stage.clientHeight*.88,behavior:'smooth'});
   ui.sizes(last.size||ui.fontSize,14,36,ui.fontSize,' px',n=>{
     size=n;

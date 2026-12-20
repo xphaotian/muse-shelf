@@ -33,7 +33,7 @@ function badge(r){
  return label?`<small class="product" title="${esc(statusLine(r))}">${esc(label)}</small>`:'';
 }
 function versions(r,keys){
- return keys.length>1?keys.map(k=>`<button data-version="${k}" aria-pressed="${k===current}" title="${esc(statusLine(r))}">${k==='compare'?'对照':k==='raw'&&!modes.full?'原文':k==='recap'&&r.recapStyle?'图解纪要':modeNames[k]}${k==='note'&&r.noteStale||k==='recap'&&r.recapStale?' · 待更新':''}</button>`).join(''):'';
+ return keys.length>1?keys.map(k=>`<button data-version="${k}" aria-pressed="${k===current}" title="${esc(statusLine(r))}">${k==='compare'?'对照':k==='raw'&&r.external?'阅读版':k==='raw'&&!modes.full?'原文':k==='recap'&&r.recapStyle?'图解纪要':modeNames[k]}${k==='note'&&r.noteStale||k==='recap'&&r.recapStale?' · 待更新':''}</button>`).join(''):'';
 }
 function modeList(r){
  const keys=Object.keys(modes);
@@ -111,7 +111,7 @@ function handleWorkflow(el,event){
 function applySnapshot(x){
  const r=records.get(readId),old=r&&{...r},oldModes=modes;
  if(x.entries){
-  rows.splice(0,rows.length,...x.entries.map(rowFor));records.clear();for(const a of rows)records.set(a.id,a);
+  const temp=[...records.values()].filter(a=>a.temp);rows.splice(0,rows.length,...x.entries.map(rowFor));records.clear();for(const a of temp)records.set(a.id,a);updateSources();for(const a of rows)records.set(a.id,a);
   topics=x.topics;fullPromise=null;loadFull().then(()=>{if(readId&&records.has(readId))updateReader(old,oldModes)});
  }else if(x.patch){
   for(const e of x.patch){const a=records.get(e.id);if(a)Object.assign(a,rowFor(e))}
@@ -119,7 +119,7 @@ function applySnapshot(x){
  Object.assign(OTT_DATA,x);textCache.clear();
  for(const a of rows)a.archived=!!x.reasons?.[a.id]?.length;
  resetFeatured();
- if(readId){if(!x.entries&&current)updateReader(old,oldModes);return}
+ if(readId){Muse.refreshBar();if(!x.entries&&current)updateReader(old,oldModes);return}
  if(['projects','edition','document','talk','sources','media'].includes(page))return;
  const y=scrollY;
  if(page==='extract')batchPage(location.hash.split('/')[1]);else gallery();
@@ -137,7 +137,7 @@ function updateReader(old,oldModes){
 }
 let polling=false;
 async function watchNow(){
- if(polling||document.hidden||panel.open||$('#photo').open||writing)return;
+ if(polling||document.hidden||panel.open||$('#zabu')?.open||$('#photo').open||writing)return;
  polling=true;
  Quotes.poll();
  try{

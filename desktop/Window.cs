@@ -1,7 +1,9 @@
 using System;
+using System.IO;
 using System.Drawing;
 using System.Windows.Forms;
 using System.Runtime.InteropServices;
+using Microsoft.Web.WebView2.Core;
 
 sealed class MaximizeButton : Button {
     bool mouseFocus;
@@ -135,7 +137,169 @@ sealed partial class Shelf {
         }
         return false;
     }
-    void Native(string key){
+#if !MUSE_VISUAL
+    static void QueueFile(string[] args){
+        foreach(var arg in args){
+            if(arg.StartsWith("--")||(!File.Exists(arg)&&!Directory.Exists(arg)))continue;
+            var f=Path.Combine(profile,"open-"+Guid.NewGuid().ToString("N"));
+            File.WriteAllText(f+".tmp",Path.GetFullPath(arg));File.Move(f+".tmp",f+".request");break;
+        }
+    }
+    void OpenPath(string p){
+        if(!ready||initializing||String.IsNullOrEmpty(p))return;
+        Run("Muse.open("+Json.Serialize(p)+")");
+    }
+    void Drain(){
+        if(!ready||initializing)return;
+        foreach(string f in Directory.GetFiles(profile,"open-*.request")){
+            try{string path=File.ReadAllText(f);File.Delete(f);OpenPath(path);}
+            catch(IOException e){Log(e.Message);}
+        }
+    }
+#endif
+    void Wake(){
+        Reveal();
+#if !MUSE_VISUAL
+        Drain();
+#endif
+    }
+#if !MUSE_VISUAL
+    bool taskPending;
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+
+    static bool ValidReadingRequest(string body){
+        // The JSON-to-XML reader can stop at the first root. Require one complete string-only object.
+        const string quoted=@"""(?>[^""\\\x00-\x1F]+|\\(?:[""\\/bfnrt]|u[0-9A-Fa-f]{4}))*""";
+        const string ws=@"[ \t\r\n]*", member=quoted+ws+":"+ws+quoted+ws;
+        if(!System.Text.RegularExpressions.Regex.IsMatch(body,@"\A"+ws+@"\{"+ws+member+
+            "(?:,"+ws+member+@"){3}\}"+ws+@"\z"))return false;
+        string to=null,text=null,thread=null,intent=null;
+        try{
+            using(var reader=System.Runtime.Serialization.Json.JsonReaderWriterFactory.CreateJsonReader(
+                System.Text.Encoding.UTF8.GetBytes(body),new System.Xml.XmlDictionaryReaderQuotas{MaxDepth=4,MaxStringContentLength=18000})){
+                if(!reader.Read()||reader.LocalName!="root"||reader.GetAttribute("type")!="object")return false;
+                reader.ReadStartElement();
+                while(reader.NodeType==System.Xml.XmlNodeType.Element){
+                    if(reader.GetAttribute("type")!="string")return false;
+                    switch(reader.LocalName){
+                        case "to": if(to!=null)return false; to=reader.ReadElementContentAsString(); break;
+                        case "text": if(text!=null)return false; text=reader.ReadElementContentAsString(); break;
+                        case "thread": if(thread!=null)return false; thread=reader.ReadElementContentAsString(); break;
+                        case "intent": if(intent!=null)return false; intent=reader.ReadElementContentAsString(); break;
+                        default:return false;
+                    }
+                }
+                reader.ReadEndElement();
+                if(!reader.EOF)return false;
+            }
+        }catch(System.Xml.XmlException){return false;}
+        if((to!="workbuddy" && to!="doubao")||text==null||text.Length>18000||thread==null)return false;
+        if(thread.Length!=0){
+            int count=new System.Globalization.StringInfo(thread).LengthInTextElements;
+            if(count<2||count>48||thread[0]==' '||thread[thread.Length-1]==' '||
+                !System.Text.RegularExpressions.Regex.IsMatch(thread,
+                    @"\A(?:[A-Za-z0-9\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF〇·_ -]|[\uD840-\uD87A\uD880-\uD88C][\uDC00-\uDFFF]|\uD87B[\uDC00-\uDE5F]|\uD87E[\uDC00-\uDE1F]|\uD88D[\uDC00-\uDC7F])+\z"))return false;
+        }
+        if(intent=="verify")return to=="workbuddy" && thread.Length>0 && text.Length==0;
+        if(intent=="zabu"){
+            if(to!="workbuddy" || thread.Length==0)return false;
+        }else if(intent!="ordinary" || (to=="workbuddy" && thread.Length!=0))return false;
+        const string heading="【我的问题】\n", material="\n\n【阅读材料】\n";
+        string normalized=text.Replace("\r\n","\n");
+        if(!normalized.StartsWith(heading,StringComparison.Ordinal)||
+            System.Text.RegularExpressions.Regex.IsMatch(normalized,@"[\x00-\x08\x0B-\x1F\x7F]"))return false;
+        string question=normalized.Substring(heading.Length);
+        int separator=question.IndexOf(material,StringComparison.Ordinal);
+        if(separator>=0)question=question.Substring(0,separator);
+        return !String.IsNullOrWhiteSpace(question) &&
+            !System.Text.RegularExpressions.Regex.IsMatch(question,@"\A\s*【阅读材料】(?:\n|\z)");
+    }
+
+    // Only a fixed local helper, UTF-8 messages on stdin. No prompt in the command line.
+    static string DispatchReading(string body,IntPtr sourceWindow){
+        if(!ValidReadingRequest(body)||GetForegroundWindow()!=sourceWindow)return "idle";
+        var path=Path.Combine(Root,"desktop","ReadingTask.ps1");
+        if(!File.Exists(path))return "idle";
+        var start=new System.Diagnostics.ProcessStartInfo{
+            FileName=Path.Combine(Environment.SystemDirectory,@"WindowsPowerShell\v1.0\powershell.exe"),
+            Arguments="-NoProfile -NonInteractive -STA -File \""+path+"\" -SourceWindow "+
+                sourceWindow.ToInt64().ToString(System.Globalization.CultureInfo.InvariantCulture),
+            UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,RedirectStandardOutput=true,
+            WindowStyle=System.Diagnostics.ProcessWindowStyle.Hidden};
+        using(var proc=System.Diagnostics.Process.Start(start)){
+            var bytes=System.Text.Encoding.UTF8.GetBytes(body);
+            var write=proc.StandardInput.BaseStream.WriteAsync(bytes,0,bytes.Length);
+            if(!write.Wait(6000)){try{proc.Kill();}catch{}return "idle";}
+            proc.StandardInput.Close();
+            // Bound cold start: shell -> sidebar -> selected thread -> receipt.
+            if(!proc.WaitForExit(88000)){try{proc.Kill();}catch{}return "unknown";}
+            string state=proc.StandardOutput.ReadToEnd().Trim();
+            switch(state){
+                case "idle": case "missing": case "busy": case "draft": case "unknown":
+                case "matched": case "expert": case "submitted": case "unbound": case "occupied":return state;
+                default:return "unknown";
+            }
+        }
+    }
+    async void ReadingTask(string body){
+        if(!ready || quitting || body.Length>130000)return;
+        int colon=body.IndexOf(':');
+        Guid request;
+        if(colon!=32||!Guid.TryParseExact(body.Substring(0,colon),"N",out request))return;
+        var prefix="reading-result:"+request.ToString("N")+":";
+        var sourceWindow=Handle;
+        if(taskPending || GetForegroundWindow()!=sourceWindow){
+            view.CoreWebView2.PostWebMessageAsString(prefix+(taskPending?"busy":"idle"));
+            return;
+        }
+        taskPending=true;
+        string result="unknown";
+        try{
+            result=await System.Threading.Tasks.Task.Run(()=>DispatchReading(body.Substring(colon+1),sourceWindow));
+        }catch{result="unknown";}
+        finally{
+            taskPending=false;
+            if(!quitting && ready && view.CoreWebView2!=null)
+                view.CoreWebView2.PostWebMessageAsString(prefix+result);
+        }
+    }
+#endif
+    void Native(string key,CoreWebView2WebMessageReceivedEventArgs e){
         if(key=="tone:dark"||key=="tone:light")Theme(key=="tone:light");
+#if !MUSE_VISUAL
+        if(key=="zabu:ready" && initializing){
+            initializing=false;
+            if(ready){Drain();BuildMenu();}
+            return;
+        }
+        if(key!=null && key.StartsWith("reading-task:",StringComparison.Ordinal)){
+            var address=new Uri(e.Source);
+            if(address.AbsolutePath=="/"||address.AbsolutePath=="/index.html")ReadingTask(key.Substring(13));
+            return;
+        }
+        if(key=="drop"&&e.AdditionalObjects!=null&&e.AdditionalObjects.Count>0){
+            var f=e.AdditionalObjects[0] as CoreWebView2File;if(f!=null)OpenPath(f.Path);
+        }
+        if(key=="pick:file")using(var picker=new OpenFileDialog{Filter="Markdown|*.md;*.markdown",RestoreDirectory=true}){
+            if(picker.ShowDialog(this)==DialogResult.OK)OpenPath(picker.FileName);
+        }
+        if(key=="zabu:folder"||key=="zabu:home"){
+            var address=new Uri(e.Source);
+            if((address.AbsolutePath!="/" && address.AbsolutePath!="/index.html")||!ready||quitting||GetForegroundWindow()!=Handle)return;
+            BeginInvoke(new Action(()=>{
+                using(var picker=new FolderBrowserDialog{
+                    Description=key=="zabu:home"?"选择空文件夹存放新馆":"选择资料文件夹（先查看，不移动）",
+                    ShowNewFolderButton=key=="zabu:home"}){
+                    var folder=picker.ShowDialog(this)==DialogResult.OK?picker.SelectedPath:"";
+                    if(!quitting && ready && view.CoreWebView2!=null)
+                        view.CoreWebView2.PostWebMessageAsString(key+":"+folder);
+                }
+            }));
+            return;
+        }
+        if(key=="pick:folder")using(var picker=new FolderBrowserDialog{Description="选择临时阅读目录",ShowNewFolderButton=false}){
+            if(picker.ShowDialog(this)==DialogResult.OK)OpenPath(picker.SelectedPath);
+        }
+#endif
     }
 }

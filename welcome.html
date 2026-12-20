@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN" data-tone="dark">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安顿书房 · 灵感收藏馆</title>
+<link rel="icon" href="art/flame.png"><link rel="stylesheet" href="main.css"><link rel="stylesheet" href="zabu.css"></head>
+<body class="z-welcome">
+<main class="z-shell">
+<img class="z-seal" src="art/flame.png" alt="" width="48" height="48">
+<p class="z-eyebrow">灵 感 收 藏 馆　 /　初 见</p>
+<h1>你好，我是扎布。</h1>
+<p>先给灵感找个家。用默认位置，或另选一个空文件夹。原来的书和文章不必搬家。</p>
+<form>
+<label for="z-root">灵感库位置</label>
+<div class="z-inline"><input id="z-root" required autocomplete="off" spellcheck="false" placeholder="粘贴本机空目录的完整路径"><button type="button" id="z-pick" hidden>选择…</button></div>
+<label class="z-tick"><input id="z-examples" type="checkbox" checked>放几篇示例文章，先逛逛</label>
+<div role="alert"></div>
+<div class="z-bar"><span>稍后可接入 WorkBuddy</span><button type="submit" class="z-solid" disabled>在这里建馆</button></div>
+</form></main>
+<script src="welcome.js"></script>
+</body></html>

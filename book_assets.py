@@ -1,5 +1,5 @@
 """Public, shipped reader assets only. A user's documents never hit this server."""
-READER = frozenset('index.html launch.js reader.js reader.css ebook.js pdf.js document.js word-worker.js'.split())
+READER = frozenset('index.html launch.js reader.js reader.css study.js study.css room.js room.css selections.js notes.js ebook.js pdf.js document.js word-worker.js'.split())
 LIBRARIES = frozenset('foliate.js pdf.js pdf.worker.js pdf-text.css word-classic.js word-modern.js'.split())
 RESOURCES = {'cmaps':'.bcmap', 'iccs':'.icc', 'standard_fonts':'.pfb','wasm':'.wasm'}
 

@@ -1,32 +1,49 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN" data-tone="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' blob:; worker-src 'self'; frame-src blob:; img-src data: blob:; media-src blob: data:; font-src 'self' data: blob:; connect-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>本地阅读 · 灵感收藏馆</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' blob:; worker-src 'self'; frame-src blob:; img-src data: blob:; media-src blob: data:; font-src 'self' data:; connect-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>书房 · 本地阅读</title>
 <link rel="stylesheet" href="reader.css">
+<link rel="stylesheet" href="study.css">
 <script type="module" src="reader.js"></script>
 </head>
 <body>
 <header>
- <button id="back" aria-label="返回收藏馆" title="返回收藏馆 · Esc"><svg viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></svg></button>
- <button id="menu" aria-expanded="false" aria-controls="outline" title="目录" hidden><svg viewBox="0 0 24 24"><path d="M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11"/></svg><span>目录</span></button>
+ <button id="back" aria-label="返回收藏馆" title="返回 · Esc" data-icon="back"></button>
+ <button id="menu" aria-expanded="false" aria-controls="outline" title="目录、搜索、书签与摘录" data-icon="menu"><span>目录</span></button>
  <div id="name"><small id="kind"></small><strong id="title"></strong></div>
+ <button id="pin" title="加入书房" aria-label="加入书房" data-icon="book"></button>
+ <button id="bookmark" title="添加书签 · Ctrl+D" aria-label="添加书签" data-icon="mark"></button>
+ <button id="clip" hidden title="框选摘图" aria-label="框选摘图" data-icon="clip"></button>
  <div id="sizes" hidden><button id="minus" aria-label="减小">−</button><button id="size" title="重置"></button><button id="plus" aria-label="增大">+</button></div>
- <button id="tone" aria-label="切换明暗" title="切换明暗"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg></button>
- <button id="choose" title="打开其他文件 · Ctrl + O"><svg viewBox="0 0 24 24"><path d="M3 19V5h6l2 2h9v4M3 19l3-8h16l-3 8Z"/></svg><span>换一本</span></button>
+ <button id="style" title="阅读设置" aria-label="阅读设置">Aa</button>
+ <button id="tone" title="切换明暗" aria-label="切换明暗" data-icon="moon"></button>
+ <button id="fullscreen" title="全屏" aria-label="全屏" data-icon="full"></button>
+ <button id="choose" title="打开其他文件 · Ctrl + O" aria-label="换一本" data-icon="folder"><span>换一本</span></button>
 </header>
 <main>
- <aside id="outline" hidden><h2>目 录</h2><nav></nav></aside>
+ <aside id="outline" hidden>
+  <div class="tabs"><button data-tab="toc">目录</button><button data-tab="find">搜索</button><button data-tab="marks">书签</button><button data-tab="quotes">摘录</button><button id="fix" data-icon="pin" aria-label="固定侧栏" title="固定侧栏"></button><button id="hide" aria-label="收起侧栏" data-icon="close"></button></div>
+  <nav id="toc"></nav>
+  <div id="find" hidden><input type="search" aria-label="搜索全书" placeholder="搜索全书 · Ctrl+F" maxlength="140"><small role="status"></small><nav></nav></div>
+  <nav id="marks" hidden></nav><div id="quotes" hidden></div>
+ </aside>
  <section id="stage" tabindex="0" aria-label="阅读区域"></section>
  <div id="status" role="status"><em>本 地 阅 读</em><h1>正在打开…</h1><p>文件仅在本机读取</p><button id="retry" hidden>打开其他文件</button></div>
 </main>
 <footer hidden>
  <span id="section"></span>
- <button id="previous" title="上一页 · ←" aria-label="上一页"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+ <button id="previous" title="上一页 · ←" aria-label="上一页" data-icon="prev"></button>
  <input type="range" id="seek" aria-label="阅读进度" min="0" max="1000">
- <button id="next" title="下一页 · →" aria-label="下一页"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+ <button id="next" title="下一页 · →" aria-label="下一页" data-icon="next"></button>
  <div id="location"><input id="number" hidden inputmode="numeric" aria-label="跳到指定页"><output></output></div>
 </footer>
+<span id="folio"></span>
+<div id="return" class="pill" hidden><button id="resume">← 回到刚才的位置</button><button id="adopt">从这里续读</button></div>
+<div id="bubble" class="pill" role="group" aria-label="摘录工具" hidden></div>
+<div id="notice" class="pill" role="status" hidden></div>
+<section id="preferences" hidden aria-label="阅读设置"></section>
+<dialog id="drawer"><div class="drawer-title"><h2></h2><button id="dismiss" data-icon="close" aria-label="关闭"></button></div><div id="drawer-body"></div></dialog>
 </body></html>

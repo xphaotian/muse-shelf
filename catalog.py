@@ -49,7 +49,7 @@ def split_old(b):
     return (s[:start]+s[end.start():]).encode(),old.encode()
 
 PRODUCTS = ('蒸馏/蒸馏.md','蒸馏/认知.json','纪要.html','蒸馏/图解.json','蒸馏/.生成中')
-INDEX = [CONFIG/'topics.json']
+INDEX = [CONFIG/'topics.json',PERSONAL/'阅读与标签.json']
 
 def index_stamp():
     return (directory_signature(),tuple(map(stamp,INDEX)))
@@ -98,7 +98,6 @@ class Catalogue:
         items,self.frames=entries()
         self.entries = {e['id']:e for e in items}
         check(len(items)==len(self.entries),'存在重复编号')
-        self.tags,self.topics = settings(self.entries)
         self.files,self.folders,self.sources,self.html={},{},{},{}
         self.watched,self.hashes={},{}
         self.previous=previous
@@ -130,6 +129,9 @@ class Catalogue:
             self.watch(self.sources[k][0])
             self.products(k,e,folder)
             self.files.update({f:Path(os.path.abspath(BASE/f)) for f in e['assetFiles']})
+        from shelf_files import apply_index
+        apply_index(self)
+        self.tags,self.topics = settings(self.entries)
         self.previous=None
         self.rev=self.signature(True)
 

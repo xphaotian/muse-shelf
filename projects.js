@@ -137,6 +137,10 @@ window.Projects=(()=>{
    await Quotes.poll(true);
    if(Quotes.items.some(q=>q.id===x.ref))return Quotes.view({id:x.ref});
   }
+  if(x.mode==='book' && x.articleId && x.kind==='clip'){
+   const [part,start]=x.ref.split(':');
+   return BookRoom.locate({mode:'book',article:x.articleId,part,start,exact:x.text,bookTitle:x.title});
+  }
   if(x.articleId&&records.has(x.articleId)){
    const query=x.kind==='clip'?x.text.trim().split('\n')[0].slice(0,60).toLowerCase():'';
    return openRead(x.articleId,[],query?{k:x.mode,q:query,hit:0}:{mode:x.mode});
@@ -146,6 +150,7 @@ window.Projects=(()=>{
  }
  async function full(x){
   if(x.kind==='article'||x.kind==='clip'){
+   if(x.mode==='book')return x.text;
    await loadFull();const r=records.get(x.articleId);
    return r&&contents(r)[x.mode];
   }

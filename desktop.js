@@ -11,6 +11,7 @@ function checkpoint(){
 }
 function desktopSetup(){
  if(!desktopHost)return;
+ if(window.OTT_DATA&&navigator.userAgent.includes('MuseZabu/1'))window.chrome.webview.postMessage('zabu:ready');
  try{
   const last=localStorage.getItem(resumeKey);
   if(!privateMode()&&!location.hash&&/^#(?:[a-z]+|(?:read|extract)\/[a-zA-Z0-9_-]+)$/.test(last))history.replaceState(null,'',last);

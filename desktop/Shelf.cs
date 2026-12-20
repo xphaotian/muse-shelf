@@ -20,7 +20,7 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly:System.Reflection.AssemblyInformationalVersion(Shelf.Release)]
 
 sealed partial class Shelf : Form {
-    public const string Release = "3.5";
+    public const string Release = "4.3";
     static readonly string Root = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
 #if !MUSE_VISUAL
     const string Title = "灵感收藏馆";
@@ -39,8 +39,12 @@ sealed partial class Shelf : Form {
     readonly System.Windows.Forms.Timer splash = new System.Windows.Forms.Timer { Interval = 800 };
     readonly ContextMenuStrip menu = new ContextMenuStrip();
     Process server;
-    string library;
     bool quitting, closing, ready, background, hotkey, maximized;
+#if !MUSE_VISUAL
+    bool initializing;
+#else
+    string library;
+#endif
     class Info { public string root {get;set;} public string library {get;set;} public int pid {get;set;} }
     class State { public int X,Y,W,H; public bool Max,Hotkey; }
 
@@ -64,20 +68,23 @@ sealed partial class Shelf : Form {
             instance="MuseShelf-"+port;
             profile=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"MuseShelf",port.ToString());
 #endif
+            profile=DesktopSession.Profile(profile,product,port,out recoveryProfile);
+#if !MUSE_VISUAL
+            QueueFile(args);
+#endif
             bool owner;
             using(var wake=new EventWaitHandle(false,EventResetMode.AutoReset,"Local\\"+instance,out owner)){
                 if(!owner){
                     DesktopSession.GrantFocus(instance);
                     wake.Set();return;
                 }
-                profile=DesktopSession.Profile(profile,product,port,out recoveryProfile);
                 if(recoveryProfile)Log("原桌面配置目录不可写，启用备用目录："+profile);
                 SetDllDirectory(Path.Combine(Root,"runtime"));
                 using(var hint=DesktopSession.Publish(instance))
                 using(var app=new Shelf(Array.IndexOf(args,"--tray")>=0)){
                     var handle=app.Handle;
                     var notice=ThreadPool.RegisterWaitForSingleObject(wake,(o,t)=>{
-                        try{app.BeginInvoke(new Action(app.Reveal));}catch(InvalidOperationException){}
+                        try{app.BeginInvoke(new Action(app.Wake));}catch(InvalidOperationException){}
                     },null,-1,false);
                     app.BeginInvoke(new Action(app.Start));
                     Application.Run();notice.Unregister(null);
@@ -166,11 +173,19 @@ sealed partial class Shelf : Form {
         Item("打开素材库目录",OpenVisualLibrary,ready);
 #else
         Item("打开收藏馆",Reveal);
-        Item("同步微信录音",()=>Run("syncVoice()"),ready);
-        Item("刷新知识库",()=>Run("watchNow()"),ready);
-        Item("打开知识库目录",()=>{if(!Directory.Exists(library))throw new DirectoryNotFoundException("知识库目录不可用");Process.Start(library);},ready);
+        if(!initializing)Item("同步微信录音",()=>Run("syncVoice()"),ready);
+        Item("刷新知识库",()=>Run("watchNow()"),ready&&!initializing);
+        Item("打开知识库目录",async ()=>{
+            try{
+                var current=await Probe();
+                if(current==null || !String.Equals(current.root,Root,StringComparison.OrdinalIgnoreCase)||
+                   (server!=null && server.Id!=current.pid) || !Directory.Exists(current.library))
+                    throw new DirectoryNotFoundException("请先选择灵感库位置。");
+                Process.Start(current.library);
+            } catch(Exception ex){MessageBox.Show(ex.Message,Title);}
+        },ready);
         menu.Items.Add(new ToolStripSeparator());
-        Item("从浏览器导入阅读记录…",()=>Run("importReading()"),ready);
+        Item("从浏览器导入阅读记录…",()=>Run("importReading()"),ready&&!initializing);
 #endif
         Item("在浏览器中打开",()=>Process.Start(origin+"/"),ready);
         Item("开机启动",()=>{
@@ -219,7 +234,7 @@ sealed partial class Shelf : Form {
         if(quitting)return;
         if(info==null||!String.Equals(Root,info.root,StringComparison.OrdinalIgnoreCase)||(server!=null&&server.Id!=info.pid))
             throw new Exception("无法启动本地馆藏。请检查知识库目录，或先关闭占用端口 "+port+" 的旧窗口。");
-        library=info.library;
+        initializing=String.IsNullOrEmpty(info.library);
     }
 #endif
     static void External(string url){
@@ -234,11 +249,14 @@ sealed partial class Shelf : Form {
             if(quitting)return;await view.EnsureCoreWebView2Async(env);if(quitting)return;
             var core=view.CoreWebView2;
             core.Settings.UserAgent+=" MuseShelfDesktop/1";
+#if !MUSE_VISUAL
+            core.Settings.UserAgent+=" MuseReading/4 MuseZabu/1 MuseChamber/3";
+#endif
             core.NewWindowRequested+=(s,e)=>{e.Handled=true;if(e.IsUserInitiated)External(e.Uri);};
             core.WebMessageReceived+=(s,e)=>{
                 if(!e.Source.StartsWith(origin+"/",StringComparison.Ordinal))return;
                 string key;try{key=e.TryGetWebMessageAsString();}catch(ArgumentException){return;}
-                Native(key);
+                Native(key,e);
 #if !MUSE_VISUAL
                 if(key!=null && System.Text.RegularExpressions.Regex.IsMatch(key,"^[a-f0-9]{32}$"))External(origin+"/#transfer/"+key);
 #endif
@@ -257,6 +275,9 @@ sealed partial class Shelf : Form {
                 if(recoveryProfile&&!ready)tray.ShowBalloonTip(6000,Title,
                     "原配置目录不可写，已使用备用桌面配置。资料位置未变，详情见托盘菜单。",ToolTipIcon.Info);
                 splash.Stop();loading.Hide();view.Show();ready=true;
+#if !MUSE_VISUAL
+                if(!initializing)Drain();
+#endif
                 tray.Text=Title+" "+Release;BuildMenu();if(!background && !Visible)Reveal();else if(Visible)view.Focus();
             };
             core.Navigate(origin+"/");

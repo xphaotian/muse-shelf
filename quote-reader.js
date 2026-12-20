@@ -166,6 +166,7 @@ window.QuoteReader = (() => {
  async function perform(action,value){
   dismiss();
   try{
+   if(action==='zabu')return window.Zabu.ask(value.text);
    if(action==='copy')return await copyText(value.text);
    if(action==='project')return Projects.add(Projects.article(record(),current,value.text));
    const api=window.Quotes;
@@ -187,8 +188,9 @@ window.QuoteReader = (() => {
   tools.setAttribute('aria-label',saved?'已收录金句':'选中文字');
   const actions=saved?[['view','查看金句'],['copy','复制'],['remove','取消收录']]:
    [['quick','收为金句'],['copy','复制'],['edit','编辑后收录'],['project','加入项目']];
+  if(window.Zabu?.enabled())actions.splice(1,0,['zabu','问'+window.Zabu.profile().name]);
   for(const [action,label] of actions){
-   if(!['copy','project'].includes(action) && typeof window.Quotes?.[action]!=='function')continue;
+   if(!['copy','project','zabu'].includes(action) && typeof window.Quotes?.[action]!=='function')continue;
    const b=document.createElement('button');
    b.type='button';b.dataset.qr=action;b.textContent=label;b.setAttribute('aria-label',label);
    b.onclick=()=>perform(action,value);

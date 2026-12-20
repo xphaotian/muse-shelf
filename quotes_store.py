@@ -98,6 +98,11 @@ def _anchor(value):
     if value is None:
         return None
     keys = {'article', 'mode', 'exact', 'before', 'after', 'heading', 'path'}
+    if isinstance(value, dict) and value.get('mode') == 'book':
+        keys = (keys - {'path'}) | {'part', 'start', 'bookTitle', 'author', 'format', 'stamp'}
+        if (not re.fullmatch(r'BK_[a-f0-9]{64}', str(value.get('article'))) or
+                not all(re.fullmatch(r'[0-9]{1,12}', str(value.get(k))) for k in ('part', 'start'))):
+            raise ValueError('书籍定位信息不完整')
     if (not isinstance(value, dict) or not value.keys() <= keys
             or any(not isinstance(v, str) for v in value.values())
             or not value.get('article') or not value.get('exact')):

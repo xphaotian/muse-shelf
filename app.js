@@ -38,7 +38,7 @@ function featuredBlock(){
  </section>`;
 }
 const active=()=>rows.filter(r=>!r.archived);
-const pages={home:['漫游','DISCOVER'],library:['全部馆藏','COLLECTION'],voice:['声音','VOICE NOTES'],likes:['精品','FAVORITES'],quotes:['金句','QUOTES'],archive:['归档','ARCHIVE'],topics:['专题','CURATED'],recent:['最近阅读','HISTORY'],media:['素材馆','ATELIER'],projects:['项目','PROJECTS'],talk:['对谈','CONVERSATIONS'],sources:['检索来源','SOURCES'],document:['文档','DOCUMENT'],edition:['私人出版','EDITION']};
+const pages={study:['书房','READING ROOM'],home:['漫游','DISCOVER'],library:['全部馆藏','COLLECTION'],voice:['声音','VOICE NOTES'],likes:['精品','FAVORITES'],quotes:['金句','QUOTES'],archive:['归档','ARCHIVE'],topics:['专题','CURATED'],recent:['最近阅读','HISTORY'],media:['素材馆','ATELIER'],projects:['项目','PROJECTS'],talk:['对谈','CONVERSATIONS'],sources:['检索来源','SOURCES'],document:['文档','DOCUMENT'],edition:['私人出版','EDITION']};
 let topics=window.OTT_DATA?.topics||[];
 function updateSources(){
  const libs=new Set(rows.map(r=>r.lib));
@@ -130,6 +130,12 @@ function fill(){
 function gallery(){
  const home=page==='home';const [title,en]=pages[page];
  $$('nav a').forEach(el=>el.classList.toggle('active',el.hash==='#'+page));
+ if(home&&!rows.length){
+  results=[];
+  app.innerHTML='<section class="z-empty"><h1>从一篇喜欢的文字开始。</h1><p>先打开来读，想留下时再移入馆中。</p><div><button data-ms="files">'+icon('folder')+' 打开文件</button><button data-study>'+icon('book')+' 去书房</button></div></section>';
+  cache();return
+ }
+ if(page==='study'){results=[];BookRoom.render();cache();return}
  if(page==='quotes'){results=[];Quotes.render();cache();return}
  app.innerHTML=home?featuredBlock():`<section class="intro"><div class="label"><i></i>${en}</div><h1>${title} <span class="count"></span></h1></section>`;
  if(page==='topics'){
@@ -147,11 +153,11 @@ function gallery(){
 }
 function cache(){if(!readId)history.replaceState({...state,y:scrollY},'')}
 function route(){
- closeMore();panel.close();$('#photo').close();
+ window.Zabu?.hide();closeMore();panel.close();$('#photo').close();
  const [dest,id]=location.hash.slice(1).split('/');
  Quotes.route(dest);
  if(dest==='read'&&records.has(id)){
-  if(readId!==id)recordVisit(id);
+  if(readId!==id&&!records.get(id).temp)recordVisit(id);
   hasGallery=!!history.state?.from;readId=id;document.body.className='reading';window.scrollTo(0,0);renderReader(records.get(id));return;
  }
  hasGallery=true;readId='';document.title='灵感收藏馆';document.body.className='';
@@ -167,7 +173,7 @@ function openRead(id,pool=results,hit=null){
  route();
 }
 function gotoPage(name,extra={}){remember();cache();history.pushState(extra,'','#'+name);route()}
-function move(delta){sequence=sequence.filter(k=>records.has(k));const id=sequence[sequence.indexOf(readId)+delta];if(id)openRead(id,sequence.map(k=>records.get(k)))}
+function move(delta){if(records.get(readId)?.temp)return Muse.step(delta);sequence=sequence.filter(k=>records.has(k));const id=sequence[sequence.indexOf(readId)+delta];if(id)openRead(id,sequence.map(k=>records.get(k)))}
 input.addEventListener('click',()=>{if(page!=='quotes'||readId)searchPanel()});
 input.addEventListener('keydown',e=>{if(page==='quotes'&&!readId)return;if(e.key==='Enter'||e.key==='/'){e.preventDefault();e.stopPropagation();searchPanel()}});
 document.addEventListener('click',ev=>{
@@ -178,7 +184,7 @@ document.addEventListener('click',ev=>{
  if(d.keepImage!=null){const img=$('#stage img');if(img){const a=shown[picture];Atelier.collect(img.getAttribute('src'),a.r.id);$('#photo').close()}return}
  if(handleWorkflow(el,ev)||handleTool(el,ev))return;
  if(el.matches('a[href^="#read/"]')&&!ev.ctrlKey&&!ev.metaKey){ev.preventDefault();openRead(el.hash.split('/')[1]);return}
- if(el.matches('nav a,.logo')){ev.preventDefault();gotoPage(el.hash.slice(1));return}
+ if(el.matches('nav a,.logo a')){ev.preventDefault();gotoPage(el.hash.slice(1));return}
  if(el.matches('button[data-tone]'))setTone(doc.dataset.tone==='dark'?'light':'dark');
  if(readId){readerClick(el);return}
  if(d.hold!=null||d.picture!=null){
@@ -205,7 +211,7 @@ document.addEventListener('click',ev=>{
 document.addEventListener('change',ev=>{if(ev.target.id==='sort'){state.sort=ev.target.value;state.n=24;if(layout()==='timeline'&&state.sort==='title'){save('layout-'+page,'list');gallery()}else fill();cache()}});
 document.addEventListener('keydown',ev=>{
  if(ev.isComposing||ev.defaultPrevented)return;
- if($('dialog[open]:not(#panel):not(#photo)'))return;
+ if(ev.target.closest('#zabu')||$('dialog[open]:not(#panel):not(#photo):not([data-anchored])'))return;
  if(ev.key==='Escape'&&hideRelation()){ev.preventDefault();return}
  if($('#photo').open){if(ev.key.startsWith('Arrow'))viewStep(ev.key==='ArrowLeft'?-1:1);return}
  if(panel.open){panelKeys(ev);return}
