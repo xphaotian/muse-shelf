@@ -1,10 +1,13 @@
 ﻿[CmdletBinding()]
 param(
     [switch]$Visual,
-    [string]$OutputDirectory = (Split-Path -Parent $PSScriptRoot)
+    [string]$OutputDirectory
 )
 
 $ErrorActionPreference = 'Stop'
+if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
+    $OutputDirectory = Split-Path -Parent $PSScriptRoot
+}
 $output = (Resolve-Path -LiteralPath $OutputDirectory).Path
 Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
