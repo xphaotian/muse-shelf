@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Net;
 using System.Drawing;
 using System.Diagnostics;
 using System.Threading;
@@ -8,7 +7,6 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Web.Script.Serialization;
 using System.Runtime.InteropServices;
-using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
 #if MUSE_VISUAL
@@ -20,10 +18,11 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly:System.Reflection.AssemblyInformationalVersion(Shelf.Release)]
 
 sealed partial class Shelf : Form {
-    public const string Release = "4.3";
+    public const string Release = "4.4";
     static readonly string Root = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
 #if !MUSE_VISUAL
     const string Title = "灵感收藏馆";
+    const string ExitTitle = "退出收藏馆";
     const uint HotkeyLetter = 'M';
 #endif
     static int port;
@@ -34,7 +33,8 @@ sealed partial class Shelf : Form {
     readonly string startupLink = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup),instance + ".lnk");
     readonly string stateFile = Path.Combine(profile, "window.json");
     readonly NotifyIcon tray = new NotifyIcon();
-    readonly WebView2 view = new WebView2();
+    readonly Action<Action> post;
+    WebView2 view;
     readonly Label loading = new Label();
     readonly System.Windows.Forms.Timer splash = new System.Windows.Forms.Timer { Interval = 800 };
     readonly ContextMenuStrip menu = new ContextMenuStrip();
@@ -45,7 +45,7 @@ sealed partial class Shelf : Form {
 #else
     string library;
 #endif
-    class Info { public string root {get;set;} public string library {get;set;} public int pid {get;set;} }
+    class Info { public string edition {get;set;} public string root {get;set;} public string library {get;set;} public int pid {get;set;} }
     class State { public int X,Y,W,H; public bool Max,Hotkey; }
 
     [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr hwnd,int id,uint modifiers,uint key);
@@ -78,7 +78,7 @@ sealed partial class Shelf : Form {
                     DesktopSession.GrantFocus(instance);
                     wake.Set();return;
                 }
-                if(recoveryProfile)Log("原桌面配置目录不可写，启用备用目录："+profile);
+                if(recoveryProfile)Log("原桌面配置目录不可写，启用备用目录");
                 SetDllDirectory(Path.Combine(Root,"runtime"));
                 using(var hint=DesktopSession.Publish(instance))
                 using(var app=new Shelf(Array.IndexOf(args,"--tray")>=0)){
@@ -107,6 +107,7 @@ sealed partial class Shelf : Form {
         catch(IOException){}catch(UnauthorizedAccessException){}catch(System.Security.SecurityException){}
     }
     Shelf(bool hidden){
+        post=action=>BeginInvoke(action);
         background=hidden; Text=Title;Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         BackColor=Color.FromArgb(22,28,30); ForeColor=Color.FromArgb(242,240,232);
         StartPosition=FormStartPosition.CenterScreen; MinimumSize=new Size(420,360);
@@ -118,7 +119,7 @@ sealed partial class Shelf : Form {
 #else
         loading.Text="灵 感 收 藏 馆\n\nM U S E   S H E L F";
 #endif
-        view.Dock=DockStyle.Fill;view.DefaultBackgroundColor=BackColor;Controls.Add(view);Controls.Add(loading);loading.BringToFront();
+        Controls.Add(loading);AddReaderView();
         tray.Icon=Icon;tray.Text=Title+" · 正在启动";tray.ContextMenuStrip=menu;
         tray.MouseClick+=(s,e)=>{if(e.Button==MouseButtons.Left)Reveal();};
         splash.Tick+=delegate{splash.Stop();if(!background)Reveal();};
@@ -138,6 +139,7 @@ sealed partial class Shelf : Form {
         }catch(Exception ex){Log(ex.Message);}
     }
     void SaveState(){
+        if(!ready)return; // A failed launch must not overwrite the last good window state.
         var r=WindowState==FormWindowState.Normal?Bounds:RestoreBounds;
         try{File.WriteAllText(stateFile,Json.Serialize(new State{X=r.X,Y=r.Y,W=r.Width,H=r.Height,Max=maximized,Hotkey=hotkey}));}
         catch(Exception ex){Log(ex.Message);}
@@ -164,6 +166,14 @@ sealed partial class Shelf : Form {
     }
     void BuildMenu(){
         menu.Items.Clear();
+        if(fallback){
+            Item("查看启动详情",Reveal);
+            if(servicePid>0)Item("在浏览器中继续",OpenBrowser);
+            Item("复制启动诊断",CopyReport);
+            menu.Items.Add(new ToolStripSeparator());
+            Item(ExitTitle,()=>Quit(false));
+            return;
+        }
         if(recoveryProfile)Item("正在使用备用桌面配置…",()=>MessageBox.Show(
             "原配置目录不可写。窗口和阅读记录暂存于：\n"+profile+
             "\n\n已有记录未删除，原目录恢复可写后重启即可重新使用。馆藏和素材位置不变。",Title));
@@ -187,7 +197,8 @@ sealed partial class Shelf : Form {
         menu.Items.Add(new ToolStripSeparator());
         Item("从浏览器导入阅读记录…",()=>Run("importReading()"),ready&&!initializing);
 #endif
-        Item("在浏览器中打开",()=>Process.Start(origin+"/"),ready);
+        Item("在浏览器中打开",OpenBrowser,ready);
+        Item("复制启动诊断",CopyReport,ready);
         Item("开机启动",()=>{
             if(File.Exists(startupLink))File.Delete(startupLink);
             else{
@@ -196,47 +207,14 @@ sealed partial class Shelf : Form {
                 lnk.WorkingDirectory=Root;lnk.Arguments="--tray";lnk.Save();
             } BuildMenu();
         },true,File.Exists(startupLink));
-        Item("快捷唤醒  Ctrl + Alt + "+(char)HotkeyLetter,()=>{ToggleHotkey();SaveState();BuildMenu();},true,hotkey);
+        Item("快捷唤醒  Ctrl + Alt + "+(char)HotkeyLetter,()=>{ToggleHotkey();SaveState();BuildMenu();},ready,hotkey);
         menu.Items.Add(new ToolStripSeparator());
         Item("重新启动",()=>Quit(true));
-#if MUSE_VISUAL
-        Item("退出素材馆",()=>Quit(false));
-#else
-        Item("退出收藏馆",()=>Quit(false));
-#endif
+        Item(ExitTitle,()=>Quit(false));
     }
     async void Run(string script){
         Reveal();try{await view.ExecuteScriptAsync(script);}catch(Exception ex){Log(ex.Message);}
     }
-#if !MUSE_VISUAL
-    async Task<Info> Probe(){
-        try{
-            var req=(HttpWebRequest)WebRequest.Create(origin+"/desktop-info");req.Proxy=null; req.AllowAutoRedirect=false;
-            var task=req.GetResponseAsync();
-            if(await Task.WhenAny(task,Task.Delay(700))!=task){req.Abort();return null;}
-            using(var response=await task)using(var reader=new StreamReader(response.GetResponseStream()))return Json.Deserialize<Info>(reader.ReadToEnd());
-        }catch(WebException){return null;}
-    }
-    async Task Connect(){
-        var info=await Probe();if(quitting)return;
-        if(info==null){
-            var start=new ProcessStartInfo(Path.Combine(Root,"runtime","python.exe"),"-B -X utf8 -u serve.py --desktop"){
-                WorkingDirectory=Root, UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,
-                RedirectStandardError=true,RedirectStandardOutput=true,StandardErrorEncoding=System.Text.Encoding.UTF8,StandardOutputEncoding=System.Text.Encoding.UTF8};
-            server=new Process{StartInfo=start};server.ErrorDataReceived+=(s,e)=>{if(e.Data!=null)Log(e.Data);};
-            server.Start();server.BeginErrorReadLine();server.BeginOutputReadLine();
-            var timer=Stopwatch.StartNew();
-            while(!quitting && timer.Elapsed.TotalSeconds<60){
-                if(server.HasExited)break;
-                await Task.Delay(120); info=await Probe();if(info!=null)break;
-            }
-        }
-        if(quitting)return;
-        if(info==null||!String.Equals(Root,info.root,StringComparison.OrdinalIgnoreCase)||(server!=null&&server.Id!=info.pid))
-            throw new Exception("无法启动本地馆藏。请检查知识库目录，或先关闭占用端口 "+port+" 的旧窗口。");
-        initializing=String.IsNullOrEmpty(info.library);
-    }
-#endif
     static void External(string url){
         Uri uri;if(Uri.TryCreate(url,UriKind.Absolute,out uri)&&(uri.Scheme=="https"||uri.Scheme=="http")){
             try{Process.Start(uri.AbsoluteUri);}catch(Exception ex){Log(ex.Message);}
@@ -245,51 +223,16 @@ sealed partial class Shelf : Form {
     async void Start(){
         try{
             splash.Start();await Connect();if(quitting)return;
-            var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(profile,"WebView"));
-            if(quitting)return;await view.EnsureCoreWebView2Async(env);if(quitting)return;
-            var core=view.CoreWebView2;
-            core.Settings.UserAgent+=" MuseShelfDesktop/1";
-#if !MUSE_VISUAL
-            core.Settings.UserAgent+=" MuseReading/4 MuseZabu/1 MuseChamber/3";
-#endif
-            core.NewWindowRequested+=(s,e)=>{e.Handled=true;if(e.IsUserInitiated)External(e.Uri);};
-            core.WebMessageReceived+=(s,e)=>{
-                if(!e.Source.StartsWith(origin+"/",StringComparison.Ordinal))return;
-                string key;try{key=e.TryGetWebMessageAsString();}catch(ArgumentException){return;}
-                Native(key,e);
-#if !MUSE_VISUAL
-                if(key!=null && System.Text.RegularExpressions.Regex.IsMatch(key,"^[a-f0-9]{32}$"))External(origin+"/#transfer/"+key);
-#endif
-            };
-            core.NavigationStarting+=(s,e)=>{if(!e.Uri.StartsWith(origin+"/",StringComparison.Ordinal)){e.Cancel=true;if(e.IsUserInitiated)External(e.Uri);}};
-            core.NavigationCompleted+=(s,e)=>{
-                if(quitting)return;
-                if(!e.IsSuccess){
-#if MUSE_VISUAL
-                    if(!ready)Failed(new Exception("素材馆页面无法加载。"));
-#else
-                    if(!ready)Failed(new Exception("阅读页面无法加载。"));
-#endif
-                    return;
-                }
-                if(recoveryProfile&&!ready)tray.ShowBalloonTip(6000,Title,
-                    "原配置目录不可写，已使用备用桌面配置。资料位置未变，详情见托盘菜单。",ToolTipIcon.Info);
-                splash.Stop();loading.Hide();view.Show();ready=true;
-#if !MUSE_VISUAL
-                if(!initializing)Drain();
-#endif
-                tray.Text=Title+" "+Release;BuildMenu();if(!background && !Visible)Reveal();else if(Visible)view.Focus();
-            };
-            core.Navigate(origin+"/");
-        }catch(Exception e){if(!quitting)Failed(e);}
-    }
-    void Failed(Exception ex){
-        splash.Stop();Log(ex.ToString());
-        MessageBox.Show((ex is WebView2RuntimeNotFoundException?"请先安装 Microsoft Edge WebView2 Runtime。":ex.Message)+"\n\n日志目录："+profile,Title,MessageBoxButtons.OK,MessageBoxIcon.Warning);
-        Quit(false);
+            StartReader();
+        }catch(Exception e){
+            if(quitting)return;
+            var error=e is StartProblem?e.Message:"启动后台失败 · "+InitialLoad.Code(e);
+            Note(error);Recover(error);
+        }
     }
     protected override void OnFormClosing(FormClosingEventArgs e){
         if(!quitting && e.CloseReason==CloseReason.UserClosing){
+            if(fallback&&servicePid==0){e.Cancel=true;Quit(false);return;}
             e.Cancel=true;background=true;SaveState();Hide();
             if(ready)view.ExecuteScriptAsync(
 #if !MUSE_VISUAL
@@ -301,12 +244,12 @@ sealed partial class Shelf : Form {
         base.OnFormClosing(e);if(!quitting)Quit(false);
     }
     async void Quit(bool again){
-        if(closing)return;closing=true;quitting=true;restart=again;splash.Stop();
+        if(closing)return;closing=true;quitting=true;restart=again;splash.Stop();if(pass!=null)pass.Close();
         SaveState();if(hotkey)UnregisterHotKey(Handle,1);
 #if !MUSE_VISUAL
         try{if(ready)await Task.WhenAny(view.ExecuteScriptAsync("checkpoint()"),Task.Delay(1500));}catch(Exception e){Log(e.Message);}
 #endif
-        Hide();view.Dispose();tray.Text=Title+" · 正在结束服务";
+        Hide();ReleaseView();tray.Text=Title+" · 正在结束服务";
         if(server!=null){
             try{
                 server.StandardInput.Close();

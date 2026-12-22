@@ -23,6 +23,25 @@ class Release(TestCase):
         self.assertIn(v, (ROOT/'灵感素材馆使用说明.md').read_text('utf8'))
         self.assertIn(v, (ROOT/'验收清单.html').read_text('utf8'))
 
+    def test_setup_instructions_keep_desktop_launch_manual(self):
+        version = release_version()
+        for lang, instruction in [('', '由我在文件夹双击'), ('.en', 'I will double-click')]:
+            guide = (ROOT/f'docs/upgrade-{version}{lang}.md').read_text('utf8')
+            readme = (ROOT/f'README{lang}.md').read_text('utf8')
+            job = readme.split('```text')[1].split('```')[0]
+            self.assertIn(job, guide)
+            self.assertIn(instruction, job)
+            self.assertIn(f'/releases/tag/v{version}', job)
+            self.assertIn('MUSE_SHELF_DATA', guide)
+            self.assertIn('.muse-library.json', guide)
+
+    def test_startup_sources_in_both_build_paths(self):
+        inventory = runpy.run_path(str(ROOT/'desktop/独立版文件.py'))['FILES']
+        for f in ('LocalService.cs', 'Startup.cs', 'Reader.cs', 'ReaderPass.cs', 'Recovery.cs'):
+            self.assertIn('desktop/'+f, inventory)
+            for builder in ('编译.ps1', 'build.py'):
+                self.assertIn(f, (ROOT/'desktop'/builder).read_text('utf-8-sig'))
+
     def test_standalone_is_self_contained(self):
         inventory = runpy.run_path(str(ROOT/'desktop/独立版文件.py'))['FILES']
         self.assertEqual(len(inventory),len(set(inventory)))

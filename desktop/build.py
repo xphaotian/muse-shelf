@@ -59,7 +59,8 @@ def build(cache, dest):
     for launcher, flags in ((EXE, []), (VISUAL, ['/define:MUSE_VISUAL', 'Visual.cs'])):
         subprocess.run([compiler, '/nologo', '/codepage:65001', '/target:winexe','/optimize+', '/platform:x64',
                         '/out:'+str(dest/launcher), '/win32icon:flame.ico','/r:System.Web.Extensions.dll',
-                        *['/r:'+str(runtime/lib) for lib in libs], 'Shelf.cs','Window.cs','DesktopSession.cs',*flags],
+                        *['/r:'+str(runtime/lib) for lib in libs], 'Shelf.cs','Window.cs','DesktopSession.cs',
+                        'LocalService.cs', 'Startup.cs', 'ReaderPass.cs', 'Reader.cs', 'Recovery.cs', *flags],
                        cwd=ROOT/'desktop',check=True)
 
 

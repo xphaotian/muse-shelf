@@ -35,7 +35,8 @@ class PrivateInstall(TestCase):
         for item in ('藏书人','zhabu','muse-zabu','【书房接入·4.3】'):
             self.assertIn(item,text)
         self.assertNotRegex(text,r'松烟-[0-9]{6}')
-        for path in ['README.md','README.en.md','docs/upgrade-4.3.md','docs/upgrade-4.3.en.md']:
+        version = (ROOT/'VERSION').read_text('utf8').strip()
+        for path in ['README.md','README.en.md',f'docs/upgrade-{version}.md',f'docs/upgrade-{version}.en.md']:
             t = (ROOT/path).read_text('utf8')
             for item in ['SHA256SUMS.txt','MuseShelf-Windows-x64.zip','install_zabu.py','扎布专家.txt','藏书人','核对并连接']:
                 self.assertIn(item,t,path)

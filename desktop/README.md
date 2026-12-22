@@ -20,13 +20,21 @@ The initial build downloads the pinned CPython embedded distribution and Microso
 
 ## 版本与文件范围 / Release boundaries
 
-两个包共用一个 Git 标签。发布前核对 `VERSION` 和 `Shelf.Release`，采用一位小数（如 `4.3`）。在 Git 上提交审核过的源码，再制作发布包。独立版使用 [文件清单](独立版文件.py) 从干净副本取文件，不带文章、示例、编辑器、技能或用户设置。两个程序分别启动自己的入口，默认不共享个人数据。
+两个包共用一个 Git 标签。发布前核对 `VERSION` 和 `Shelf.Release`，采用一位小数（如 `4.4`）。在 Git 上提交审核过的源码，再制作发布包。独立版使用 [文件清单](独立版文件.py) 从干净副本取文件，不带文章、示例、编辑器、技能或用户设置。两个程序分别启动自己的入口，默认不共享个人数据。
 
 Both packages use one Git tag. Match `VERSION` with `Shelf.Release` before building. The visual-only package is assembled from an explicit allowlist in a clean export. It runs without the catalog, article editor, samples, skills or user settings. The source checkout can build both launchers. The full ZIP starts Muse Shelf and includes its visual boards under 素材. The standalone ZIP starts Muse Visual.
 
 As of 3.5, a named event owns single-instance activation. An optional session-only memory mapping assists foreground activation; no PID file is read or written. A WebView profile write check uses a unique, delete-on-close probe. The tray reports a fallback profile without moving existing records. See [profile recovery](../docs/upgrade-3.5.en.md).
 
-## 4.3 · WorkBuddy
+## 4.4 · 桌面启动 / Desktop startup
+
+从文件夹双击正式入口，不在安装工具中代启。两版都先校验目录与后台进程，首次导航直达本地根页。仅临时故障复核后重试一次（完整版 index.html、独立版 visual.html）。成功不依赖网页发消息；失败不重置用户配置。右键托盘火焰可复制本次诊断。完整版可复用同一安装目录的独立服务，不接管其生命周期；独立版仍要求独占端口。
+
+Run the following offline checks after building or from the full Windows ZIP. They replay navigation IDs, timeouts, retries, process loss and recovery in both editions without launching a browser or reading personal data.
+
+    powershell.exe -NoProfile -NonInteractive -STA -File .\tests\Test-Startup.ps1
+
+## WorkBuddy
 
 完整版需保留同一版本的 `desktop/ReadingTask.ps1` 和 `desktop/ReadingControls.cs`。不能核对时只复制，不更改执行策略。离线检查不会打开客户端或发送内容：
 

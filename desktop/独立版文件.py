@@ -23,7 +23,8 @@ FILES = sorted([
     '灵感素材馆.exe', '灵感素材馆.exe.config', '灵感素材馆使用说明.md',
     'serve_visual.py', 'visual_http.py', 'visual_library.py', 'video_tools.py', 'atelier.py', 'win_recycle.py',
     'desktop/编译.ps1', 'desktop/独立版文件.py', 'desktop/flame.ico', 'desktop/Visual.cs',
-    'desktop/Shelf.cs', 'desktop/Window.cs', 'desktop/DesktopSession.cs'
+    'desktop/Shelf.cs', 'desktop/Window.cs', 'desktop/DesktopSession.cs',
+    'desktop/LocalService.cs', 'desktop/Startup.cs', 'desktop/ReaderPass.cs', 'desktop/Reader.cs', 'desktop/Recovery.cs'
 ])
 
 
