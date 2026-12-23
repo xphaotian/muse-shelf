@@ -30,12 +30,15 @@ function hostFixture(){
    crypto:require('node:crypto'),ZabuCore:core,desktopHost:true,privateMode:()=>prefs.isPrivate,
    navigator:{userAgent:'MuseChamber/3',userActivation:{isActive:true}},
    setTimeout:f=>{timeout=f},clearTimeout:()=>{timeout=null}};
+ env.panel={open:false};
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../books/room.js'),'utf8'),env);
+ env.BookRoom=win.BookRoom;
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../books/launch.js'),'utf8'),env);
  const text=core.task(null,'小船在哪儿？','雨落在湖上。');
  const send=(to='workbuddy',opts={})=>win.BookLaunch.sendZabu(to,text,{expectedThread:prefs[to],...opts});
  function readBook(){
   env.closeMore=()=>{};
-  env.BookRoom={};env.Quotes={items:[]};env.prefs={};env.document.documentElement={dataset:{}};
+  env.Quotes={items:[]};env.prefs={};env.document.documentElement={dataset:{}};
   win.MuseLib={};let options;
   win.BookLaunch.open({name:'留白.txt'});
   frame.contentWindow={openBook:(_,o)=>{options=o}};
@@ -135,12 +138,14 @@ test('only when the steward is turned off can a book start an ordinary WorkBuddy
  assert.deepEqual(h.turns,[]);
 });
 
-test('temporary reader closes its own panel before choosing a book',()=>{
+test('temporary reader only closes its own panel after selecting a book',()=>{
  const {env,picker,surface}=hostFixture();
  env.closeMore=()=>{};
- env.panel={open:true,querySelector:selector=>selector==='[data-books]',close(){this.open=false}};
+ env.panel={open:true,querySelector:selector=>selector==='.ms-open',close(){this.open=false}};
  env.window.BookLaunch.choose();
- assert.equal(env.panel.open,false);
  assert.equal(picker.opened,true);
+ assert.equal(env.panel.open,true);
+ picker.files=[{name:'留白.pdf'}];picker.onchange();
+ assert.equal(env.panel.open,false);
  assert.equal(surface.open,true);
 });

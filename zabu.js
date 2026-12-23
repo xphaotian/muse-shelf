@@ -538,7 +538,7 @@ window.Zabu=(()=>{
     const raw=q('#z-issue').value.trim();
     if(!raw)throw Error('请先写下问题或建议。');
     const clean=core.scrub(raw);
-    const body='灵感收藏馆 4.4 · '+place+' · '+(desktopHost?'桌面版':'浏览器')+'\n\n'+clean;
+    const body='灵感收藏馆 4.5 · '+place+' · '+(desktopHost?'桌面版':'浏览器')+'\n\n'+clean;
     draw('review','确认公开内容',`<p>${raw!==clean?'已遮盖部分疑似隐私。':''}仍请人工检查，书名、人名等可能未被识别。</p>
      <textarea id="z-public" rows="7" aria-label="脱敏后反馈" readonly>${esc(body)}</textarea>
      <small>复制后打开空白 Issue，在 GitHub 填标题、粘贴并决定是否发布。这里不会代发。</small>

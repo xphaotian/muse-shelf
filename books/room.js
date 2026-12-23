@@ -2,19 +2,24 @@
 // Only explicit shelves hold read-only file handles. No document bodies in storage.
 window.BookRoom=(()=>{
  const types='epub mobi azw azw3 fb2 fbz fb2.zip cbz pdf docx docm doc txt'.split(' ');
+ // A single file can also be Markdown. Never sweep articles into a book folder.
+ const articles=['md','markdown'],single=types.concat(articles);
  const ext=name=>name.toLowerCase().endsWith('.fb2.zip')?'fbz':name.split('.').pop().toLowerCase();
  const supports=f=>!!f && types.some(t=>f.name.toLowerCase().endsWith('.'+t));
+ const markdown=f=>!!f && articles.some(t=>f.name.toLowerCase().endsWith('.'+t));
+ const readable=f=>supports(f)||markdown(f);
  const title=f=>f.name.replace(/\.(?:fb2\.zip|[^.]+)$/i,'');
- const accept=types.map(t=>'.'+t).join(',');
+ const extensions=list=>list.map(t=>'.'+t).join(',');
+ const accept=extensions(single);
  const button=document.querySelector('#mast [data-study]');
  if(button)button.innerHTML=icon('book',19);
  const trouble=e=>{if(e.name!=='AbortError')toast(e.message||'请重新选择文件')};
  const guard=fn=>(...args)=>Promise.resolve().then(()=>fn(...args)).catch(trouble);
  const idOf=async blob=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('');
- const limits={pdf:384,doc:100,docx:100,docm:100,txt:16};
+ const limits={pdf:384,doc:100,docx:100,docm:100,txt:16,md:16,markdown:16};
  function validate(file){
   const max=limits[ext(file.name)];
-  if(!file.size||!supports(file))throw Error('文件为空或格式不支持');
+  if(!file.size||!readable(file))throw Error('文件为空或格式不支持');
   if(max&&file.size>max*1024*1024)throw Error('这份文件过大，请使用 '+max+' MB 以内的副本。');
  }
  async function identify(f){
@@ -43,18 +48,18 @@ window.BookRoom=(()=>{
  const progress=()=>{const log=privateMode()?[]:setting('books',[]);return Array.isArray(log)?log.filter(x=>x?.key):[]};
  const quotes=key=>Quotes.items.filter(q=>q.anchor?.article==='BK_'+key);
  function pick(multi,done,folder=false){
-  const p=document.createElement('input');p.type='file';p.accept=accept;p.multiple=multi;
+  const p=document.createElement('input');p.type='file';p.accept=multi?extensions(types):accept;p.multiple=multi;
   if(folder)p.webkitdirectory=true;
-  p.onchange=guard(()=>done([...p.files].filter(f=>supports(f)&&(!folder||!f.webkitRelativePath||f.webkitRelativePath.split('/').length===2)).map(file=>({file:f}))));
+  p.onchange=guard(()=>done([...p.files].filter(multi?supports:readable).filter(f=>!folder||!f.webkitRelativePath||f.webkitRelativePath.split('/').length===2).map(file=>({file}))));
   p.click();
  }
  async function select(multi,done){
   if(!window.showOpenFilePicker)return pick(multi,done);
   let handles;
-  try{handles=await showOpenFilePicker({multiple:multi,types:[{description:'电子书、PDF、Word 与文本',accept:{'application/octet-stream':types.filter(t=>!t.includes('.')).map(t=>'.'+t).concat('.zip')}}]})}
+  try{handles=await showOpenFilePicker({multiple:multi,types:[{description:'电子书、PDF、Word 与文本',accept:{'application/octet-stream':(multi?types:single).filter(t=>!t.includes('.')).map(t=>'.'+t).concat('.zip')}}]})}
   catch(e){if(e.name==='AbortError')return;return pick(multi,done)}
   const rows=await Promise.all(handles.map(async handle=>({file:await handle.getFile(),handle})));
-  return done(rows.filter(x=>supports(x.file)));
+  return done(rows.filter(x=>multi?supports(x.file):readable(x.file)));
  }
  async function metadata(file){
   const info={};
@@ -229,5 +234,5 @@ window.BookRoom=(()=>{
   if(!e.target.closest('[data-study]'))return;
   e.preventDefault();e.stopImmediatePropagation();gotoPage('study');
  },true);
- return {folder,render,locate,pin,find,validate,identify,legacy,supports,accept,ext,title,select,quotes};
+ return {folder,render,locate,pin,find,validate,identify,legacy,supports,readable,markdown,accept,ext,title,select,quotes};
 })();

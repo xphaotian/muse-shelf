@@ -193,6 +193,7 @@ class Handler(MediaHandler):
         if p.parent==HERE/'fonts' and p.name in ('SourceHanSerifSC-VF.otf.woff2','SourceHanSansSC-VF.otf.woff2'):
             return self.stream(p)
         if p in (HERE/'README.md',HERE/'README.en.md',HERE/'docs/upgrade-3.0.md',HERE/'docs/upgrade-3.0.en.md',
+                 HERE/'docs/upgrade-4.5.md',HERE/'docs/upgrade-4.5.en.md',
                  HERE/'docs/upgrade-4.4.md',HERE/'docs/upgrade-4.4.en.md',
                  HERE/'docs/upgrade-4.3.md',HERE/'docs/upgrade-4.3.en.md',
                  HERE/'docs/upgrade-3.5.md',HERE/'docs/upgrade-3.5.en.md',

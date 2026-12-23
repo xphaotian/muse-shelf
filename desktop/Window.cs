@@ -280,9 +280,6 @@ sealed partial class Shelf {
         if(key=="drop"&&e.AdditionalObjects!=null&&e.AdditionalObjects.Count>0){
             var f=e.AdditionalObjects[0] as CoreWebView2File;if(f!=null)OpenPath(f.Path);
         }
-        if(key=="pick:file")using(var picker=new OpenFileDialog{Filter="Markdown|*.md;*.markdown",RestoreDirectory=true}){
-            if(picker.ShowDialog(this)==DialogResult.OK)OpenPath(picker.FileName);
-        }
         if(key=="zabu:folder"||key=="zabu:home"){
             var address=new Uri(e.Source);
             if((address.AbsolutePath!="/" && address.AbsolutePath!="/index.html")||!ready||quitting||GetForegroundWindow()!=Handle)return;

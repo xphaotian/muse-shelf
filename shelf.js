@@ -25,6 +25,7 @@ const Muse=(()=>{
  }
  async function open(path,scope='',keep=false,hit=null){
   const {record,folder,existing}=await call('open',{path,scope});
+  if($('#book-sheet')?.open)$('#book-sheet').close();
   if(folder)return scan(folder);
   if(existing)return openRead(existing,rows,hit);
   if(!keep){list=[path];dir=scope;at=0}else at=list.indexOf(path);
@@ -47,9 +48,9 @@ const Muse=(()=>{
  }
  async function files(){
   const o=await call('options');
-  display('临时阅读',`<div class="ms-open"><button data-books>电子书 · PDF · Word</button>${act('pick',icon('folder',22)+'打开文件 <kbd>Ctrl O</kbd>','','primary')}${act('directory','打开文件夹')}</div>
-   ${hint('可直接拖入 Markdown 或资料包。移动入库前，不加入首页推荐。')}
-   <form id="ms-path"><input aria-label="本机路径" placeholder="粘贴本机文件或目录路径"><button>打开</button></form>
+  display('临时阅读',`<div class="ms-open">${act('pick',icon('file',20)+'打开文件 <kbd>Ctrl+O</kbd>','','primary')}<button data-ms="directory" title="浏览 Markdown 目录 · Ctrl+Shift+O">${icon('folder',20)}打开文件夹</button></div>
+   ${hint('支持 Markdown、PDF、Word、电子书和 TXT，也可直接拖入。')}
+   <form id="ms-path"><input aria-label="本机路径" placeholder="粘贴 Markdown 文件或文件夹路径"><button>打开</button></form>
    <h3>阅读目录</h3>
    ${setting('folders',[]).map(p=>line('scan',base(p),p,p)).join('')}
    <div class="ms-row"><h3>最近打开</h3><select id="ms-retain" aria-label="临时历史保留天数">${[7,30,90].map(n=>`<option value="${n}" ${n===setting('keep',30)?'selected':''}>${n} 天</option>`).join('')}</select>${act('clear','清空')}</div>
@@ -59,7 +60,8 @@ const Muse=(()=>{
   $('#ms-retain').onchange=e=>{save('keep',+e.target.value);save('files',recent());files()};
  }
  function pick(folder){
-  if(desktopHost)window.chrome.webview.postMessage(folder?'pick:folder':'pick:file');
+  if(!folder)return BookLaunch.choose();
+  if(desktopHost)window.chrome.webview.postMessage('pick:folder');
   else if($('#ms-path'))$('#ms-path input').focus();else files();
  }
  function refreshBar(){
@@ -152,9 +154,12 @@ const Muse=(()=>{
   if(e.target.matches('.ms-article img')){e.preventDefault();e.stopImmediatePropagation();images(e.target)}
  },true);
  document.addEventListener('keydown',e=>{
-  if(e.isComposing||panel.open||$('#zabu')?.open||$('#book-sheet')?.open||$('#photo').open||e.target.closest('input,textarea,select,[contenteditable=true]'))return;
+  if(e.isComposing||e.defaultPrevented||$('#zabu')?.open||$('#book-sheet')?.open||$('#photo').open||e.target.closest('input,textarea,select,[contenteditable=true]'))return;
   const key=e.key.toLowerCase();
-  if(e.ctrlKey&&!e.altKey&&key==='o'){e.preventDefault();e.stopImmediatePropagation();pick(e.shiftKey);return}
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&key==='o'&&(!panel.open||panel.querySelector('.ms-open'))){
+   e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)pick(e.shiftKey);return
+  }
+  if(panel.open)return;
   if(readId&&e.ctrlKey&&key==='f'){e.preventDefault();searchPanel('here');return}
   if(!readId||e.ctrlKey||e.metaKey||e.altKey||!setting('shortcuts',true))return;
   if(key==='m'&&now().external)guard(filing)()

@@ -28,7 +28,7 @@ window.openBook=async (file,host)=>{
   const {room,options,prefs,privateMode}=host;
   try{room.validate(file)}catch(e){throw {hint:e.message}}
   const ext=room.ext(file.name);
-  const type=ext==='pdf'?'pdf':['docx','docm','doc','txt'].includes(ext)?'document':'ebook';
+  const type=ext==='pdf'?'pdf':room.markdown(file)||['docx','docm','doc','txt'].includes(ext)?'document':'ebook';
   const [key,oldKey]=await Promise.all([options.key||room.identify(file),privateMode?null:room.legacy(file)]);
   const history=()=>{const rows=read('books',[]);return Array.isArray(rows)?rows.filter(x=>x?.key):[]};
   const saved=privateMode?[]:history();

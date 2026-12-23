@@ -5,6 +5,7 @@ Object.assign(paths,{
  moon:'M21 13A9 9 0 1 1 11 3 7.3 7.3 0 0 0 21 13Z',
  focus:'M8 3H3v5M16 3h5v5M3 16v5h5m8 0h5v-5',
  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+ file:'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5',
  order:'M3 5h11M3 11h8M3 17h5M17 5v15m-4-4 4 4 4-4',
  top:'M5 15l7-7 7 7',
  clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2'

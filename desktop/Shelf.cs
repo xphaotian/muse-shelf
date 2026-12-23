@@ -18,7 +18,7 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly:System.Reflection.AssemblyInformationalVersion(Shelf.Release)]
 
 sealed partial class Shelf : Form {
-    public const string Release = "4.4";
+    public const string Release = "4.5";
     static readonly string Root = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
 #if !MUSE_VISUAL
     const string Title = "灵感收藏馆";

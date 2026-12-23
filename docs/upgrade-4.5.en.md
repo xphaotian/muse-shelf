@@ -1,0 +1,80 @@
+# Muse Shelf 4.5 · First launch and WorkBuddy
+
+[Home](../README.en.md) · [中文](upgrade-4.5.md) · [Upgrading](#upgrading)
+
+**Just reading?** Download the full Windows ZIP, verify it, extract everything, open `灵感收藏馆.exe`, choose a library and select 随便逛逛. Local reading needs no WorkBuddy account. Press Ctrl+O or drop a book onto Home. The interface is in Chinese.
+
+## Paste this into a normal WorkBuddy task
+
+```text
+Help me install Muse Shelf 4.5 for the first time on Windows x64. Download only MuseShelf-Windows-x64.zip and SHA256SUMS.txt from https://github.com/xphaotian/muse-shelf/releases/tag/v4.5. Verify the matching SHA-256 before extracting everything into a new writable folder. Stop for upgrade instructions if there is an existing library.
+In MuseShelf follow docs/upgrade-4.5.en.md. Run runtime\python.exe -B -X utf8 install_zabu.py to install muse-zabu. Use 维护/扎布专家.txt verbatim to create my private 藏书人｜扎布 expert. Check name conflicts; never overwrite. Do not launch the app or backend, elevate privileges, disable protections, read my files, fill in a receipt or schedule tasks. Give me the folder path. I will double-click 灵感收藏馆.exe in Windows Explorer. Then guide me through setup, sending the start message and 核对并连接.
+```
+
+The installation task is **not** your reading conversation. Let WorkBuddy finish what its permissions allow. Pick up at the first unfinished step.
+
+## 1. Install the full edition
+
+1. On Windows 10/11 x64 with WebView2 Runtime and .NET Framework 4.7.2 or later, download [MuseShelf-Windows-x64.zip](https://github.com/xphaotian/muse-shelf/releases/download/v4.5/MuseShelf-Windows-x64.zip) and [SHA256SUMS.txt](https://github.com/xphaotian/muse-shelf/releases/download/v4.5/SHA256SUMS.txt). Source code has no launcher; standalone Muse Visual has no reading room.
+2. The app is unsigned. In the downloads folder, compare `Get-FileHash .\MuseShelf-Windows-x64.zip -Algorithm SHA256` with the matching filename in SHA256SUMS.txt, ignoring case. Stop on a mismatch. Do not disable OS protections.
+3. Extract **all** files to a new writable location. Open `MuseShelf/灵感收藏馆.exe`. Accept the default data location or select an empty folder outside the application. Leave examples checked to try the sample library. Select 在这里建馆 → 先接上专属对话. Existing libraries skip setup. Reopen it through the top-left flame → 更多 → 专属对话.
+
+![First launch: choose 先接上专属对话](zabu-start.png)
+
+## 2. Install the guide and create a private expert
+
+In PowerShell in the extracted MuseShelf folder, if needed:
+
+```powershell
+.\runtime\python.exe -B -X utf8 .\install_zabu.py
+```
+
+This only copies the [guide](../skills/muse-zabu/SKILL.md) into the current user’s `.workbuddy/skills/` directory. It does not access your account, network or library, or replace a different version. Confirm WorkBuddy recognizes it. Restart the client if needed or import the entire `skills/muse-zabu` directory manually.
+
+In WorkBuddy → 我的专家 check for an expert created from this template. Do not overwrite a name collision. If absent, use 还没有专家？ → 复制建专家词 in Shelf, then WorkBuddy’s 创建专家. The [public template](../维护/扎布专家.txt) is included in the ZIP. For a form, set profession **藏书人**, nickname **扎布**, identifier **zhabu**, visibility **private**, and paste the instructions from 你是扎布 to the end without shortening them. Associate muse-zabu if available. If your client cannot create a private expert, use copy mode. Installing a skill does not create an expert.
+
+![Copy the public instructions for a new private expert](zabu-expert.png)
+
+## 3. Connect your room
+
+![Generate the start message for this room](zabu-connect.png)
+
+1. Start a conversation from **我的专家 → 藏书人｜扎布**. Look for 藏书人 next to the input. Renaming an ordinary task is not enough.
+2. In Shelf → 专属对话, choose **生成启动词 → 复制启动词**. Replace any example in that expert chat and send once. This carries one fictional character and a one-use code, not your notes or history by default. It expires in two hours; generating another invalidates the previous one.
+3. Rename the conversation **扎布 · 我的书房** or use another unique title. Pin it and leave it visible in the expanded sidebar. Copy the **last line of the expert’s reply**, not the number in your start message. Return to Shelf, match the title, paste the receipt and select **核对并连接**.
+4. Return to 专属对话 → **检查连接** to check the title and expert label without sending anything. If desired, ask a harmless question and confirm it arrives in the same conversation.
+
+Only the template is public. Never post your start message, receipt, room files or chats to GitHub. Updating the local guide does not update the expert automatically.
+
+## Open a file
+
+- Use the folder icon → **打开文件** or press **Ctrl+O** for Markdown, PDF, Word, ebooks and TXT. Cancel to stay in the same panel. The previous Ctrl+Alt+O shortcut still works.
+- Desktop Markdown retains article editing and filing. Browser file selection previews Markdown read-only. Pasted paths and **打开文件夹** (Ctrl+Shift+O) are for Markdown articles and folders. Books and documents stay local and are not added to the reading room automatically.
+
+## Desktop startup
+
+- If an agent launched the app, save your work and quit from the tray. Double-click the standard EXE in Windows Explorer, not through the agent. Do not repeatedly relaunch, disable security features or assume a navigation error means a port conflict.
+- Choose **复制诊断** on the recovery screen or **复制启动诊断** in the tray. This copies current startup milestones, version, port and error codes, not book titles, text or personal paths. Review before sharing; do not post entire historical logs.
+- With a verified service you can choose **在浏览器中继续**. The launcher checks again before opening the browser. Progress and preferences can differ. Zabu is copy-only in a browser. Quit from the tray when finished. If the service was already running independently, stop it separately when appropriate.
+
+## Reading and troubleshooting
+
+- Hover over the reading flame or press Alt + J. Save selected text to 金句, or ask Zabu. Review the question and selected material first. Sending uses the clipboard and may consume client credits. Local reading does not call a model.
+- Link books in 书房 without moving them. Reopen a matching original if access lapses. Save quotes and PDF regions; scanned pages have no selectable text without OCR. See [format limitations](upgrade-3.5.en.md).
+- Prefer pinning a Markdown folder in 位置与资料整理. Moving articles changes their actual location; preview the selection first. Unchanged moves can be undone. Distillation never archives a source.
+- Rename the steward or change the flame under 称呼与偏好. Reconnect under 更多连接方式 to share updated settings or approved memories. Recurring journal entries are off by default; verify any later scheduling or cancellation in WorkBuddy.
+- Missing launcher? Check the ZIP name, full extraction, writable location, WebView2 and tray. For desktop sending keep the matching desktop helper files. Browser mode is copy-only. If scripts are restricted use copy mode instead of changing system policy. Doubao Work is an ordinary alternative, not the same expert.
+- Connection failed? Stay logged in, leave one WorkBuddy window with the unique title visible, no pending draft or running reply, and avoid keyboard or mouse input during verification. Try 检查连接. For a stale receipt, generate a new start message. If delivery is uncertain, check the chat before retrying. Use manual copy if the client UI is incompatible.
+- This checks a room receipt, visible title and expert label, **not** a platform account or conversation ID. Use different titles across rooms and recheck after switching accounts. External context retention is not guaranteed.
+
+## Upgrading
+
+**From 4.4, 4.3 or the 01–03 trials**, use the complete 4.5 ZIP. Do not copy test launchers or diagnostic helpers. Keep the existing expert and skill. The 书房接入·4.3 handshake is a protocol identifier, not the application version.
+
+1. Save your work, then quit via the tray (× only hides the window). Stop any separately started old backend. Back up the entire old folder, external data and the desktop profile (normally `%LOCALAPPDATA%\MuseShelf\8779`). Preserve the WebView profile for reading progress.
+2. Verify and fully extract into a **new empty folder**. Do not start yet. Keep the same absolute data path and port: Zabu identifies a room by data location. Never run two copies against one library.
+   - **Default data**: Rename the old `MuseShelf` folder as a backup. Put the clean new `MuseShelf` at the original path. Restore the complete `data/` and `inbox/` folders (if present) and your settings before launch, not old programs, scripts or runtime files.
+   - **External library**: Keep the original data directory. Copy the hidden `.muse-library.json` next to the new EXE without adding a second `data/` folder. If set, keep `MUSE_SHELF_DATA` unchanged; it takes precedence.
+3. Double-click `灵感收藏馆.exe` in Explorer. Check favorites, progress and Zabu. If setup appears unexpectedly, quit and check the data path instead of creating a new library. Changing paths may require reconnection.
+
+[Muse Visual](../灵感素材馆使用说明.md#english) has separate upgrade steps and no reader or Zabu.

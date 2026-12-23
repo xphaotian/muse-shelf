@@ -41,7 +41,10 @@ export async function read(file,ext,ui,last) {
     article.append(text.slice(offset));
   }
   else {
-    const result=await word(file,ext);
+    // In browser mode there is no trusted path. Render the selected Markdown
+    // read-only, with the same inert formatting allowlist as modern Word.
+    const md=ui.host.room.markdown(file);
+    const result=md?{body:ui.host.parseMarkdown(decode(await file.arrayBuffer()))}:await word(file,ext);
     if(result.kind==='doc'){
       article.textContent=result.body;
       label='旧版 Word · 正文';
@@ -55,7 +58,7 @@ export async function read(file,ext,ui,last) {
       for (const img of fragment.querySelectorAll('img'))
         if(!/^data:image\/(?:png|jpeg|gif|webp|bmp);base64,/i.test(img.getAttribute('src')))img.remove();
       article.append(fragment);
-      label='Word · 阅读版';
+      label=md?'Markdown · 只读':'Word · 阅读版';
     }
   }
   if(!article.textContent.trim() && !article.querySelector('img'))throw Error('Empty document');

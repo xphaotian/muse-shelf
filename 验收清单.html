@@ -2,28 +2,30 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>4.4 验收清单 · 灵感收藏馆</title>
+<title>4.5 验收清单 · 灵感收藏馆</title>
 <link rel="stylesheet" href="main.css"><link rel="icon" href="mark.svg">
 <style>
 main{width:min(94%,900px);margin:58px auto 100px}h1{font:42px var(--title);margin:14px 0}p,small{color:var(--dim);font-size:14px;line-height:1.8}.links{display:flex;gap:14px;flex-wrap:wrap;margin:22px 0 34px}.links a{color:var(--accent)}.case{display:grid;grid-template-columns:52px 1fr auto;gap:10px 14px;padding:18px 8px;border-top:1px solid var(--line);align-items:start}.id{color:var(--accent);font:18px Chip,monospace}.case p{margin:7px 0 0}.case label{white-space:nowrap;cursor:pointer;font-size:13px}.case input{accent-color:var(--accent)}#status{position:sticky;top:10px;z-index:2;padding:12px 16px;border:1px solid var(--line);border-radius:15px;background:var(--surface);box-shadow:var(--shadow);color:var(--accent)}@media(max-width:620px){main{margin-top:25px}.case{grid-template-columns:40px 1fr}.case>div:last-child{grid-column:2}}
 </style>
 </head>
 <body><main>
-<div class="label"><i></i>灵感收藏馆　/　4.4</div>
+<div class="label"><i></i>灵感收藏馆　/　4.5</div>
 <h1>升级验收</h1>
 <p>这是公开版的无私人数据验收清单。示例编号以当前示例馆藏为准；涉及真实资料时，只使用隔离数据，不执行迁移、全量蒸馏或测试性归档。</p>
-<div class="links"><a href="README.md">中文说明</a><a href="README.en.md">English guide</a><a href="docs/upgrade-4.4.md">功能边界与升级说明</a><a href="docs/upgrade-4.4.en.md">English 4.4 guide</a></div>
+<div class="links"><a href="README.md">中文说明</a><a href="README.en.md">English guide</a><a href="docs/upgrade-4.5.md">功能边界与升级说明</a><a href="docs/upgrade-4.5.en.md">English 4.5 guide</a></div>
 <div id="status"></div><section id="list"></section>
 </main><script>
 const checks=[
- ['S01','从 Windows 文件夹双击正式入口，右键托盘火焰 → 复制启动诊断。','版本 4.4，进入正确首页；诊断中不含文件路径、书名和正文。完整、独立两版分别验证。'],
- ['S02','已使用 4.3 或兼容 03 时，先退出旧托盘，按升级指南保留资料路径及配置。','收藏、进度仍在。已有馆不应要求重新建馆，沿用原专家和对话。'],
+ ['S01','从 Windows 文件夹双击正式入口，右键托盘火焰 → 复制启动诊断。','版本 4.5，进入正确首页；诊断中不含文件路径、书名和正文。完整、独立两版分别验证。'],
+ ['S02','已使用 4.4、4.3 或兼容 03 时，先退出旧托盘，按升级指南保留资料路径及配置。','收藏、进度仍在。已有馆不应要求重新建馆，沿用原专家和对话。'],
  ['Z01','全新完整版保留示例建馆，旧版使用独立备份升级。','新馆有示例或可选空馆；旧馆保留收藏和原位置，不重建。'],
  ['Z02','打开火焰 → 更多 → 专属对话 → 还没有专家？','可复制建专家词，不包含任何人的私人角色、对话和资料。'],
  ['Z03','生成启动词，不勾选附带私人信息。试填错误回执。','只有一张虚构卡；错误回执不能建立连接。'],
  ['Z04','已有自己的私人专家时，按指南接入，再点检查连接。','核对可见标题和专家标记；检查不会发送消息。'],
  ['Z05','在书房打开测试 TXT，选字收为金句，再从金句页点出处。','可定位原书，原文件不变。缺失时提示重新关联。'],
  ['Z06','文章内悬停营火，移开。再输入测试问题后移开。','第一次自行收起；第二次保留草稿。没有确认不会外发。'],
+ ['F01','首页点文件夹 → 打开文件。取消后按 Ctrl+O，分别选 Markdown、PDF、Word、EPUB 和 TXT。','只显示打开文件和打开文件夹。取消仍在原面板；文件进入对应阅读器，不自动入库。'],
+ ['F02','桌面打开 Markdown，检查编辑与移动入口；按 Ctrl+Shift+O 选择临时文章目录。','文章保留原来的操作，目录只列 Markdown。无需实际编辑、移动文件。'],
  ['D01','完整解压新版到可写目录，连续双击同一个入口，再从托盘退出。','只唤醒一个窗口，不需要 window.pid。独立版也要验证。'],
  ['D02','点书本或拖入一本未加密 EPUB，打开目录、调整字号、翻页，返回后再选原书。','返回原来的馆藏页；重开书籍可续读。原文件不变。'],
  ['D03','打开多页 PDF，调整缩放、输入页码、选择一段文字。','跳到正确页；有文本层时可复制，扫描件原样显示。'],
@@ -59,7 +61,7 @@ const checks=[
  ["C04", "在本地测试画板删除一张可丢弃的副本，按 Ctrl+Z", "确认后源文件到回收站，撤销后返回原位。同名文件不被覆盖。"],
  ["C05", "把窗口最大化再还原，切换明暗模式", "标题栏与背景一致，窗口不遮挡任务栏，点击还原后尺寸稳定。"]
 ];
-const key='muse-public-acceptance-v4.4',state=JSON.parse(localStorage.getItem(key)||'{}'),root=document.querySelector('#list');
+const key='muse-public-acceptance-v4.5',state=JSON.parse(localStorage.getItem(key)||'{}'),root=document.querySelector('#list');
 for(const [id,step,expect] of checks){const row=document.createElement('article');row.className='case';row.innerHTML='<span class="id">'+id+'</span><div>'+step+'<p>'+expect+'</p></div><label><input type="checkbox"> 通过</label>';const box=row.querySelector('input');box.checked=!!state[id];box.onchange=()=>{state[id]=box.checked;localStorage.setItem(key,JSON.stringify(state));update()};root.append(row)}
 function update(){const done=checks.filter(([id])=>state[id]).length;document.querySelector('#status').textContent=done+' / '+checks.length+' 已完成'}update();
 </script></body></html>

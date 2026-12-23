@@ -20,11 +20,17 @@ The initial build downloads the pinned CPython embedded distribution and Microso
 
 ## 版本与文件范围 / Release boundaries
 
-两个包共用一个 Git 标签。发布前核对 `VERSION` 和 `Shelf.Release`，采用一位小数（如 `4.4`）。在 Git 上提交审核过的源码，再制作发布包。独立版使用 [文件清单](独立版文件.py) 从干净副本取文件，不带文章、示例、编辑器、技能或用户设置。两个程序分别启动自己的入口，默认不共享个人数据。
+两个包共用一个 Git 标签。发布前核对 `VERSION` 和 `Shelf.Release`，采用一位小数（如 `4.5`）。在 Git 上提交审核过的源码，再制作发布包。独立版使用 [文件清单](独立版文件.py) 从干净副本取文件，不带文章、示例、编辑器、技能或用户设置。两个程序分别启动自己的入口，默认不共享个人数据。
 
 Both packages use one Git tag. Match `VERSION` with `Shelf.Release` before building. The visual-only package is assembled from an explicit allowlist in a clean export. It runs without the catalog, article editor, samples, skills or user settings. The source checkout can build both launchers. The full ZIP starts Muse Shelf and includes its visual boards under 素材. The standalone ZIP starts Muse Visual.
 
 As of 3.5, a named event owns single-instance activation. An optional session-only memory mapping assists foreground activation; no PID file is read or written. A WebView profile write check uses a unique, delete-on-close probe. The tray reports a fallback profile without moving existing records. See [profile recovery](../docs/upgrade-3.5.en.md).
+
+## 4.5 · 统一打开文件 / One file picker
+
+完整版的「打开文件」、Ctrl+O 与旧的 Ctrl+Alt+O 共用 `books/launch.js`。桌面 Markdown 通过 WebView2 的文件对象桥接保留原路径，其他读物只交给本地阅读器。不要把电子书路径发给只支持 Markdown 的临时阅读服务。目录浏览与书房批量关联仍分开。
+
+Run `node --test tests/open-file.test.cjs` to check selection, cancellation, shortcuts and routing without accessing a real library.
 
 ## 4.4 · 桌面启动 / Desktop startup
 

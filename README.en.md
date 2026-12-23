@@ -1,36 +1,36 @@
-# Muse Shelf 4.4 · 灵感收藏馆
+# Muse Shelf 4.5 · 灵感收藏馆
 
-[简体中文](README.md) · [Start with Zabu / upgrade](docs/upgrade-4.4.en.md) · [Muse Visual guide](灵感素材馆使用说明.md#english) · [Acceptance checklist](验收清单.html) · [Examples](examples/library) · [Agent skills](skills)
+[简体中文](README.md) · [Start with Zabu / upgrade](docs/upgrade-4.5.en.md) · [Muse Visual guide](灵感素材馆使用说明.md#english) · [Acceptance checklist](验收清单.html) · [Examples](examples/library) · [Agent skills](skills)
 
 > **On the surface, a refined, quiet private gallery of inspiration that invites you to wander. Behind it, a local knowledge system that different agents can keep maintaining, organizing and distilling.**
 >
 > Distillation makes each article worth keeping. The Visual Recap skill (画画吧) makes each one easier to understand.
 
-**4.4 fixes desktop startup.** Both launchers verify the local service and open the actual page. A temporary navigation failure gets at most one retry. If the window cannot open, copy the diagnostic or choose browser mode after the service is verified. **Let WorkBuddy install the files; launch the EXE yourself from Windows Explorer.**
+**4.5 · One file picker.** Use the folder icon → **打开文件** or press **Ctrl+O** to open Markdown, PDF, Word, ebooks and TXT. Cancel to stay where you were.
 
 ## Start with WorkBuddy · Windows x64
 
-Paste the entire block into one normal WorkBuddy desktop task. It can handle download and setup where permitted. **You confirm your own room and chat.** Already installed? [Upgrade without losing data](docs/upgrade-4.4.en.md#upgrading).
+Paste the entire block into one normal WorkBuddy desktop task. It can handle download and setup where permitted. **You confirm your own room and chat.** Already installed? [Upgrade without losing data](docs/upgrade-4.5.en.md#upgrading).
 
 ```text
-Help me install Muse Shelf 4.4 for the first time on Windows x64. Download only MuseShelf-Windows-x64.zip and SHA256SUMS.txt from https://github.com/xphaotian/muse-shelf/releases/tag/v4.4. Verify the matching SHA-256 before extracting everything into a new writable folder. Stop for upgrade instructions if there is an existing library.
-In MuseShelf follow docs/upgrade-4.4.en.md. Run runtime\python.exe -B -X utf8 install_zabu.py to install muse-zabu. Use 维护/扎布专家.txt verbatim to create my private 藏书人｜扎布 expert. Check name conflicts; never overwrite. Do not launch the app or backend, elevate privileges, disable protections, read my files, fill in a receipt or schedule tasks. Give me the folder path. I will double-click 灵感收藏馆.exe in Windows Explorer. Then guide me through setup, sending the start message and 核对并连接.
+Help me install Muse Shelf 4.5 for the first time on Windows x64. Download only MuseShelf-Windows-x64.zip and SHA256SUMS.txt from https://github.com/xphaotian/muse-shelf/releases/tag/v4.5. Verify the matching SHA-256 before extracting everything into a new writable folder. Stop for upgrade instructions if there is an existing library.
+In MuseShelf follow docs/upgrade-4.5.en.md. Run runtime\python.exe -B -X utf8 install_zabu.py to install muse-zabu. Use 维护/扎布专家.txt verbatim to create my private 藏书人｜扎布 expert. Check name conflicts; never overwrite. Do not launch the app or backend, elevate privileges, disable protections, read my files, fill in a receipt or schedule tasks. Give me the folder path. I will double-click 灵感收藏馆.exe in Windows Explorer. Then guide me through setup, sending the start message and 核对并连接.
 ```
 
-[Step-by-step tutorial](docs/upgrade-4.4.en.md) · [Private expert template](维护/扎布专家.txt) · [Zabu guide](skills/muse-zabu/SKILL.md)
+[Step-by-step tutorial](docs/upgrade-4.5.en.md) · [Private expert template](维护/扎布专家.txt) · [Zabu guide](skills/muse-zabu/SKILL.md)
 
 Open the flame → 更多 → 专属对话 → 生成启动词. Send that message in your private expert chat, pin the unique title, paste the last line of the reply into Shelf and select **核对并连接**. For offline reading, skip WorkBuddy and download the full app below.
 
 ## Choose one download · Windows x64
 
-| What you want to do | Download 4.4 | After extraction, open |
+| What you want to do | Download 4.5 | After extraction, open |
 | --- | --- | --- |
-| Read books, PDFs and Word files, highlight, build projects and collect images and videos | [Muse Shelf · Full](https://github.com/xphaotian/muse-shelf/releases/download/v4.4/MuseShelf-Windows-x64.zip) | `灵感收藏馆.exe` |
-| Organize visual references and your own AI creations | [Muse Visual · Standalone](https://github.com/xphaotian/muse-shelf/releases/download/v4.4/MuseVisual-Windows-x64.zip) | `灵感素材馆.exe` |
+| Read books, PDFs and Word files, highlight, build projects and collect images and videos | [Muse Shelf · Full](https://github.com/xphaotian/muse-shelf/releases/download/v4.5/MuseShelf-Windows-x64.zip) | `灵感收藏馆.exe` |
+| Organize visual references and your own AI creations | [Muse Visual · Standalone](https://github.com/xphaotian/muse-shelf/releases/download/v4.5/MuseVisual-Windows-x64.zip) | `灵感素材馆.exe` |
 
 **Muse Shelf already includes the visual boards.** Muse Visual runs on its own, without the article index. They use separate storage by default. Both portable packages include Python and offline fonts. The interface is in Chinese.
 
-[Release notes and SHA-256](https://github.com/xphaotian/muse-shelf/releases/tag/v4.4) · [Upgrading](docs/upgrade-4.4.en.md) · [Run from source](#run-from-source)
+[Release notes and SHA-256](https://github.com/xphaotian/muse-shelf/releases/tag/v4.5) · [Upgrading](docs/upgrade-4.5.en.md) · [Run from source](#run-from-source)
 
 ![Muse Shelf home](docs/home.webp)
 
@@ -42,21 +42,21 @@ Open the flame → 更多 → 专属对话 → 生成启动词. Send that messag
 
 **Coming from the browser?** Stop the old console server first. Right-click the tray icon → **从浏览器导入阅读记录**. Confirm in the browser you used before. If the default browser is wrong, leave its prompt unanswered and paste the temporary address shown in the desktop window into your old browser within three minutes. This one-time copy merges history, keeps existing desktop positions, and applies the browser’s appearance settings. The original stays intact. Favorites and archives live in `data/`.
 
-**Try 4.4.** Open the home menu → 验收与反馈 for a local checklist. In a project, select only the materials you need, then preview the handoff and approximate token count. Local paths are opt-in.
+**Try 4.5.** Open the home menu → 验收与反馈 for a local checklist. In a project, select only the materials you need, then preview the handoff and approximate token count. Local paths are opt-in.
 
 **Home** picks up to five unarchived articles, mixing favorites, frequent reads, longer texts, illustrated pieces and surprises. Hover at the top right of the cover to pin a slot or replace the image. Shuffling keeps pinned slots. Random reading still draws from the available articles. Missing covers get local artwork. Reframe or reset a custom cover without editing the original.
 
 **Offline typography** works without installation or network access. Article titles use locally available FangZheng QingKeBen YueSong or Lemi YueYingSong, falling back to bundled Source Han Serif SC 400. Gold headings use Source Han Serif SC 900. Body text prefers local PingFang and falls back to bundled Source Han Sans SC. Use `Aa` for Light, Regular, Medium or serif text.
 
-**From 4.3 or the 03 trial:** Save and quit from the tray. [Back up and upgrade](docs/upgrade-4.4.en.md#upgrading) without changing the data path, port or profile. Use only the standard launcher. No trial patch or new expert needed.
+**From 4.4, 4.3 or the 03 trial:** Save and quit from the tray. [Back up and upgrade](docs/upgrade-4.5.en.md#upgrading) without changing the data path, port or profile. Use only the standard launcher. No trial patch or new expert needed.
 
 ## Reading room, quotes and Zabu
 
-Choose the **book icon** to link a folder, use **··· → 临时阅读**, press **Ctrl+Alt+O** or drop a file onto Home. Esc returns to the gallery. Select the same file again to resume. Save a passage to 金句, return to its source, or review what will go to your private expert before sending. Browser mode is copy-only.
+Choose the **book icon** to link a folder, use **··· → 临时阅读**, press **Ctrl+O** (Ctrl+Alt+O still works) or drop a file onto Home. Ctrl+Shift+O browses a Markdown folder. Esc returns to the gallery. Select the same file again to resume. Save a passage to 金句, return to its source, or review what will go to your private expert before sending. Browser mode is copy-only.
 
 - Read unencrypted EPUB 2/3, MOBI, compatible AZW/AZW3, FB2, FBZ, FB2.ZIP, CBZ and TXT. Use an available outline or adjust reflowable text.
 - Zoom, jump and select existing PDF text. DOCX/DOCM reflow headings, tables and common embedded images; classic DOC is body text only.
-- Local and read-only, with no upload or automatic import. No Office installation needed. See [limits and upgrades](docs/upgrade-4.4.en.md) and [open-source components](维护/reader/README.md).
+- Local and read-only, with no upload or automatic import. No Office installation needed. See [limits and upgrades](docs/upgrade-4.5.en.md) and [open-source components](维护/reader/README.md).
 
 **Access denied on window.pid?** Both launchers no longer depend on that file. Quit the old app and extract a fresh Windows ZIP to a writable folder. No need to delete your profile or run as administrator.
 
@@ -73,7 +73,7 @@ Choose **素材** in the main navigation. The gallery adapts to your window. Rea
 - AI 资产库 stores your images and videos in `data/AI资产库/`. Record the model, prompt and notes. Playback depends on available codecs. Replace `data` with your configured data folder when using `MUSE_SHELF_DATA`. Back up both media folders and the personal data folder.
 - Hover to preview a video, click to loop it and scroll between videos. Save a frame as a cover or add it to a moodboard. Mark a clip with I / O. Copy a storyboard brief or shot analysis prompt. MP4 export, embedded poster extraction and fallback playback require optional FFmpeg and FFprobe. See the [visual guide](灵感素材馆使用说明.md#english).
 - Deleting a local asset moves the source file to the Windows Recycle Bin after confirmation. Ctrl+Z restores the last batch while the app is running. Use 隐藏素材 to hide an item without moving it.
-- Use the brush under Aa to edit formatted Markdown directly. Changes write to the source after about one second of inactivity. Use Ctrl+S to save immediately or 历史 for the last ten backups. Compare conflicting versions before saving. Library backups live in `个人数据/.md-editor-backups/`. For files opened through the browser’s optional file picker, history stays in that browser’s local site data.
+- Use the brush under Aa to edit formatted Markdown directly. Changes write to the source after about one second of inactivity. Use Ctrl+S to save immediately or 历史 for the last ten backups. Compare conflicting versions before saving. Library backups live in `个人数据/.md-editor-backups/`. The desktop picker preserves Markdown editing and filing. Browser file selection gives a read-only preview; paste a local Markdown path in 临时阅读 for article tools.
 
 ## From collecting to reuse
 
