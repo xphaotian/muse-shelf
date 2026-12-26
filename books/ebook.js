@@ -19,7 +19,19 @@ export async function read(file,ext,ui,last){
  view.addEventListener('load',({detail:{doc,index:i}})=>{
   doc.addEventListener('keydown',ui.keydown);
   doc.addEventListener('wheel',ui.wheel,{passive:false});
+  doc.addEventListener('pointermove',ui.edgeMove,{passive:true});
+  doc.addEventListener('wheel',()=>ui.light?.reset(),{passive:true});
+  doc.addEventListener('pointerdown',()=>ui.light?.reset(),true);
   doc.addEventListener('auxclick',e=>e.preventDefault());
+  let down;
+  doc.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,time:Date.now()}},true);
+  doc.addEventListener('click',e=>{
+   if(!style.edgeTurn||style.layout==='scroll'||e.button||e.defaultPrevented||e.detail!==1||
+      !down||Date.now()-down.time>380||Math.hypot(e.clientX-down.x,e.clientY-down.y)>5||
+      e.target.closest('a,button,video,audio,input,img,svg')||!doc.getSelection()?.isCollapsed)return;
+   const fraction=e.clientX/doc.documentElement.clientWidth;
+   if(fraction<.2||fraction>.8)ui.run(()=>actions.step(fraction<.2?-1:1))();
+  });
   doc.addEventListener('dragover',e=>e.preventDefault());
   doc.addEventListener('drop',e=>{e.preventDefault();document.dispatchEvent(new DragEvent('drop',{dataTransfer:e.dataTransfer}))});
   if(actions.fixed)for(const j of [i-3,i+3])ui.unbind(j);

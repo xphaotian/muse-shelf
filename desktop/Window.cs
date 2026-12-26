@@ -138,21 +138,58 @@ sealed partial class Shelf {
         return false;
     }
 #if !MUSE_VISUAL
+    static string RequestPrefix(){
+        // Different installations can use the same port. Do not give a file
+        // requested from one of them to a different running installation.
+        using(var sha=System.Security.Cryptography.SHA256.Create()){
+            var bytes=System.Text.Encoding.UTF8.GetBytes(Root.ToUpperInvariant());
+            return "open5-"+BitConverter.ToString(sha.ComputeHash(bytes),0,12)+"-";
+        }
+    }
+    static bool DirectPending(){return Directory.GetFiles(profile,RequestPrefix()+"*.request").Length>0;}
     static void QueueFile(string[] args){
         foreach(var arg in args){
             if(arg.StartsWith("--")||(!File.Exists(arg)&&!Directory.Exists(arg)))continue;
-            var f=Path.Combine(profile,"open-"+Guid.NewGuid().ToString("N"));
+            var f=Path.Combine(profile,RequestPrefix()+DateTime.UtcNow.Ticks+"-"+Guid.NewGuid().ToString("N"));
             File.WriteAllText(f+".tmp",Path.GetFullPath(arg));File.Move(f+".tmp",f+".request");break;
         }
     }
     void OpenPath(string p){
-        if(!ready||initializing||String.IsNullOrEmpty(p))return;
-        Run("Muse.open("+Json.Serialize(p)+")");
+        if(!ready||quitting||String.IsNullOrEmpty(p))return;
+        var core=view.CoreWebView2;
+        Uri destination;
+        if(core==null || !Uri.TryCreate(core.Source,UriKind.Absolute,out destination) ||
+            destination.GetLeftPart(UriPartial.Authority)!=origin ||
+            (destination.AbsolutePath!="/" && destination.AbsolutePath!="/index.html"))return;
+        try{
+            string path=Path.GetFullPath(p);
+            if(path.StartsWith(@"\\") || path.IndexOf(':',2)>=0)throw new IOException();
+            if(!initializing && (Directory.Exists(path) || System.Text.RegularExpressions.Regex.IsMatch(path,@"\.(md|markdown)$",System.Text.RegularExpressions.RegexOptions.IgnoreCase))){
+                Run("FreeRead.markdown("+Json.Serialize(path)+")");
+                return;
+            }
+            if(!File.Exists(path) || !System.Text.RegularExpressions.Regex.IsMatch(path,@"\.(md|markdown|epub|mobi|azw3?|fb2(\.zip)?|fbz|cbz|pdf|docx?|docm|txt)$",System.Text.RegularExpressions.RegexOptions.IgnoreCase)){
+                Run("FreeRead.error('请选择本机的 Markdown、电子书、PDF、Word 或 TXT 文件')");
+                return;
+            }
+            // Only an Explorer argument or a real dropped file can grant this read-only handle.
+            var h=core.Environment.CreateWebFileSystemFileHandle(path,CoreWebView2FileSystemHandlePermission.ReadOnly);
+            core.PostWebMessageAsJson("{\"kind\":\"muse-file\"}",new System.Collections.Generic.List<object>{h});
+        }catch(Exception ex){
+            Note("文件交接未完成 · "+InitialLoad.Code(ex));
+            Run("FreeRead.error('无法直接读取，请检查本机文件权限，或用 Ctrl+O 重新选择')");
+        }
     }
     void Drain(){
-        if(!ready||initializing)return;
-        foreach(string f in Directory.GetFiles(profile,"open-*.request")){
-            try{string path=File.ReadAllText(f);File.Delete(f);OpenPath(path);}
+        if(!ready)return;
+        var requests=Directory.GetFiles(profile,RequestPrefix()+"*.request");
+        Array.Sort(requests,StringComparer.Ordinal);
+        foreach(string f in requests){
+            try{
+                bool recent=File.GetLastWriteTimeUtc(f)>DateTime.UtcNow.AddMinutes(-3);
+                string path=recent?File.ReadAllText(f):null;
+                File.Delete(f);if(recent)OpenPath(path);
+            }
             catch(IOException e){Log(e.Message);}
         }
     }
@@ -280,13 +317,13 @@ sealed partial class Shelf {
         if(key=="drop"&&e.AdditionalObjects!=null&&e.AdditionalObjects.Count>0){
             var f=e.AdditionalObjects[0] as CoreWebView2File;if(f!=null)OpenPath(f.Path);
         }
-        if(key=="zabu:folder"||key=="zabu:home"){
+        if(key=="zabu:folder"||key=="zabu:home"||key=="reading:folder"){
             var address=new Uri(e.Source);
             if((address.AbsolutePath!="/" && address.AbsolutePath!="/index.html")||!ready||quitting||GetForegroundWindow()!=Handle)return;
             BeginInvoke(new Action(()=>{
                 using(var picker=new FolderBrowserDialog{
-                    Description=key=="zabu:home"?"选择空文件夹存放新馆":"选择资料文件夹（先查看，不移动）",
-                    ShowNewFolderButton=key=="zabu:home"}){
+                    Description=key=="reading:folder"?"选择新收藏的存放目录（已有副本保持原位）":key=="zabu:home"?"选择空文件夹存放新馆":"选择资料文件夹（先查看，不移动）",
+                    ShowNewFolderButton=key!="zabu:folder"}){
                     var folder=picker.ShowDialog(this)==DialogResult.OK?picker.SelectedPath:"";
                     if(!quitting && ready && view.CoreWebView2!=null)
                         view.CoreWebView2.PostWebMessageAsString(key+":"+folder);

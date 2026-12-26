@@ -154,7 +154,8 @@ window.BookRoom=(()=>{
    panel.close();BookLaunch.open(file,{handle,anchor,key});
   }));
  }
- async function read(key,anchor){
+ async function read(key,anchor,linked=false){
+  if(!linked&&window.FreeRead&&await FreeRead.open(key,anchor))return;
   const row=await find(key);
   if(row?.handle){
    try{
@@ -179,7 +180,7 @@ window.BookRoom=(()=>{
  let query='',order='new',checking=false;
  async function render(auto=true){
   document.title='书房 · 灵感收藏馆';
-  app.innerHTML='<section class="intro sr-intro"><div class="label"><i></i> READING ROOM</div><h1>书房 <span class="count"></span></h1><div class="sr-actions"><button data-books>临时阅读</button><button id="sr-dir">关联文件夹</button><button id="sr-add" class="primary">＋ 加入藏书</button></div></section><section class="sr-room"><p id="sr-note" role="status"></p><div id="sr-dirs"></div><div id="sr-current"></div><div class="sr-row"><h2>我的藏书</h2><label>'+icon('search',16)+'<input type="search" placeholder="搜索书名、作者或摘录" aria-label="搜索书房"></label><select aria-label="书房排序"><option value="new">最近加入</option><option value="read">最近阅读</option><option value="title">按书名</option><option value="quote">摘录最多</option></select></div><div class="sr-grid"></div></section>';
+  app.innerHTML='<section class="intro sr-intro"><div class="label"><i></i> READING ROOM</div><h1>书房 <span class="count"></span></h1><div class="sr-actions"><button data-page="trail">阅读足迹</button><button data-page="saved">收藏夹</button><button data-books>打开文件</button><button id="sr-dir">关联文件夹</button><button id="sr-add" class="primary">＋ 加入藏书</button></div></section><section class="sr-room"><p id="sr-note" role="status"></p><div id="sr-dirs"></div><div id="sr-current"></div><div class="sr-row"><h2>我的藏书</h2><label>'+icon('search',16)+'<input type="search" placeholder="搜索书名、作者或摘录" aria-label="搜索书房"></label><select aria-label="书房排序"><option value="new">最近加入</option><option value="read">最近阅读</option><option value="title">按书名</option><option value="quote">摘录最多</option></select></div><div class="sr-grid"></div></section>';
   const root=document.querySelector('.sr-room'),grid=root.querySelector('.sr-grid');
   document.querySelector('#sr-add').onclick=guard(()=>select(true,rows=>add(rows)));
   document.querySelector('#sr-dir').onclick=guard(folder);
@@ -234,5 +235,5 @@ window.BookRoom=(()=>{
   if(!e.target.closest('[data-study]'))return;
   e.preventDefault();e.stopImmediatePropagation();gotoPage('study');
  },true);
- return {folder,render,locate,pin,find,validate,identify,legacy,supports,readable,markdown,accept,ext,title,select,quotes};
+ return {folder,render,locate,read,pin,find,validate,identify,legacy,supports,readable,markdown,accept,ext,title,select,quotes};
 })();

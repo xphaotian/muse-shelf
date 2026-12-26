@@ -1,5 +1,6 @@
 'use strict';
-let prefs={face:'regular',size:19,width:680,...setting('reader',{})};
+let prefs={face:'regular',size:19,width:920,...setting('reader',{})};
+if(!prefs.measureVersion){prefs.width=({600:560,680:920,780:1260})[prefs.width]||prefs.width;prefs.measureVersion=5}
 let modes={},lastScroll=0;
 const faceNames={light:'黑体 Light',regular:'黑体 Regular',medium:'黑体 Medium',song:'宋体'};
 async function nameInstalledFaces(){
@@ -28,10 +29,18 @@ function applyPrefs(){
  app.style.setProperty('--fs',prefs.size+'px');app.style.setProperty('--measure',prefs.width+'px');app.dataset.font=prefs.face;
  $$('.type-choices button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.face===prefs.face));
  $$('[data-width]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.width)===prefs.width));
+ const w=$('#fr-width');
+ if(w){
+  w.value=prefs.width;$('#fr-measure').textContent=prefs.width+' px';
+  w.oninput=()=>$('#fr-measure').textContent=w.value+' px';
+  w.onchange=()=>readerClick({dataset:{width:w.value}});
+  w.ondblclick=()=>readerClick({dataset:{width:920}});
+ }
+ $$('[data-paper]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.paper===doc.dataset.tone));
  $('#current').textContent=prefs.size+' px';save('reader',prefs);
 }
 function settingsPanel(){return `<aside id="settings" popover><strong>阅读外观</strong><div class="type-choices">${Object.entries(faceNames).map(([id,t])=>`<button data-face="${id}">${t}</button>`).join('')}</div>
- <div class="size">字号 <button data-size="-1">A−</button><span id="current"></span><button data-size="1">A＋</button></div><div class="size">行宽 ${[600,680,780].map((w,i)=>`<button data-width="${w}">${['窄','标准','宽'][i]}</button>`).join('')}</div></aside>`}
+ <div class="size">字号 <button data-size="-1">A−</button><span id="current"></span><button data-size="1">A＋</button></div><div class="size">行宽 ${[560,920,1260].map((w,i)=>`<button data-width="${w}">${['窄','标准','宽'][i]}</button>`).join('')}</div><div class="size">自选 <input type="range" id="fr-width" aria-label="自定义版心宽度" title="双击恢复标准" min="460" max="1500" step="10" value="${prefs.width}"><span id="fr-measure"></span></div><div class="size">纸张 <button data-paper="light">暖白</button><button data-paper="green">护眼绿</button><button data-paper="dark">深墨</button></div></aside>`}
 let current='',frameY=0,frameTarget=null,pin=setting('pinned',false),dockLib='',dockTimer;
 function contents(r){
  const values={note:r.note,recap:r.htmlText||r.recapText||(r.hasRecap?'HTML 纪要':''),full:window.OTT_FULL?.[r.id],text:r.transcript,raw:r.raw,digest:r.raw?r.digest:''};
@@ -187,10 +196,20 @@ function showDock(lib){
  list.innerHTML=`<button data-library="">${icon('prev',15)} ${esc(lib)}</button><input type="search" placeholder="在此库内查找"><div></div>`;
  const input=list.querySelector('input');input.oninput=()=>{const q=input.value.trim().toLowerCase();const pool=active().filter(r=>r.lib===lib&&(!q||r.words.includes(q)||r.index.includes(q)||window.OTT_FULL?.[r.id]?.toLowerCase().includes(q)));list.lastElementChild.innerHTML=pool.map(r=>`<button data-switch="${r.id}" aria-pressed="${r.id===readId}">${esc(r.title)}</button>`).join('')||'<p>没有匹配</p>'};input.oninput();
 }
+// Article tools share the document reader's pin, not the library selector's pin.
+function articlePin(on=!privateMode()&&!!setting('paper',{}).keep){
+ const button=$('.read-head [data-article-pin]');if(!button)return;
+ document.body.classList.toggle('read-pinned',on);
+ button.setAttribute('aria-pressed',on);
+ button.title=on?'取消钉住 · 恢复自动收起':'钉住导航栏与右侧工具';
+}
+window.addEventListener('storage',e=>{
+ if(e.key==='muse-paper'&&readId&&!privateMode())articlePin();
+});
 async function renderReader(r){
  current='';app.innerHTML='<div class="empty">正在打开馆藏…</div>';document.title=r.title+' · 灵感收藏馆';
  if(r.fullFile)await loadFull();if(readId!==r.id)return;
- modes=contents(r);if(!r.temp)addRecent('recent',r.id);
+ modes=contents(r);if(!r.temp)addRecent('recent',r.id);FreeRead.logArticle(r);
  const keys=modeList(r);const hit=targetHit;targetHit=null;const old=privateMode()?null:setting('positions',{})[r.id];
  progressBook=old?.tabs||{};
  if(old?.mode&&!old.tabs)progressBook[old.mode]=old.mode==='recap'?{frame:old.y}:{y:old.y};
@@ -198,13 +217,13 @@ async function renderReader(r){
  const initial=(keys.includes(hit?.mode)?hit.mode:null)||hit?.k||(keys.includes(old?.mode)?old.mode:r.hasNote?'note':r.lib==='声音'&&modes.recap?'recap':modes.full?'full':modes.raw?'raw':keys[0]);
  sequence=(history.state?.sequence||sequence).filter(k=>records.has(k));if(!sequence.includes(r.id))sequence=(r.archived?rows:active()).map(e=>e.id);
  const i=sequence.indexOf(r.id),pager=r.temp?Muse.pager():`<div class="sequence"><button data-move="-1" title="上一篇" ${i<=0?'disabled':''}>${icon('prev',15)}</button>${i+1} / ${sequence.length}<button data-move="1" title="下一篇" ${i===sequence.length-1?'disabled':''}>${icon('next',15)}</button></div>`;
- app.innerHTML=`<div class="read-head"><div class="back"><button class="phone-dock" data-dock title="切换知识库">${icon('books',18)}</button><button data-return>${icon('back',19)} <span>返回</span></button>${pager}</div><div class="versions">${versions(r,keys)}</div>
- <div class="utilities"><button data-ms="files" title="打开文件">${icon("folder")}</button><button data-search="here" title="查找">${icon('search')}</button>${heart(r.id)}<button popovertarget="mobile-list" id="mobile-toc" title="文章目录">${icon('list')}</button><button data-tone title="切换明暗">${icon(doc.dataset.tone==='dark'?'sun':'moon',19)}</button><button data-focus title="专注模式" aria-label="专注模式">${icon('focus',18)}</button><button class="type" popovertarget="settings" title="阅读外观">Aa</button><button data-info title="更多操作与生成提示词">${icon('dots',22)}</button></div></div><div id="progress"></div>
+ app.innerHTML=`<div class="read-head"><div class="back"><button class="phone-dock" data-dock title="切换知识库">${icon('books',18)}</button><button data-return title="返回上次位置" aria-label="返回上次位置">${icon('back',19)} <span>返回</span></button><button data-page="home" aria-label="回到灵感馆首页" title="回到灵感馆首页 · 漫游">${icon('house',19)}</button>${pager}</div><div class="versions">${versions(r,keys)}</div>
+ <div class="utilities"><button data-ms="files" title="打开文件">${icon("folder")}</button><button data-search="here" title="查找">${icon('search')}</button>${FreeRead.buttons(r.id)}<button popovertarget="mobile-list" id="mobile-toc" title="文章目录">${icon('list')}</button><button data-tone title="切换明暗">${icon(doc.dataset.tone==='dark'?'sun':'moon',19)}</button><button data-focus title="专注模式" aria-label="专注模式">${icon('focus',18)}</button><button class="type" popovertarget="settings" title="阅读外观">Aa</button><button data-info title="更多操作与生成提示词">${icon('dots',22)}</button><button data-article-pin aria-label="钉住导航栏">${icon('pin',18)}</button></div></div><div id="progress"></div>
  ${dock()}<div class="reader"><aside class="toc"><h4>文章目录</h4><div id="chapters"></div></aside><div id="z-camp">${window.Zabu?.wick()||''}</div>
  <article class="sheet"><div class="label"><i></i>${esc(r.category)} <em>${r.id}${r.archived?' · 已归档':''}</em></div><h1>${esc(r.title)}</h1><div class="byline">${esc(r.lib)} <i></i> ${esc(r.date)} <i></i> <span id="estimate"></span><button id="add-album" ${MINE.likes[r.id]?'':'hidden'} data-albums="${r.id}">${icon('folder',16)} 专辑</button></div>
  <div class="prose"></div><div class="finish">${star()}${pager}<button data-return>${icon('back')} 返回馆藏</button></div></article>
  <aside class="read-side"><button popovertarget="settings" title="阅读外观" class="type">Aa</button><button data-focus title="专注模式">${icon('focus')}</button><span id="percent"></span><button data-top title="回到开头">${icon('top')}</button></aside></div>${settingsPanel()}<div id="mobile-list" popover></div>`;
- Muse.refreshBar();applyPrefs();changeMode(initial,hit?.k?hit:null);
+ articlePin();Muse.refreshBar();applyPrefs();changeMode(initial,hit?.k?hit:null);
  if(hit?.quote)Quotes.reveal(hit.quote);
  const box=$('#dock');if(pin&&innerWidth>1000)showDock(dockLib);
  box.onmouseenter=()=>{clearTimeout(dockTimer);if(matchMedia('(hover:hover)').matches&&!box.classList.contains('open'))dockTimer=setTimeout(()=>showDock(''),180)};
@@ -221,6 +240,13 @@ function readingProgress(){
 function leaveReader(){remember();if(hasGallery)history.back();else gotoPage('home')}
 function readerClick(el){
  const d=el.dataset;
+ if(d.articlePin!=null){
+  const on=el.getAttribute('aria-pressed')!=='true';
+  document.body.classList.remove('down');
+  articlePin(on);
+  if(!privateMode())save('paper',{...setting('paper',{}),keep:on});
+  return;
+ }
  if(d.return!=null)leaveReader();
  if(d.move)move(+d.move);
  if(d.dock!=null){clearTimeout(dockTimer);showDock('')}
@@ -234,6 +260,7 @@ function readerClick(el){
  if(d.focus!=null){window.Zabu?.hide();document.body.classList.toggle('focus');document.body.classList.remove('down');closeDock()}
  if(d.section!=null){$('#mobile-list').hidePopover();frameSend({jump:+d.section})}
  if(d.jump||d.top!=null){$('#mobile-list')?.hidePopover();if(d.jump)$('#'+d.jump).scrollIntoView({behavior:'instant'});else{frameSend({y:0});window.scrollTo(0,0)}lastScroll=scrollY;document.body.classList.remove('down');readingProgress()}
+ if(d.paper)setTone(d.paper);
  if(d.face||d.size||d.width){
   const anchor=[...$('.article-text')?.children||[]].find(e=>e.getBoundingClientRect().bottom>90),old=anchor?.getBoundingClientRect().top;
   if(d.face)prefs.face=d.face;

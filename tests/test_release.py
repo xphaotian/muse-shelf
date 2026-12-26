@@ -23,6 +23,17 @@ class Release(TestCase):
         self.assertIn(v, (ROOT/'灵感素材馆使用说明.md').read_text('utf8'))
         self.assertIn(v, (ROOT/'验收清单.html').read_text('utf8'))
 
+    def test_feedback_and_reader_storage_follow_the_release(self):
+        version = release_version()
+        self.assertIn('灵感收藏馆 '+version+' ·', (ROOT/'zabu.js').read_text('utf8'))
+        ignored = (ROOT/'.gitignore').read_text('utf8').splitlines()
+        for folder in ('收藏夹', '.muse-reading'):
+            self.assertIn('/'+folder+'/',ignored)
+        for lang in ('','.en'):
+            path = 'docs/upgrade-'+version+lang+'.md'
+            self.assertIn(path,(ROOT/'serve.py').read_text('utf8'))
+            self.assertIn('自由阅读.json',(ROOT/path).read_text('utf8'))
+
     def test_setup_instructions_keep_desktop_launch_manual(self):
         version = release_version()
         for lang, instruction in [('', '由我在文件夹双击'), ('.en', 'I will double-click')]:
@@ -49,7 +60,7 @@ class Release(TestCase):
         for name in inventory:
             self.assertNotIn(Path(name).parts[0], {
                 'data','inbox','个人数据','素材目录.txt','我的素材','library.py','serve.py',
-                'catalog.py','index.html','examples','skills','vendor','tests','灵感收藏馆.exe'})
+                'catalog.py','index.html','reading_store.py','free-read.js','free-read.css','examples','skills','vendor','tests','灵感收藏馆.exe'})
             if not name.startswith(('runtime/', '灵感素材馆.exe')):
                 self.assertTrue((ROOT/name).is_file(), name)
         for name in re.findall(r'(?:href|src)="([^"]+)"',(ROOT/'visual.html').read_text('utf8')):

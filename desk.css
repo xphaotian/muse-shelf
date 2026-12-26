@@ -1,5 +1,12 @@
 /* Working spaces share the gallery's paper, ink and type. */
-#mast nav{gap:clamp(14px,1.65vw,28px)}
+#mast nav{gap:clamp(14px,1.65vw,28px);min-width:0}
+#mast nav a{flex:none}
+#mast [data-menu].active,#quick-menu [aria-current=page]{color:var(--accent)}
+#mast [data-menu]:hover{transform:none}
+@media(min-width:1121px) and (max-width:1250px){
+ #mast nav{gap:13px}
+ #mast nav a{font-size:15px;letter-spacing:0}
+}
 #mast .head{gap:15px}
 #mast .actions{gap:9px}
 #mast .search{width:clamp(174px,17vw,255px)}
@@ -18,6 +25,11 @@
  #mast nav{gap:16px}
  .qr-tools{flex-wrap:wrap;justify-content:center}
  #viewer{max-width:100%;flex-wrap:wrap}
+}
+@media(max-width:540px){
+ #mast nav{gap:clamp(7px,10vw - 33px,14px)}
+ #mast nav a{font-size:13px;letter-spacing:0}
+ #mast .head{width:94%}
 }
 @media(max-width:365px){#mast .actions button{width:27px}#mast .logo{font-size:18px}}
 .desk-bar,.desk-actions,.pj-item,.src-row,.desk-bar label{display:flex;align-items:center;gap:18px}

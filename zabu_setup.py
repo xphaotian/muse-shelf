@@ -6,6 +6,9 @@ from pathlib import Path
 import sys
 import threading
 
+from book_assets import is_book_asset
+import reading_store
+
 HERE = Path(__file__).resolve().parent
 
 MARKER = '.muse-library.json'
@@ -51,11 +54,19 @@ def target(raw):
     return p
 
 
+def reading_state():
+    # A star on the welcome page is not consent to seed a default library.
+    # Creating data/ here would also lock out external libraries on restart.
+    return HERE/'.muse-reading'
+
+
 def create(raw, examples=False):
     import shutil
     p = target(raw)
     if location()!=HERE/'data' or (HERE/'data').exists() or (HERE/MARKER).exists():
         raise ValueError('检测到已有资料，已停止，请重启检查原馆位置')
+    pending = reading_state()
+    reading_store.load_index(pending)  # Validate before creating any directories.
     p.mkdir(exist_ok=True)
     if p.resolve()!=p or any(p.iterdir()):
         raise ValueError('目录已发生变化，请重新选择空目录')
@@ -64,6 +75,12 @@ def create(raw, examples=False):
             shutil.copytree(HERE/'examples'/name,p/name)
     else:
         (p/'library').mkdir()
+    # Only this new library inherits the pre-library index; the documents stay put.
+    source = pending/reading_store.INDEX
+    if source.exists():
+        personal = p/'个人数据'
+        personal.mkdir()
+        shutil.move(source, personal/source.name)
     if p!=HERE/'data':
         with (HERE/MARKER).open('x',encoding='utf8') as f:
             json.dump({'library':str(p)},f,ensure_ascii=False)
@@ -83,6 +100,10 @@ def prepare():
     selected=[]
     class Welcome(MediaHandler):
         def handle_request(self,post,path,args):
+            if post and path=='/reading':
+                with gate:
+                    if selected:return self.send_error(409)
+                    return reading_store.handle(self,args,reading_state())
             if post:
                 if path!='/zabu-library' or self.headers.get('Origin')!=origin or self.headers.get('Content-Type')!='application/json':
                     return self.send_error(403)
@@ -99,7 +120,10 @@ def prepare():
                 self.reply({'root':str(HERE),'library':'','pid':os.getpid(),'suggestion':str(suggestion)})
             elif path in ('/','/index.html'):
                 self.stream(HERE/'welcome.html')
-            elif path in ('/art/flame.png','/main.css','/zabu.css','/welcome.js','/fonts/SourceHanSerifSC-VF.otf.woff2','/fonts/SourceHanSansSC-VF.otf.woff2'):
+            elif is_book_asset(HERE,(HERE/path[1:]).resolve()):
+                self.stream((HERE/path[1:]).resolve())
+            elif path in ('/free-read.js','/free-read.css','/zabu-core.js','/campfire.css',
+                          '/vendor/marked.umd.js','/vendor/reading.min.js','/art/flame.png','/main.css','/zabu.css','/welcome.js','/fonts/SourceHanSerifSC-VF.otf.woff2','/fonts/SourceHanSansSC-VF.otf.woff2'):
                 self.stream(HERE/path[1:])
             else:self.send_error(404)
     Welcome.origin=origin

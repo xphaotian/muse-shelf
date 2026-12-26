@@ -5,7 +5,7 @@ function checkpoint(){
  if(!desktopHost)return;
  remember();cache();
  try{
-  if(privateMode())localStorage.removeItem(resumeKey);
+  if(privateMode()||location.hash==='#direct')localStorage.removeItem(resumeKey);
   else localStorage.setItem(resumeKey,location.hash||'#home');
  }catch{}
 }
@@ -45,8 +45,8 @@ function mergeReading(data){
   updates.visits=visits;
  }
  const r=data.reader;
- if(r&&Object.hasOwn(faceNames,r.face)&&Number.isInteger(r.size)&&r.size>=15&&r.size<=30&&[600,680,780].includes(r.width))updates.reader={face:r.face,size:r.size,width:r.width};
- if(['dark','light'].includes(data.tone))updates.tone=data.tone;
+ if(r&&Object.hasOwn(faceNames,r.face)&&Number.isInteger(r.size)&&r.size>=15&&r.size<=30&&r.width>=460&&r.width<=1500)updates.reader={face:r.face,size:r.size,width:r.width};
+ if(['dark','light','green'].includes(data.tone))updates.tone=data.tone;
  if(typeof data.pinned==='boolean')updates.pinned=data.pinned;
  if(data.private===true)updates.private=true;
  for(const name of Object.keys(pages)){

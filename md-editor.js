@@ -219,6 +219,8 @@ function publish(target, data) {
     else r.raw = data.text;
     Object.assign(r, data.attachments || {});
     Object.assign(r, rowFor(r));
+    if (r.temp && readId===r.id) window.FreeRead?.logArticle(r);
+    if (data.collectionWarning) toast('已保存正文，收藏索引更新失败，请重新收藏');
   }
   textCache.clear();
   if (readId !== r.id || !current) return;

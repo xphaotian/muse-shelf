@@ -126,7 +126,11 @@ sealed partial class Shelf {
             if(!pass.Verified())return;
             int token=pass.Load.Serial;
             Note("后台复核通过 · 直达馆藏 "+pass.Load.Attempt+"/2");
-            core.Navigate(pass.Destination(origin));
+            string destination=pass.Destination(origin);
+#if !MUSE_VISUAL
+            if(DirectPending())destination+="#direct";
+#endif
+            core.Navigate(destination);
             await Task.Delay(8000);
             if(!Active || !pass.Load.Waiting || pass.Load.Serial!=token)return;
             if(pass.Load.HasStart)await Task.Delay(32000);
@@ -168,7 +172,7 @@ sealed partial class Shelf {
 #endif
         Log(Report());
 #if !MUSE_VISUAL
-        if(!initializing)Drain();
+        Drain();
 #endif
     }
 }

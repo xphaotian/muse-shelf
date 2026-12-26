@@ -44,7 +44,7 @@ function handoff(ui,body,draft){
  if(steward?.to)dest.value=steward.to;
  else if(!ui.privateMode&&ui.read('handoff','workbuddy')==='doubao')dest.value='doubao';
  const question=el('input');
- question.placeholder='写下自己的问题，可替换默认提问';question.maxLength=500;question.ariaLabel='我的问题';question.hidden=!steward;
+ question.value=ui.question||'';ui.question='';question.placeholder='写下自己的问题，可替换默认提问';question.maxLength=500;question.ariaLabel='我的问题';question.hidden=!steward;
  topic.placeholder='想围绕什么问题萃取？';topic.maxLength=260;
  const boxes=[];
  details.append(el('summary','选择来源书籍'));
@@ -187,7 +187,7 @@ export function notebook(ui){
  }
  ui.showQuotes=()=>{
   const list=ui.quotes();side.replaceChildren();
-  if(!list.length){side.append(el('p','选中书里的文字，就能收为金句，或写一句想法。'));return}
+  if(!list.length){side.append(el('p',ui.host.free?.fresh?'还没有建馆，书签与阅读进度照常可用。建馆后可以收录金句。':'选中书里的文字，就能收为金句，或写一句想法。'));return}
   const row=el('div');row.className='actions';
   row.append(el('button','重读 · '+list.length,reread),el('button',ui.host.steward?.label||'交给 AI',()=>ui.assist()));
   side.append(row);

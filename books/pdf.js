@@ -87,7 +87,7 @@ export async function read(file,ext,ui,last){
  actions.destroy=()=>task.destroy();
  const pdf=await task.promise,count=pdf.numPages,items=[];
  const info=await pdf.getMetadata().catch(()=>null);
- ui.meta(typeof info?.info?.Title==='string'?info.info.Title.slice(0,300):'',typeof info?.info?.Author==='string'?info.info.Author.slice(0,200):'');
+ ui.meta(typeof info?.info?.Title==='string'&&!/^(untitled|无标题|document)$/i.test(info.info.Title.trim())?info.info.Title.slice(0,300):'',typeof info?.info?.Author==='string'?info.info.Author.slice(0,200):'');
  stage.classList.add('pdf');
  const first=await pdf.getPage(1),base=first.getViewport({scale:1});
  let zoom=clamp(last.zoom||100,60,400),now=clamp(Math.round(last.page||1),1,count),offset=last.offset||0,epoch=0,ready=false,dead=false;

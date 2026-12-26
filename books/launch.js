@@ -16,11 +16,19 @@ window.BookLaunch=(() => {
   function choose(){
     if(blocked())return;
     closeMore();
+    if(window.showOpenFilePicker){
+      BookRoom.select(false,([entry])=>{if(entry)open(entry.file,{handle:entry.handle})}).catch(e=>toast(e.message));
+      return;
+    }
     picker.value = '';
     picker.click();
   }
+  let returnHome=false;
   function open(file,options={}) {
     if(blocked())return;
+    if(sheet.open&&sheet.firstChild?.contentWindow?.canSwitch?.()===false){
+      sheet.firstChild.contentWindow.fileNotice?.('请先处理正在编辑的问题');return;
+    }
     if (!supports(file)) {
       const message='请选择 Markdown、PDF、Word、电子书或 TXT 文件';
       const note=panel.open && panel.querySelector('.ms-error');
@@ -29,13 +37,15 @@ window.BookLaunch=(() => {
     }
     // A book reopened by content key must retain its anchor. New local articles
     // follow the same path as a desktop drop, including editing and filing.
-    if(markdown(file) && !options.key && desktopHost && window.chrome.webview.postMessageWithAdditionalObjects){
+    if(markdown(file) && !options.key && !options.direct && !window.FreeRead?.fresh && desktopHost && window.chrome.webview.postMessageWithAdditionalObjects){
       window.chrome.webview.postMessageWithAdditionalObjects('drop',[file]);
       return;
     }
     if(panel.open)panel.close();
     closeMore();
+    returnHome=false;
     if (!sheet.open) sheet.showModal();
+    window.FreeRead?.opened();
     const frame = document.createElement('iframe');
     frame.title = '本地阅读';
     frame.allow = 'fullscreen; clipboard-write';
@@ -49,12 +59,13 @@ window.BookLaunch=(() => {
         return;
       }
       reader.openBook(file,{
-        choose, close:()=>sheet.close(), change:open, supports,
+        choose, close:()=>sheet.close(), home:()=>{returnHome=true;sheet.close()}, change:open, supports,
         steward:window.Zabu?.book(), taskText:(q,material)=>ZabuCore.task(null,q,material),validTask:ZabuCore.valid,receipt:ZabuCore.receipt,
         sendTask:desktopHost && navigator.userAgent.includes('MuseChamber/3')?sendTask:null,
-        room:BookRoom, options, getQuotes:()=>Quotes.items, saveBook:Quotes.saveBook, poll:()=>Quotes.poll(true),
+        room:BookRoom, options, free:window.FreeRead, getQuotes:()=>Quotes.items, saveBook:Quotes.saveBook, poll:()=>Quotes.poll(true),
         toProject:item=>Projects.add(item), showQuote:item=>{sheet.close();Quotes.view(item)},
         async collect(blob,title,page){
+          if(window.FreeRead?.fresh)throw Error("请先建馆再保存摘图");
           const label=title.slice(0,260)+' · PDF 第 '+page+' 页';
           const name=title.replace(/[<>:"/\\|?*\x00-\x1f]/g,' ').replace(/^[.\s]+/,'').slice(0,49)||'文档';
           const params=new URLSearchParams({space:'ref',board:'阅读摘图',derived:'1',name:name+' - 第'+page+'页.png'});
@@ -73,7 +84,18 @@ window.BookLaunch=(() => {
     sheet.replaceChildren(frame);
   }
   picker.onchange=()=>{const file=picker.files[0];picker.value='';if(file)open(file)};
-  sheet.onclose=()=>{if(!sheet.open){sheet.replaceChildren();if(!readId&&page==='study')BookRoom.render(false)}};
+  sheet.onclose=()=>{
+    if(sheet.open)return;
+    sheet.replaceChildren();
+    // Cold starts (#direct) and pre-library readers already land on their own home.
+    const home=returnHome&&!window.FreeRead?.fresh&&location.hash!=='#direct';
+    returnHome=false;
+    if(home){
+      if(readId||page!=='home')gotoPage('home');else scrollTo(0,0);
+    }
+    window.FreeRead?.closed();
+    if(!readId&&page==='study')BookRoom.render(false);
+  };
   sheet.oncancel=e=>{e.preventDefault();const win=sheet.firstChild?.contentWindow;if(win?.exitReader)win.exitReader();else sheet.close()};
   window.addEventListener('pagehide',()=>sheet.close());
   document.addEventListener('click',e=>{

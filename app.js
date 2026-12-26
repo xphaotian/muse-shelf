@@ -21,7 +21,7 @@ function loadFull(){
   const js=document.createElement('script');js.src=root+'full.js';js.onload=js.onerror=()=>resolve(window.OTT_FULL||{});document.head.append(js);
  });return fullPromise;
 }
-function setTone(t){if(desktopHost)window.chrome.webview.postMessage('tone:'+t);doc.dataset.tone=t;frameSend({type:'wb-scheme',mode:t,tone:t});save('tone',t);$$('button[data-tone]').forEach(el=>{el.innerHTML=icon(t==='dark'?'sun':'moon',20);el.title=t==='dark'?'浅色模式':'深色模式'})}
+function setTone(t){if(desktopHost)window.chrome.webview.postMessage("tone:"+(t==='green'?'light':t));doc.dataset.tone=t;frameSend({type:'wb-scheme',mode:t,tone:t});save('tone',t);$$('button[data-tone]').forEach(el=>{el.innerHTML=icon(t==='dark'?'sun':'moon',20);el.title=({dark:'切换到浅色',light:'切换到护眼绿',green:'切换到深色'})[t];el.setAttribute('aria-label',el.title);$$('[data-paper]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.paper===t));if(t==='light')el.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 18C-1 7 12 6 20 3c0 12-3 19-15 15ZM3 21l11-11"/></svg>'})}
 setTone(setting('tone','dark'));$$('[data-symbol]').forEach(el=>el.innerHTML=icon(el.dataset.symbol));
 function randomItem(arr){return arr[Math.floor(Math.random()*arr.length)]}
 function featuredBlock(){
@@ -38,7 +38,7 @@ function featuredBlock(){
  </section>`;
 }
 const active=()=>rows.filter(r=>!r.archived);
-const pages={study:['书房','READING ROOM'],home:['漫游','DISCOVER'],library:['全部馆藏','COLLECTION'],voice:['声音','VOICE NOTES'],likes:['精品','FAVORITES'],quotes:['金句','QUOTES'],archive:['归档','ARCHIVE'],topics:['专题','CURATED'],recent:['最近阅读','HISTORY'],media:['素材馆','ATELIER'],projects:['项目','PROJECTS'],talk:['对谈','CONVERSATIONS'],sources:['检索来源','SOURCES'],document:['文档','DOCUMENT'],edition:['私人出版','EDITION']};
+const pages={saved:['收藏夹','COLLECTIONS'],loved:['点赞','LIKES'],trail:['阅读足迹','HISTORY'],study:['书房','READING ROOM'],home:['漫游','DISCOVER'],library:['全部馆藏','COLLECTION'],voice:['声音','VOICE NOTES'],likes:['精品','FAVORITES'],quotes:['金句','QUOTES'],archive:['归档','ARCHIVE'],topics:['专题','CURATED'],recent:['最近阅读','HISTORY'],media:['素材馆','ATELIER'],projects:['项目','PROJECTS'],talk:['对谈','CONVERSATIONS'],sources:['检索来源','SOURCES'],document:['文档','DOCUMENT'],edition:['私人出版','EDITION']};
 let topics=window.OTT_DATA?.topics||[];
 function updateSources(){
  const libs=new Set(rows.map(r=>r.lib));
@@ -78,7 +78,7 @@ function tile(r,i){
  <div class="tile-txt"><div class="meta">${esc(r.lib)}${subtype}${badge(r)}<time>${r.date.replaceAll('-','.')}</time></div><h3><span>${esc(r.title)}</span></h3><p>${textSnippet(r)}</p></div>${r.archived&&page!=='archive'?'<small class="arch">已归档</small>':''}</a>`;
 }
 function item(r,i){
- return `<div class="item">${tile(r,i)}${heart(r.id)}${page==='archive'?`<button class="restore" data-archive="${r.id}">恢复</button>`:''}${page==='likes'?`<button class="assign" data-albums="${r.id}" title="整理专辑">${icon('folder',16)}</button>`:''}</div>`;
+ return `<div class="item">${tile(r,i)}${FreeRead.buttons(r.id)}${page==='archive'?`<button class="restore" data-archive="${r.id}">恢复</button>`:''}${page==='likes'?`<button class="assign" data-albums="${r.id}" title="整理专辑">${icon('folder',16)}</button>`:''}</div>`;
 }
 // Keep a whole week together, regardless of the gallery page size.
 let weeks=new Map();
@@ -122,22 +122,66 @@ function fill(){
   let group='';if((page==='voice'&&state.sort!=='title')&&r.date.slice(0,7)!==month){month=r.date.slice(0,7);group=`<h3 class="month">${month.replace('-',' 年 ')} 月</h3>`}
   return group+item(r,i);
  }).join('');
- const empty=state.lib||state.product||state.tags.length?'没有同时满足条件的内容 <button data-reset>清除筛选</button>':({voice:'把微信输入法导出的逐字稿放进 inbox/ 下的独立文件夹，再点「同步录音」。',likes:'在喜欢的文章上点一下 ♡，就能在这里重读。',archive:'手动归档和专题萃取已纳入的文章会出现在这里。',recent:'还没有阅读记录。'}[page]||'这里暂时没有内容');
+ const empty=state.lib||state.product||state.tags.length?'没有同时满足条件的内容 <button data-reset>清除筛选</button>':({voice:'把微信输入法导出的逐字稿放进 inbox/ 下的独立文件夹，再点「同步录音」。',likes:'馆内同时点赞和收藏的文章会在这里按专辑展示。',archive:'手动归档和专题萃取已纳入的文章会出现在这里。',recent:'还没有阅读记录。'}[page]||'这里暂时没有内容');
  $('#shelf').innerHTML=`<div class="tiles ${view} ${view==='timeline'?'list':''}">${body}</div>`+(!results.length?`<div class="empty">${empty}</div>`:view!=='timeline'&&results.length>state.n?'<button class="more" data-more>加载更多</button>':page==='home'?`<a class="more" href="#library">全部 ${active().length} 条馆藏 ${icon('go')}</a>`:'');
  if(page==='home')Quotes.home();
+ if(page==='library')FreeRead.library($('#shelf'),results.length);
  if($('.count'))$('.count').textContent=`${results.length} 条`;
 }
-function gallery(){
+// Keep the source order in index.html. Extra sections use the existing More
+// menu rather than crowding the header or disappearing behind the window edge.
+const mastSections=(()=>{
+ const bar=$('#mast nav'),menu=$('#mast [data-menu]'),links=$$('#mast nav a');
+ const cap=9;
+ let shown=0;
+ function sync(){
+  if(!menu)return;
+  const dest=['loved','likes'].includes(page)?'saved':page;
+  const active=links.find(a=>a.hash==='#'+dest);
+  for(const a of links){
+   a.classList.toggle('active',a===active);
+   if(a===active)a.setAttribute('aria-current','page');
+   else a.removeAttribute('aria-current');
+  }
+  menu.classList.toggle('active',!!active?.hidden);
+  menu.title=menu.ariaLabel=active?.hidden?'更多 · '+active.textContent:'更多';
+ }
+ function fit(){
+  if(!bar?.clientWidth)return;
+  shown=Math.min(cap,links.length);
+  links.forEach((a,i)=>a.hidden=i>=shown);
+  while(shown>1&&bar.scrollWidth>bar.clientWidth+1)links[--shown].hidden=true;
+  sync();
+ }
+ if(bar&&menu){
+  new ResizeObserver(fit).observe(bar.parentElement);
+  document.fonts.ready.then(fit);
+  fit();
+ }
+ const more=()=>links.slice(shown).map(a=>'<button data-page="'+esc(a.hash.slice(1))+'"'+(a.classList.contains('active')?' aria-current="page"':'')+'>'+esc(a.textContent)+'</button>').join('');
+ return {sync,more};
+})();
+function gallery(restoreList){
  const home=page==='home';const [title,en]=pages[page];
- $$('nav a').forEach(el=>el.classList.toggle('active',el.hash==='#'+page));
+ mastSections.sync();
  if(home&&!rows.length){
   results=[];
-  app.innerHTML='<section class="z-empty"><h1>从一篇喜欢的文字开始。</h1><p>先打开来读，想留下时再移入馆中。</p><div><button data-ms="files">'+icon('folder')+' 打开文件</button><button data-study>'+icon('book')+' 去书房</button></div></section>';
+  app.innerHTML='<section class="z-empty"><h1>从一篇喜欢的文字开始。</h1><p>打开就能读，想留下再点 ☆ 收藏。</p><div><button data-ms="files">'+icon('folder')+' 打开文件</button><button data-study>'+icon('book')+' 去书房</button></div></section>';
   cache();return
  }
  if(page==='study'){results=[];BookRoom.render();cache();return}
  if(page==='quotes'){results=[];Quotes.render();cache();return}
  app.innerHTML=home?featuredBlock():`<section class="intro"><div class="label"><i></i>${en}</div><h1>${title} <span class="count"></span></h1></section>`;
+ if(['saved','loved','trail','likes'].includes(page)&&!state.classic){
+  const target=document.createElement('section');target.className='fr-list';app.append(target);
+  if(restoreList?.page===page)FreeRead.mount(page,target,restoreList.term,restoreList.y);
+  else FreeRead.mount(page,target);
+  results=[];cache();return
+ }
+ if(page==='likes'){
+  $('.intro h1').firstChild.textContent='文章专辑 ';
+  app.insertAdjacentHTML('beforeend','<button data-page="likes">← 全部精品</button>');
+ }
  if(page==='topics'){
   results=[];app.insertAdjacentHTML('beforeend',extractionShelf()+`<div class="collections">${topics.map((t,i)=>`<section><div class="label">${two(i+1)} / ${two(topics.length)}</div><h2>${esc(t.标题)}</h2><p>${esc(t.说明)}</p><button class="inline-extract" data-extract="${i}">从这个专题萃取 ↗</button>${t.章节.map(s=>`<h4>${esc(s.标题)}</h4>`+s.条目.map(k=>records.get(k)).filter(r=>r&&!r.archived).map(r=>{results.push(r);return `<a href="#read/${r.id}"><img ${suppliedCover(r)?`src="${esc(suppliedCover(r))}"`:`data-print="${esc(r.id)}"`} loading="lazy" alt=""><span>${esc(r.title)}</span>${icon('up')}</a>`}).join('')).join('')}</section>`).join('')}</div>`);
  }else if(['media','projects','talk','sources','document','edition'].includes(page)){
@@ -152,18 +196,26 @@ function gallery(){
  cache();
 }
 function cache(){if(!readId)history.replaceState({...state,y:scrollY},'')}
+// Article navigation replaces the list DOM. Keep a single in-memory return point.
+let articleList=null;
 function route(){
  window.Zabu?.hide();closeMore();panel.close();$('#photo').close();
  const [dest,id]=location.hash.slice(1).split('/');
  Quotes.route(dest);
  if(dest==='read'&&records.has(id)){
+  if(!readId){
+   const field=$('.fr-list .fr-filter input');
+   articleList=field&&!privateMode()?{page,term:field.value,y:scrollY}:null;
+  }
   if(readId!==id&&!records.get(id).temp)recordVisit(id);
   hasGallery=!!history.state?.from;readId=id;document.body.className='reading';window.scrollTo(0,0);renderReader(records.get(id));return;
  }
+ const restoreList=readId&&!privateMode()?articleList:null;
+ articleList=null;
  hasGallery=true;readId='';document.title='灵感收藏馆';document.body.className='';
  if(dest==='extract'){page=dest;state=history.state||{};results=[];batchPage(id);scrollTo(0,state.y||0);return}
  page=Object.hasOwn(pages,dest)?dest:'home';state={...defaults(),...(['likes','recent'].includes(page)?{sort:'saved'}:{}),...history.state};
- const oldY=state.y;gallery();scrollTo(0,oldY);cache();
+ const oldY=state.y;gallery(restoreList);scrollTo(0,oldY);cache();
 }
 let sequence=[],targetHit=null;
 function openRead(id,pool=results,hit=null){
@@ -185,7 +237,7 @@ document.addEventListener('click',ev=>{
  if(handleWorkflow(el,ev)||handleTool(el,ev))return;
  if(el.matches('a[href^="#read/"]')&&!ev.ctrlKey&&!ev.metaKey){ev.preventDefault();openRead(el.hash.split('/')[1]);return}
  if(el.matches('nav a,.logo a')){ev.preventDefault();gotoPage(el.hash.slice(1));return}
- if(el.matches('button[data-tone]'))setTone(doc.dataset.tone==='dark'?'light':'dark');
+ if(el.matches('button[data-tone]'))setTone(({dark:'light',light:'green',green:'dark'})[doc.dataset.tone]||'dark');
  if(readId){readerClick(el);return}
  if(d.hold!=null||d.picture!=null){
   const id=featured[state.slide],r=records.get(id);if(!r)return;
@@ -228,5 +280,5 @@ document.addEventListener('keydown',ev=>{
 window.addEventListener('scroll',()=>{if(readId&&!animationId)animationId=requestAnimationFrame(()=>{animationId=0;readingProgress()})},{passive:true});
 history.scrollRestoration='manual';window.addEventListener('popstate',()=>{remember();route()});
 window.addEventListener('pagehide',()=>{remember();cache()});
-if(window.OTT_DATA){desktopSetup();route();loadFull();startWatching();offerReading()}
+if(window.OTT_DATA){desktopSetup();if(location.hash!=='#direct'){route();loadFull();offerReading()}startWatching()}
 else if(location.protocol!=='file:')app.innerHTML='<p class="empty">请使用灵感收藏馆.exe 或 python -X utf8 serve.py 启动本地服务。</p>';

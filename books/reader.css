@@ -9,7 +9,7 @@ button,input{background:none;font:inherit;border:0;color:inherit;padding:0;outli
 button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:34px;min-height:34px;padding:0 8px;border-radius:10px;cursor:pointer;transition:background .18s,color .18s;white-space:nowrap}
 button:hover,button[aria-current],button[aria-expanded=true]{color:var(--gold);background:var(--tint)}
 button:disabled{opacity:.38;cursor:default;background:none;color:inherit}
-svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
+[data-icon]>svg{width:19px;height:19px;flex:none}
 header,footer,#sizes,#location,#name{display:flex;align-items:center;gap:10px}
 header,footer{padding:0 clamp(10px,3vw,60px);color:var(--dim);flex-shrink:0}
 header{height:64px;border-bottom:1px solid var(--line)}
@@ -53,5 +53,5 @@ footer{border-top:1px solid var(--line);height:52px;font-size:13px;justify-conte
 #number{width:3.9em;color:var(--text);text-align:center;border:1px solid var(--line);border-radius:7px;padding:4px}
 #seek{cursor:pointer;accent-color:var(--gold);flex:1;max-width:650px;min-width:30px;height:4px}
 @media(max-width:850px){header,footer{gap:4px}header button span,#kind{display:none}#outline{position:absolute;z-index:3;inset:0 auto 0 0;width:min(84%,320px);box-shadow:12px 0 25px #090a0b18}#section{display:none}#location{width:auto;min-width:56px}header{height:55px}}
-@media(max-width:540px){header{flex-wrap:wrap;height:auto;padding-block:6px;justify-content:space-between}#name{flex-basis:100%;order:1}#title{font-size:13px}footer{height:46px}#stage.pdf{padding:8px}}
+@media(max-width:540px){#title{font-size:13px}footer{height:46px}#stage.pdf{padding:8px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}

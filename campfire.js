@@ -10,7 +10,7 @@
    .replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   const id = 'z-campfire-' + ++drawing;
 
-  return `<button type="button" class="z-campfire" data-zabu aria-label="召唤${label}" aria-haspopup="dialog">
+  return `<button type="button" class="z-campfire" title="停留提问 · 点击返回收藏馆 · Alt+J" data-zabu aria-label="召唤${label}" aria-haspopup="dialog">
    <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false" fill="none">
     <defs>
      <radialGradient id="${id}-halo" cx=".49" cy=".56" r=".49">
@@ -86,14 +86,42 @@
   </button>`;
  }
 
- // Real mouse entry only. Never synthesize clicks, take focus or reopen on
- // an SVG redraw beneath a stationary pointer.
- document.addEventListener('pointerover',event=>{
-  if(event.pointerType!=='mouse'||event.buttons||document.querySelector('dialog[open]'))return;
-  const button=event.target.closest?.(trigger);
-  if(!button||(event.relatedTarget instanceof Node&&button.contains(event.relatedTarget))||event.relatedTarget?.closest?.('#z-camp'))return;
-  window.Zabu?.hover(button);
- });
-
- window.Campfire = {html};
+ // Do not treat vertical scrolling, a drag or a fly-by as a request.
+ function watch(doc,hover,leave){
+  let sleep,wait,until=0,over=null,px,py;
+  const wrap=()=>doc.getElementById('z-camp');
+  const selected=()=>!doc.getSelection()?.isCollapsed;
+  const idle=()=>{
+   clearTimeout(sleep);
+   sleep=setTimeout(()=>{if(!over)wrap()?.classList.remove('lit')},2300);
+  };
+  function reset(){
+   clearTimeout(wait);over=null;until=Date.now()+720;
+   leave?.();idle();
+  }
+  function approach(event){
+   if(event.pointerType!=='mouse'||event.buttons||Date.now()<until||selected()||doc.querySelector('dialog[open]'))return;
+   const camp=wrap();if(!camp)return;
+   const b=event.target.closest?.(trigger);
+   if(!b&&event.type==='pointerover')return;
+   if(event.type==='pointermove'&&px!=null&&Math.abs(px-event.clientX)+Math.abs(py-event.clientY)<4)return;
+   px=event.clientX;py=event.clientY;
+   camp.classList.add('lit');idle();
+   clearTimeout(wait);over=b;
+   if(!b)return;
+   wait=setTimeout(()=>{
+    if(over===b&&b.isConnected&&b.matches(':hover')&&!selected()&&!doc.querySelector('dialog[open]'))hover(b);
+   },360);
+  }
+  doc.addEventListener('pointermove',approach,{passive:true});
+  doc.addEventListener('pointerover',approach,{passive:true});
+  doc.addEventListener('pointerout',e=>{if(over&&!over.contains(e.relatedTarget)){over=null;clearTimeout(wait);idle()}});
+  doc.addEventListener('pointerdown',()=>{clearTimeout(wait);over=null},true);
+  doc.addEventListener('wheel',reset,{passive:true,capture:true});
+  doc.addEventListener('scroll',reset,{passive:true,capture:true});
+  doc.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','PageUp','PageDown',' '].includes(e.key))reset()},true);
+  return {reset,move:()=>{if(Date.now()>=until){wrap()?.classList.add('lit');idle()}}};
+ }
+ watch(document,b=>window.Zabu?.hover(b),()=>window.Zabu?.readingScroll?.());
+ window.Campfire={html,watch};
 })();

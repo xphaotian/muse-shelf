@@ -444,7 +444,7 @@ window.Zabu=(()=>{
    if(result.temp&&result.id===readId)gotoPage('home');
    applySnapshot(result.snapshot);
   }
-  if(result.temp&&MINE.likes[result.id])await editLikes(d=>delete d.likes[result.id]);
+  if(result.temp&&MINE.likes[result.id])await editLikes(d=>{FreeRead.editCatalog(d,result.id,true,false);FreeRead.editCatalog(d,result.id,false,false)});
  }
  function askPanel(question,back,saved=null){
   const p=profile(),c=context;
@@ -538,7 +538,7 @@ window.Zabu=(()=>{
     const raw=q('#z-issue').value.trim();
     if(!raw)throw Error('请先写下问题或建议。');
     const clean=core.scrub(raw);
-    const body='灵感收藏馆 4.5 · '+place+' · '+(desktopHost?'桌面版':'浏览器')+'\n\n'+clean;
+    const body='灵感收藏馆 5.1 · '+place+' · '+(desktopHost?'桌面版':'浏览器')+'\n\n'+clean;
     draw('review','确认公开内容',`<p>${raw!==clean?'已遮盖部分疑似隐私。':''}仍请人工检查，书名、人名等可能未被识别。</p>
      <textarea id="z-public" rows="7" aria-label="脱敏后反馈" readonly>${esc(body)}</textarea>
      <small>复制后打开空白 Issue，在 GitHub 填标题、粘贴并决定是否发布。这里不会代发。</small>
@@ -581,6 +581,10 @@ window.Zabu=(()=>{
   const b=e.target.closest?.('[data-zabu],[data-zabu-settings]');
   if(!b)return;
   e.preventDefault();e.stopImmediatePropagation();
+  if(b.closest('#z-camp')&&readId&&e.detail>0&&e.pointerType!=='touch'){
+   if(busy||hasDraft()&&!confirm('放弃当前提问并返回收藏馆？'))return;
+   hide();gotoPage('home');return
+  }
   open(b.hasAttribute('data-zabu')?b:null,'',b.hasAttribute('data-zabu-settings'));
  },true);
  window.addEventListener('keydown',e=>{
@@ -610,5 +614,5 @@ window.Zabu=(()=>{
  window.addEventListener('storage',e=>{if(e.key==='muse-steward'||e.key==='muse-private')refresh()});
  // Catch a completed local diary even on a long reading session. No model or other client is started.
  setInterval(()=>{if(!document.hidden&&window.OTT_DATA&&enabled())pagesUI.refresh()},120000);
- return {wick,profile,enabled,hide,book,hover:b=>open(b,'',false,true),ask:text=>open(null,text),thread:pagesUI.thread,checkLink:pagesUI.checkLink,recordTurn:pagesUI.recordTurn};
+ return {wick,profile,enabled,hide,book,readingScroll:()=>{if(mayLeave())hide()},hover:b=>open(b,'',false,true),ask:text=>open(null,text),thread:pagesUI.thread,checkLink:pagesUI.checkLink,recordTurn:pagesUI.recordTurn};
 })();

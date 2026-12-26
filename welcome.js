@@ -32,3 +32,22 @@
   }catch(err){message.textContent=err.message;submit.disabled=picker.disabled=path.disabled=false}
  };
 })();
+
+// The pre-library host only supplies reader capabilities. It never invents a catalogue.
+const desktopHost=!!window.chrome?.webview&&navigator.userAgent.includes('MuseShelfDesktop/');
+const panel=document.querySelector('#panel'),readId='',page='welcome';
+const setting=(key,f)=>{try{return JSON.parse(localStorage.getItem('muse-'+key))??f}catch{return f}};
+const privateMode=()=>setting('private',false);
+const prefs=setting('reader',{}),closeMore=()=>{};
+function checkpoint(){}
+const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const needLibrary=()=>{throw Error('请先返回建馆，再保存到金句或项目。')};
+const Quotes={items:[],saveBook:needLibrary,poll:async()=>{}},Projects={add:needLibrary};
+function toast(text){
+ const box=document.querySelector('#toast');box.textContent=text;box.hidden=false;
+ clearTimeout(toast.timer);toast.timer=setTimeout(()=>box.hidden=true,5500);
+}
+document.documentElement.dataset.tone=setting('tone','dark');
+document.querySelector('#fr-quick').onclick=()=>FreeRead.welcomeList();
+document.querySelector('#fr-close').onclick=()=>document.querySelector('#quick-reading').close();
+window.addEventListener('keydown',e=>{if(e.ctrlKey&&e.code==='KeyO'){e.preventDefault();BookLaunch.choose()}});

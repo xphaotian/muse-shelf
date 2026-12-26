@@ -2,7 +2,7 @@
 // Search sources are explicit, read-only references. They never enter the catalogue or archives.
 window.Desk=(()=>{
  const find=d=>api('find',d);
- const kindNames={article:'馆藏',docs:'文档',talk:'对谈',quote:'金句',extract:'专题萃取'};
+ const kindNames={starred:'收藏夹',article:'馆藏',docs:'文档',talk:'对谈',quote:'金句',extract:'专题萃取'};
  let epoch=0,queued=false;
  function search(scope){
   const choices=[['all','全部来源'],['catalog','全部馆藏'],['quotes','金句'],['extract','专题萃取'],['docs','外部文档'],['talk','历史对谈']];
@@ -56,7 +56,9 @@ window.Desk=(()=>{
   try{
    const result=await find({op:'search',q,lib,broaden:$('#find-wide').getAttribute('aria-pressed')==='true',scope:lib?'catalog':scope,limit:60});
    if(!valid())return;
-   hits=result.items;$('#find-agent').hidden=!hits.length;
+   const saved=['all','catalog'].includes(scope)?await FreeRead.search(q).catch(()=>[]):[];
+   if(!valid())return;
+   hits=[...saved,...result.items];result.total+=saved.length;$('#find-agent').hidden=!hits.length;
    box.innerHTML=hits.map((h,i)=>{
     const r=h.kind==='article'&&records.get(h.id);
     const meta=[...new Set([r?r.lib+' · '+r.id:kindNames[h.kind],r?modeNames[h.mode]:h.source,h.role,h.approximate?'相近线索':'',r?.archived?'已归档':'',!r&&h.line?'L'+h.line:''].filter(Boolean))];
@@ -70,6 +72,7 @@ window.Desk=(()=>{
   const h=hits[i];if(!h)return;
   if(!h.kind)return pickArticle(i);
   addRecent('search',$('#term').value.trim());panel.close();
+  if(h.kind==='starred')return FreeRead.resume(h.id);
   if(h.kind==='extract')return gotoPage('extract/'+h.id,{back:true});
   if(h.kind==='quote'){await Quotes.poll(true);return Quotes.view({id:h.id})}
   if(h.kind!=='article')return openFile(h.id,h.line,h.match);

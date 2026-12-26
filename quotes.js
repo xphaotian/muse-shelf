@@ -53,7 +53,8 @@ window.Quotes=(()=>{
   if(immersive)exitScene(false);
   const here=dest==='quotes';
   input.readOnly=!here;input.value='';
-  input.placeholder=here?'搜索金句、语境或来源':'搜索馆藏与更多来源';
+  input.placeholder=here?'搜索金句':'搜索馆藏';
+  input.title=here?'搜索金句、语境或来源':'搜索馆藏与更多来源';
   input.setAttribute('aria-label',here?'搜索金句、语境或来源':'搜索全部馆藏');
   document.documentElement.classList.toggle('quotes-open',here);
   if(here){deck=[];opened.clear()}

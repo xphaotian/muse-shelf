@@ -51,10 +51,10 @@ const Muse=(()=>{
   display('临时阅读',`<div class="ms-open">${act('pick',icon('file',20)+'打开文件 <kbd>Ctrl+O</kbd>','','primary')}<button data-ms="directory" title="浏览 Markdown 目录 · Ctrl+Shift+O">${icon('folder',20)}打开文件夹</button></div>
    ${hint('支持 Markdown、PDF、Word、电子书和 TXT，也可直接拖入。')}
    <form id="ms-path"><input aria-label="本机路径" placeholder="粘贴 Markdown 文件或文件夹路径"><button>打开</button></form>
-   <h3>阅读目录</h3>
+   <div class="ms-row"><button data-page="trail">阅读足迹</button><button data-page="saved">收藏夹</button></div><h3>阅读目录</h3>
    ${setting('folders',[]).map(p=>line('scan',base(p),p,p)).join('')}
    <div class="ms-row"><h3>最近打开</h3><select id="ms-retain" aria-label="临时历史保留天数">${[7,30,90].map(n=>`<option value="${n}" ${n===setting('keep',30)?'selected':''}>${n} 天</option>`).join('')}</select>${act('clear','清空')}</div>
-   <div class="ms-list">${recent().map((x,i)=>line('recent',base(x.path),i,x.path)).join('')||hint('还没有临时阅读记录')}</div>
+   <div class="ms-list">${(privateMode()?[]:recent()).map((x,i)=>line('recent',base(x.path),i,x.path)).join('')||hint('还没有临时阅读记录')}</div>
    <div class="ms-row">${act('shortcuts',setting('shortcuts',true)?'单键快捷操作 · 开':'单键快捷操作 · 关')}${o.undo.length?act('undo','撤销上次移动',o.undo[0]):''}</div>`);
   $('#ms-path').onsubmit=e=>{e.preventDefault();guard(open)(e.target.querySelector('input').value.trim().replace(/^"|"$/g,''))};
   $('#ms-retain').onchange=e=>{save('keep',+e.target.value);save('files',recent());files()};
@@ -104,7 +104,7 @@ const Muse=(()=>{
    try{
     remember();const next=$('#ms-next')?.checked&&(list[at+1]||list[at-1]);
     const result=await mutate('move',{id,rel,key});
-    if(like)await editLikes(d=>d.likes[id]=[]);
+    if(like)await editLikes(d=>{FreeRead.editCatalog(d,id,true,true);FreeRead.editCatalog(d,id,false,true)});
     if(r.temp)list=list.filter(x=>x!==list[at]);save('files',recent().filter(x=>x.id!==id));
     panel.close();
     if(next)await open(next,dir,true);else openRead(id,rows);
@@ -122,7 +122,7 @@ const Muse=(()=>{
  }
  async function revert(log){
   const out=await mutate('undo',{log});
-  if(out.temp&&MINE.likes[out.id])await editLikes(d=>delete d.likes[out.id]);
+  if(out.temp&&MINE.likes[out.id])await editLikes(d=>{FreeRead.editCatalog(d,out.id,true,false);FreeRead.editCatalog(d,out.id,false,false)});
   await open(out.file);toast('已撤销移动')
  }
  function images(n){

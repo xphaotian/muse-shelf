@@ -14,6 +14,7 @@ from visual_library import VisualLibrary
 import md_editor
 from muse_index import MuseIndex
 from quotes_store import QuoteStore
+import reading_store
 from transfer import Transfer
 transfer = Transfer()
 import wetype_sync
@@ -72,6 +73,8 @@ class Handler(MediaHandler):
 
     def handle_request(self,post,path,args):
         global cat,job
+        if post and path=='/reading':
+            return reading_store.handle(self,args,STATE.parent,True)
         if self.media_route(path,args,post,cat):return
         if post and path=='/cover':
             if self.headers.get('Origin')!=ORIGIN or self.headers.get('Content-Type')!='image/webp':return self.send_error(403)
@@ -115,6 +118,12 @@ class Handler(MediaHandler):
                     if data.get('op') not in ('load','open','read'):check(not job['running'],'请等同步结束')
                     result=md_editor.handle(data,cat)
                     if result.get('changed'):
+                        if data.get('id') in shelf_files.opened and result.get('attachments'):
+                            try:
+                                reading_store.edited_copy(STATE.parent,shelf_files.opened[data['id']][0],
+                                                          result['attachments'].get('readingKey'))
+                            except (ValueError,OSError):
+                                result['collectionWarning']=True
                         refresh()
                     return self.reply(result)
                 if path=='/quotes':return self.reply(quotes.update(data))
@@ -131,7 +140,15 @@ class Handler(MediaHandler):
                     albums=data['albums'];likes=data['likes']
                     check(isinstance(albums,list) and all(isinstance(a,str) and 0<len(a)<=60 for a in albums),'专辑名错误')
                     check(isinstance(likes,dict) and all(isinstance(v,list) and set(v)<=set(albums) for v in likes.values()),'精品数据错误')
-                    result=dict(likes=likes,albums=albums,revision=cur['revision']+1)
+                    # 4.x likes meant 精品. In 5.x the active album map is an intersection.
+                    hearts=data.get('hearts',list(likes)); stars=data.get('stars',list(likes))
+                    parked=data.get('parked',{})
+                    check(all(isinstance(x,list) and all(isinstance(i,str) and len(i)<=256 for i in x)
+                              for x in (hearts,stars)),'收藏信息不完整')
+                    check(set(likes)==set(hearts).intersection(stars),'请刷新后重新操作')
+                    check(isinstance(parked,dict) and not set(parked).intersection(likes) and
+                          all(isinstance(v,list) and set(v)<=set(albums) for v in parked.values()),'专辑信息不完整')
+                    result=dict(likes=likes,albums=albums,hearts=hearts,stars=stars,parked=parked,revision=cur['revision']+1)
                     STATE.parent.mkdir(exist_ok=True,parents=True)
                     tmp=STATE.with_suffix('.tmp');tmp.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf8')
                     if STATE.exists():shutil.copyfile(STATE,STATE.with_suffix('.bak.json'))
@@ -193,6 +210,7 @@ class Handler(MediaHandler):
         if p.parent==HERE/'fonts' and p.name in ('SourceHanSerifSC-VF.otf.woff2','SourceHanSansSC-VF.otf.woff2'):
             return self.stream(p)
         if p in (HERE/'README.md',HERE/'README.en.md',HERE/'docs/upgrade-3.0.md',HERE/'docs/upgrade-3.0.en.md',
+                 HERE/'docs/upgrade-5.1.md',HERE/'docs/upgrade-5.1.en.md',
                  HERE/'docs/upgrade-4.5.md',HERE/'docs/upgrade-4.5.en.md',
                  HERE/'docs/upgrade-4.4.md',HERE/'docs/upgrade-4.4.en.md',
                  HERE/'docs/upgrade-4.3.md',HERE/'docs/upgrade-4.3.en.md',
@@ -200,7 +218,7 @@ class Handler(MediaHandler):
                  HERE/'docs/upgrade-3.4.md',HERE/'docs/upgrade-3.4.en.md',HERE/'灵感素材馆使用说明.md') and p.is_file():
             return self.reply(read(p),'text/plain')
         static = {'index.html','验收清单.html','app.js','tools.js','reader.js','workflow.js','bridge.js',
-                  'blocks.js','shelf.js','shelf.css','zabu.js','zabu-core.js','zabu-pages.js','campfire.js',
+                  'free-read.css','free-read.js','blocks.js','shelf.js','shelf.css','zabu.js','zabu-core.js','zabu-pages.js','campfire.js',
                   'zabu.css','zabu-pages.css','campfire.css','design.js','main.css','gallery.css','workflow.css','mark.svg','desktop.js','home.js','prints.js','home.css','quotes.js','quotes.css','quote-reader.js','quote-reader.css',
                   'projects.js','desk.js','desk.css','edition.js','edition.css','atelier.css','atelier.js','responsive.css','visual-board.js','visual-board.css','md-editor.js','md-editor.css','md-rich.js',
                   'video-cards.js','video-cards.css','video-viewer.js','video-viewer.css'}

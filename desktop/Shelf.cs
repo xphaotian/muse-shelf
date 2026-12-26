@@ -18,8 +18,26 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly:System.Reflection.AssemblyInformationalVersion(Shelf.Release)]
 
 sealed partial class Shelf : Form {
-    public const string Release = "4.5";
-    static readonly string Root = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
+    public const string Release = "5.1";
+    // File associations may still launch us through the old junction. Use the
+    // physical directory that pathlib.resolve() reports, never relax the PID/root checks.
+    [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)]
+    static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFile(string path,uint access,uint sharing,IntPtr security,uint mode,uint flags,IntPtr template);
+    [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)]
+    static extern uint GetFinalPathNameByHandle(Microsoft.Win32.SafeHandles.SafeFileHandle file,System.Text.StringBuilder name,uint size,uint flags);
+    static string PhysicalRoot(){
+        string path=AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
+        using(var dir=CreateFile(path,0,7,IntPtr.Zero,3,0x02000000,IntPtr.Zero)){
+            if(dir.IsInvalid)return path;
+            var name=new System.Text.StringBuilder(32768);
+            uint n=GetFinalPathNameByHandle(dir,name,(uint)name.Capacity,0);
+            if(n==0||n>=name.Capacity)return path;
+            var s=name.ToString();
+            if(s.StartsWith(@"\\?\UNC\",StringComparison.OrdinalIgnoreCase))return @"\\"+s.Substring(8);
+            return s.StartsWith(@"\\?\",StringComparison.Ordinal)?s.Substring(4):s;
+        }
+    }
+    static readonly string Root = PhysicalRoot();
 #if !MUSE_VISUAL
     const string Title = "灵感收藏馆";
     const string ExitTitle = "退出收藏馆";

@@ -99,7 +99,7 @@ def package(cache, output, visual_output=None):
         src = Path(work)/'source.zip'
         subprocess.run(['git','archive','--format=zip','--output='+str(src),'HEAD'],cwd=ROOT,check=True)
         with zipfile.ZipFile(src) as z:
-            private = {'data','inbox','runtime','desktop.port','.muse-library.json','个人数据','我的素材','素材目录.txt','项目档案'}
+            private = {'data','inbox','runtime','desktop.port','.muse-library.json','.muse-reading','收藏夹','个人数据','我的素材','素材目录.txt','项目档案'}
             if any(n.split('/')[0].lower() in private or n.endswith(('.sqlite3','.exe','.log')) for n in z.namelist()):
                 raise ValueError('Private or generated directory in Git export')
             z.extractall(clean)

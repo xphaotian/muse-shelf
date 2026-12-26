@@ -295,6 +295,8 @@ def handle(b,cat):
             while k in d['items'] or k in cat.entries:k='MS_'+str(int(hashlib.sha256((k+str(p)).encode()).hexdigest()[:15],16))
             r=entry(k,p,scope,d,files=assets)
         opened[k]=(p,scope)
+        from reading_store import identity
+        if p.stat().st_size:r['readingKey']=identity(p)
         return dict(record=r)
     if op=='find':
         q=b['query'].casefold()

@@ -14,7 +14,7 @@ function fixture(desktopHost=true){
   const controls={'#photo':{},'#ms-path':{},'#ms-retain':{},'#book-sheet':sheet};
   const document={body:{append(){}},addEventListener:on('d'),querySelector:q=>controls[q]||null,
     createElement(tag){return tag==='input'?input:tag==='dialog'?sheet:{}}};
-  const ctx={document,addEventListener:on('w'),desktopHost,panel,page:'home',readId:'',
+  const ctx={document,addEventListener:on('w'),desktopHost,panel,privateMode:()=>false,page:'home',readId:'',
     chrome:{webview:{postMessage:key=>native.push([key]),
       postMessageWithAdditionalObjects:(key,files)=>native.push([key,...files])}},
     $:document.querySelector,esc:String,icon:()=>'',closeMore(){},setting:(_,fallback)=>fallback,

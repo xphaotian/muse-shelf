@@ -402,6 +402,8 @@ def _result(cat, doc, raw, meta_raw, changed=False):
         try:
             entry = shelf.entry(doc['id'], doc['path'], doc['scope'], shelf.data(), files=shelf.assets)
             result['attachments'] = {k: entry[k] for k in ('assets', 'assetFiles', 'tags', 'summary', 'date')}
+            from reading_store import identity
+            result['attachments']['readingKey'] = identity(doc['path']) if raw else ''
         except (OSError, ValueError, AttributeError, KeyError, TypeError):
             pass  # Media may be offline; the Markdown is still editable.
     return result

@@ -2,12 +2,13 @@
 <html lang="zh-CN" data-tone="dark">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>安顿书房 · 灵感收藏馆</title>
-<link rel="icon" href="art/flame.png"><link rel="stylesheet" href="main.css"><link rel="stylesheet" href="zabu.css"></head>
+<link rel="icon" href="art/flame.png"><link rel="stylesheet" href="main.css"><link rel="stylesheet" href="zabu.css"><link rel="stylesheet" href="free-read.css"></head>
 <body class="z-welcome">
 <main class="z-shell">
 <img class="z-seal" src="art/flame.png" alt="" width="48" height="48">
 <p class="z-eyebrow">灵 感 收 藏 馆　 /　初 见</p>
-<h1>你好，我是扎布。</h1>
+<h1>从打开一份文档开始。</h1>
+<div class="z-bar"><button type="button" class="z-solid" data-books>打开文件　Ctrl+O</button><button type="button" id="fr-quick">收藏与足迹</button></div>
 <p>先给灵感找个家。用默认位置，或另选一个空文件夹。原来的书和文章不必搬家。</p>
 <form>
 <label for="z-root">灵感库位置</label>
@@ -16,5 +17,8 @@
 <div role="alert"></div>
 <div class="z-bar"><span>稍后可接入 WorkBuddy</span><button type="submit" class="z-solid" disabled>在这里建馆</button></div>
 </form></main>
-<script src="welcome.js"></script>
+<dialog id="quick-reading"><button type="button" id="fr-close">返回</button><section></section></dialog>
+<dialog id="panel"></dialog><div id="toast" role="status" hidden></div>
+<script src="vendor/marked.umd.js"></script><script src="vendor/reading.min.js"></script><script src="zabu-core.js"></script>
+<script src="welcome.js"></script><script src="books/room.js"></script><script src="free-read.js"></script><script src="books/launch.js"></script>
 </body></html>
