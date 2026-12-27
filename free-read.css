@@ -74,7 +74,6 @@ footer #location:has(#number[hidden]){width:0}
 #drawer-body .in-hand:disabled{color:var(--dim);opacity:.83}
 footer [data-skip]{font-size:20px;color:var(--dim)}
 @media(max-width:560px){footer [data-skip]{display:none}}
-@media(min-width:1000px){body.reading:not(.framed) #z-camp{top:clamp(270px,39dvh,54dvh)}}
 @media(min-width:1001px) and (max-width:1700px){
  body.reading:not(.framed):not(.focus) .reader{grid-template-columns:minmax(134px,1fr) minmax(0,var(--measure)) minmax(60px,1fr);column-gap:clamp(20px,3vw,52px)}
 }
@@ -87,19 +86,7 @@ footer [data-skip]{font-size:20px;color:var(--dim)}
 .fr-filter{flex-wrap:wrap;justify-content:flex-start}
 .fr-filter [data-incognito][aria-pressed=true]{background:var(--tint);color:var(--accent)}
 #fr-measure{min-width:53px}
-@media(min-width:1001px){body.reading:not(.framed) #z-camp{top:min(calc(100dvh - 58px),max(385px,38dvh))}}
-
-/* Match the book pin while keeping the article's explicit focus mode. */
 .read-pinned .read-head,.read-head:has(:focus-visible){transform:none}
-.read-pinned:not(.focus):not(.framed) .reader > #z-camp{opacity:1;pointer-events:auto}
-@media(max-width:1000px){
- .read-pinned:not(.focus):not(.framed) .reader:has(> #z-camp:not(:empty)) .sheet{padding-inline-end:44px}
- .read-pinned:not(.framed) .reader > #z-camp{right:8px;--z-camp-size:39px;width:39px}
-}
-@media(min-width:1001px) and (max-height:450px){
- .reading:not(.framed) .reader > .read-side{top:78px;gap:5px}
- .reading:not(.framed) .read-side button{height:36px;width:36px}
-}
 .read-head [data-article-pin]{border-radius:10px}
 .read-head [data-article-pin][aria-pressed=true]{background:var(--tint);color:var(--accent)}
 .read-head [data-article-pin][aria-pressed=true] svg{fill:currentColor}

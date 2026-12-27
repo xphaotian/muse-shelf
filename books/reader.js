@@ -28,18 +28,19 @@ window.openBook=async (file,host)=>{
  $('#book-home').onclick=host.home;
  if(host.free?.fresh)$('#book-home').title=$('#book-home').ariaLabel='回到建馆首页';
  try{
-  if(!file.size)throw {hint:'文件是空的，请检查原文件。'};
+  if(!file.size)throw {hint:host.room.markdown(file)?
+   '这是空白 Markdown。要开始写作，请在已建馆的桌面版用「打开文件」打开原件。':'文件是空的，请检查原文件。'};
   const {room,options,prefs,privateMode}=host;
   try{room.validate(file)}catch(e){throw {hint:e.message}}
   const ext=room.ext(file.name);
   const type=ext==='pdf'?'pdf':room.markdown(file)||['docx','docm','doc','txt'].includes(ext)?'document':'ebook';
-  const [key,oldKey]=await Promise.all([options.key||room.identify(file),privateMode?null:room.legacy(file)]);
+  const [key,oldKey]=await Promise.all([options.key||room.identify(file),privateMode||options.volume?null:room.legacy(file)]);
   const history=()=>{const rows=read('books',[]);return Array.isArray(rows)?rows.filter(x=>x?.key):[]};
   const saved=privateMode?[]:history();
   const last=saved.find(x=>x.key===key)||saved.find(x=>x.key===oldKey)||{};
   const initial={tone:host.tone||'dark',face:prefs.face==='song'?'song':'sans',
    weight:prefs.face==='light'?300:prefs.face==='medium'?500:400,
-   width:920,measureVersion:5,line:1.86,layout:'page',edgeTurn:false,fit:'page',night:false,trim:false};
+   width:920,measureVersion:5,line:1.86,layout:'auto',turn:'system',typeset:'comfort',edgeTurn:true,fit:'page',night:false,trim:false};
   const globalStyle=!privateMode?read('paper',{}):{};
   const style={...initial,...globalStyle,...last.style};
   // A pinned navigation bar belongs to the reader, not to a particular book.
@@ -58,7 +59,7 @@ window.openBook=async (file,host)=>{
    $('#title').textContent=ui.title;$('#title').title=[ui.title,ui.author].filter(Boolean).join(' · ');
   }
   ui.meta=meta;meta();
-  $('#kind').textContent=ext.toUpperCase();
+  $('#kind').textContent=options.volume?'合订本':ext.toUpperCase();
   document.documentElement.dataset.tone=style.tone;
   let currentLink,opened=false,origin=null,disposed=false,loadingTarget=!!options.anchor;
   const write=()=>{
@@ -86,8 +87,8 @@ window.openBook=async (file,host)=>{
   };
   ui.saveStyle=()=>{
    if(privateMode)return;
-   const {face,weight,tone,line,width,layout,keep,size,edgeTurn,measureVersion}=style;
-   store('paper',{face,weight,tone,line,width,layout,keep,size,edgeTurn,measureVersion});write();
+   const {face,weight,tone,line,width,layout,turn,typeset,keep,size,edgeTurn,measureVersion}=style;
+   store('paper',{face,weight,tone,line,width,layout,turn,typeset,keep,size,edgeTurn,measureVersion});write();
   };
   ui.explore=async action=>{
    if(!ui.pos)return;
@@ -156,7 +157,7 @@ window.openBook=async (file,host)=>{
   await module.read(file,ext,ui,last);
   await ui.ready();
   host.free?.book(ui,message);
-  if(opened&&options.silent!==true&&host.free)host.free.track(ui);
+  if(opened&&!options.volume&&options.silent!==true&&host.free)host.free.track(ui);
   if(!privateMode&&!options.anchor&&last.time&&last.fraction>.005&&last.fraction<.995)
    message('已接着上次读到的地方 · '+Math.round(last.fraction*100)+'%','从头读',()=>ui.explore(()=>api.seek(0)));
   if(options.anchor){

@@ -21,3 +21,15 @@ const setting=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('muse-
 function save(key,v){try{localStorage.setItem('muse-'+key,JSON.stringify(v))}catch{}}
 function originalCover(r){return r.images[0]?urlFor(r.images[0]):''}
 function star(){return '<img class="spark" src="mark.svg" alt="">'}
+
+
+// Shared rounded line icons for desktop and smaller controls.
+Object.assign(paths,{
+ refresh:'M20 10a8 8 0 1 0-1 7M20 4v6h-6',
+ books:'M3 4h5v16H3zM3 8h5m3-4v16M14 5l4-1 4 15-4 1zM16 11l3-1',
+ folder:'M2 8V6a2 2 0 0 1 2-2h5l2.4 2.5H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20',
+ compare:'M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M12 3v18M6 11h3m6 1h3m-1.5-1.5v3',
+ plus:'M5 12h14M12 5v14',
+ pin:'M8 4h8M9 4v5l-3 4v2h12v-2l-3-4V4m-3 11v6',
+ grid:'M4 3h5q1 0 1 1v5q0 1-1 1H4q-1 0-1-1V4q0-1 1-1ZM15 3h5q1 0 1 1v5q0 1-1 1h-5q-1 0-1-1V4q0-1 1-1ZM4 14h5q1 0 1 1v5q0 1-1 1H4q-1 0-1-1v-5q0-1 1-1ZM15 14h5q1 0 1 1v5q0 1-1 1h-5q-1 0-1-1v-5q0-1 1-1Z'
+});

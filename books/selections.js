@@ -41,6 +41,11 @@ function excerpt(text,start,end){
  return {start:String(start),exact:text.slice(start,end),before:text.slice(Math.max(0,start-70),start).replace(/^[\uDC00-\uDFFF]/,''),
   after:text.slice(end,end+70).replace(/[\uD800-\uDBFF]$/,'')};
 }
+export function joinSpan(text,a,b){
+ const start=resolve(text,a),at=resolve(text,b);
+ if(start==null||at==null||at<start+a.exact.length)return;
+ return excerpt(text,start,at+b.exact.length);
+}
 export function resolve(text,a){
  if(!a.exact)return;
  const offset=Number(a.start);
@@ -67,7 +72,11 @@ function client(rect,doc){
 }
 export function selectionTools(ui){
  const bubble=$('#bubble'),roots=new Map(),bound=new WeakSet();
- let timer,hover,dragging=false,active,flash;
+ let timer,hover,dragging=false,active,flash,pending;
+ ui.cancelSpan=()=>{
+  if(!pending)return false;
+  pending=null;$('#span-quote')?.remove();return true;
+ };
  const clear=()=>{clearTimeout(timer);clearTimeout(hover);bubble.hidden=true;active=null};
  function paint(entry){
   const {root,part}=entry,w=root.ownerDocument.defaultView;
@@ -105,8 +114,14 @@ export function selectionTools(ui){
   if(!rect)return;
   let draft=item;
   if(!draft){
-   const a=(entry.map??=project(root)).fromRange(r);
+   let a=(entry.map??=project(root)).fromRange(r);
    if(!a?.exact)return;
+   if(pending){
+    if(part!==pending.part){ui.cancelSpan();message('跨页摘录仅限同一章，已取消起点');return}
+    a=joinSpan(entry.map.text,pending.anchor,a);
+    if(!a){message('请在起点之后选择结尾，或按 Esc 取消');return}
+    ui.cancelSpan();
+   }
    if(a.exact.length>32000){message('请将摘录控制在 32000 字以内');return}
    const heading=entry.label?.(r)||ui.pos?.label||'';
    const anchor={mode:'book',article:'BK_'+ui.key,part:String(part),...a,heading,author:ui.author,bookTitle:ui.title,format:ui.ext,stamp:new Date().toISOString()};
@@ -125,6 +140,15 @@ export function selectionTools(ui){
   }else{
    option('收为金句',async()=>{if(await ui.save(draft))doc.getSelection()?.removeAllRanges()});
    option('写想法',()=>ui.thought(draft));
+  }
+  if(ui.type==='ebook'&&!ui.actions.fixed&&ui.style.layout!=='scroll'){
+   option('跨页',async()=>{
+    ui.cancelSpan();pending={part,anchor:draft.anchor};
+    doc.getSelection()?.removeAllRanges();
+    const bar=el('div','选到哪里结束？同一章内可继续翻页　');bar.id='span-quote';
+    bar.append(el('button','取消',ui.cancelSpan));document.body.append(bar);
+    try{await ui.actions.step(1)}catch(e){ui.cancelSpan();throw e}
+   });
   }
   option('复制',()=>ui.copy(draft.text));
   option(ui.host.steward?.label||'交给 AI',()=>ui.assist(draft));
@@ -173,6 +197,7 @@ export function selectionTools(ui){
  bubble.onpointerleave=()=>{if(active)hover=setTimeout(clear,300)};
  ui.bind=(root,part,label)=>{
   if(!root)return;
+  if(pending&&pending.part!==part){ui.cancelSpan();message('已到下一章，跨页摘录只保留同一章的内容')}
   if(ui.type!=='pdf'&&!ui.actions.fixed)roots.clear();
   const entry={root,part,label};
   roots.set(part,entry);

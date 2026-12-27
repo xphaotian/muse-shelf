@@ -2,7 +2,7 @@
 // Search sources are explicit, read-only references. They never enter the catalogue or archives.
 window.Desk=(()=>{
  const find=d=>api('find',d);
- const kindNames={starred:'收藏夹',article:'馆藏',docs:'文档',talk:'对谈',quote:'金句',extract:'专题萃取'};
+ const kindNames={starred:'收藏夹',article:'馆藏',docs:'文档',talk:'对谈',quote:'金句',extract:'专题萃取',shelf:'书架与目录'};
  let epoch=0,queued=false;
  function search(scope){
   const choices=[['all','全部来源'],['catalog','全部馆藏'],['quotes','金句'],['extract','专题萃取'],['docs','外部文档'],['talk','历史对谈']];
@@ -12,7 +12,7 @@ window.Desk=(()=>{
    <div class="desk-bar find-foot"><div class="desk-actions"><button id="find-wide" aria-pressed="false" title="用同一段落中的相近线索找回记忆">放宽匹配</button><button id="find-agent" hidden>整理候选</button></div><button data-page="sources">检索来源 ↗</button></div>`,'finder-panel');
   const term=$('#term'),select=$('#scope');
   for(const [v,t] of choices)select.add(new Option(t,v));
-  for(const s of sources)select.add(new Option(s,'lib:'+s));
+  for(const s of sources)if(Stacks.enabled(s))select.add(new Option(Stacks.name(s),'lib:'+s));
   select.value=scope&&choices.some(a=>a[0]===scope)?scope:sources.includes(scope)?'lib:'+scope:'all';
   term.focus();
   const next=()=>{queued=false;clearTimeout(searchTimer);match()};
@@ -58,7 +58,9 @@ window.Desk=(()=>{
    if(!valid())return;
    const saved=['all','catalog'].includes(scope)?await FreeRead.search(q).catch(()=>[]):[];
    if(!valid())return;
-   hits=[...saved,...result.items];result.total+=saved.length;$('#find-agent').hidden=!hits.length;
+   const books=['all','catalog'].includes(scope)?Stacks.search(q).filter(b=>!saved.some(s=>s.id===b.id)):[];
+   const included=result.items.filter(h=>h.kind!=='article'||Stacks.enabled(records.get(h.id)?.lib));
+   hits=[...saved,...books,...included];result.total+=saved.length+books.length-(result.items.length-included.length);$('#find-agent').hidden=!hits.length;
    box.innerHTML=hits.map((h,i)=>{
     const r=h.kind==='article'&&records.get(h.id);
     const meta=[...new Set([r?r.lib+' · '+r.id:kindNames[h.kind],r?modeNames[h.mode]:h.source,h.role,h.approximate?'相近线索':'',r?.archived?'已归档':'',!r&&h.line?'L'+h.line:''].filter(Boolean))];
@@ -72,6 +74,7 @@ window.Desk=(()=>{
   const h=hits[i];if(!h)return;
   if(!h.kind)return pickArticle(i);
   addRecent('search',$('#term').value.trim());panel.close();
+  if(h.kind==='shelf')return BookRoom.read(h.id);
   if(h.kind==='starred')return FreeRead.resume(h.id);
   if(h.kind==='extract')return gotoPage('extract/'+h.id,{back:true});
   if(h.kind==='quote'){await Quotes.poll(true);return Quotes.view({id:h.id})}

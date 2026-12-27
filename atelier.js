@@ -75,6 +75,7 @@ function useBoard(space,name){
   const key='uses:'+space, uses=remembers(key,{});
   rememberUI(key,{...uses,[name]:(Number(uses[name])||0)+1});
 }
+const ignoreEye=name=>name&&name!==inbox?'<span class="at-ignore" data-at="ignore-board" data-value="'+safe(name)+'" title="忽略画板 · Delete"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span>':'';
 const boardIcon=name=>glyph(!name?'grid':name===inbox?'inbox':'folder',16);
 const spaceLabel=s=>s==='ai'?'AI 资产库':'灵感画板';
 const naturalOrder=new Intl.Collator('zh',{numeric:true});
@@ -419,7 +420,7 @@ class Gallery {
     if(!this.el.isConnected)return;
     if(back?.y)requestAnimationFrame(()=>{if(this.el.isConnected)window.scrollTo(0,back.y)});
     this.timer=setInterval(()=>{
-      if(!document.hidden&&this.el.isConnected&&!document.querySelector('dialog[open]')&&!this.importing&&!this.busy.size&&!this.loading&&!this.recycling&&!this.el.querySelector('details[open],select:focus,.at-board-filter [aria-expanded=true]')){
+      if(!document.hidden&&this.el.isConnected&&!document.querySelector('dialog[open]')&&!this.importing&&!this.busy.size&&!this.loading&&!this.recycling&&!document.querySelector('.ms-picker')&&!this.el.querySelector('details[open],select:focus,.at-board-filter [aria-expanded=true]')){
         this.refresh(false).catch(()=>{});
       }
     },6000);
@@ -465,7 +466,7 @@ class Gallery {
   get ai(){return this.space==='ai'}
   get destination(){
     const last=remembers('last:'+this.space);
-    return this.filter.board||(this.filter.scope==='inbox'?inbox:null)||(this.names.includes(last)?last:this.ai?'我的创作':inbox);
+    return this.filter.board||(this.filter.scope==='inbox'?inbox:null)||(this.names.includes(last)&&!this.ignored().has(last)?last:this.ai?'我的创作':inbox);
   }
   get key(){return 'layout:'+this.space+':'+(this.data.ids[this.space][this.filter.board]||this.filter.board)}
   saveView(){
@@ -486,7 +487,7 @@ class Gallery {
       if(!sorted.includes(this.filter[k]))this.filter[k]='';
       el.value=this.filter[k];
     };
-    if(!this.names.includes(this.filter.board))this.filter.board='';
+    if(this.ignored().has(this.filter.board)||!this.names.includes(this.filter.board))this.filter.board='';
     set('format','格式',this.items.map(extension).filter(v=>/^[a-z0-9]{2,5}$/.test(v)));
     set('source','来源',this.items.map(x=>x.platform));
     this.albums=[...new Set(this.items.flatMap(x=>x.albums))];
@@ -503,6 +504,21 @@ class Gallery {
     this.el.dataset.space=this.space;
     this.getView();
   }
+  ignored(){const list=remembers('ignore:'+this.space,[]);return new Set(Array.isArray(list)?list:[])}
+  setIgnore(name,off){
+    const names=this.ignored();if(!name||name===inbox)return;
+    if(off)names.add(name);else names.delete(name);
+    rememberUI('ignore:'+this.space,[...names]);
+    if(off&&this.filter.board===name){this.filter.board='';this.getView()}
+    if(off)this.picked=this.picked.filter(x=>!x.effectiveBoards.length||!x.effectiveBoards.every(n=>names.has(n)));
+    this.boardMenu(false);this.apply();this.message(off?'已忽略「'+name+'」，可从画板菜单恢复':'已恢复「'+name+'」');
+  }
+  ignoreDialog(name){
+    const d=document.createElement('dialog');d.className='at-ignored';
+    const rows=name?[name]:[...this.ignored()];
+    d.innerHTML='<div><strong>'+(name?'画板选项':'已忽略画板')+'</strong><button type="button" aria-label="关闭">'+glyph('x',16)+'</button></div><p>只影响此处浏览和搜索。原文件、喜欢标记与其他画板的收录都会保留。</p>'+rows.map((n,i)=>'<div>'+safe(n)+'<button data-row="'+i+'">'+(name?'忽略画板':'恢复显示')+'</button></div>').join('');
+    document.body.append(d);d.onclose=()=>d.remove();d.onclick=e=>{const b=e.target.closest('button');if(!b)return;d.close();d.remove();if(b.dataset.row!=null)this.setIgnore(rows[b.dataset.row],!!name)};d.showModal();
+  }
   boardLabel(name){
     return name||(this.ai?'全部分类':'全部画板');
   }
@@ -515,21 +531,26 @@ class Gallery {
       return;
     }
     const uses=remembers('uses:'+this.space,{});
-    const names=[...this.names].sort((a,b)=>(uses[b]||0)-(uses[a]||0)||naturalOrder.compare(a,b));
+    const ignored=this.ignored();const names=[...this.names].filter(n=>!ignored.has(n)).sort((a,b)=>(uses[b]||0)-(uses[a]||0)||naturalOrder.compare(a,b));
     list.setAttribute('aria-label',this.ai?'创作分类':'所在画板');
     list.innerHTML=['',...names].map(name=>{
       const selected=name===this.filter.board,label=safe(this.boardLabel(name));
       return `<button type="button" role="option" tabindex="-1" data-at="filter-board" data-value="${safe(name)}" aria-selected="${selected}" title="${label}">
-        ${boardIcon(name)}<span>${label}</span>${selected?glyph('tick',15):''}</button>`;
+        ${boardIcon(name)}<span>${label}</span>${selected?glyph('tick',15):''}${ignoreEye(name)}</button>`;
     }).join('');
+    if(ignored.size)list.insertAdjacentHTML('beforeend','<button type="button" data-at="restore-boards" role="option" tabindex="-1">已忽略画板 · '+ignored.size+'</button>');
     const rect=button.getBoundingClientRect(),below=innerHeight-rect.bottom;
     const above=below<Math.min(320,list.scrollHeight+16)&&rect.top>below;
     list.classList.toggle('at-above',above);
     list.style.maxHeight=Math.min(320,Math.max(80,(above?rect.top:below)-18))+'px';
-    list.querySelector('[aria-selected=true]').focus();
+    list.style.left='0px';
+    const pos=list.getBoundingClientRect();
+    list.style.left=Math.max(10-pos.left,Math.min(0,innerWidth-12-pos.right))+'px';
+    (list.querySelector('[aria-selected=true]')||list.firstElementChild)?.focus();
   }
   boardKeys(e){
     const list=this.$('#at-board-options');
+    if(e.key==='Delete'&&!list.hidden&&e.target.dataset.value){e.preventDefault();this.setIgnore(e.target.dataset.value,true);return}
     if(e.key==='Escape'&&!list.hidden){
       e.preventDefault();this.boardMenu(false,true);return;
     }
@@ -550,7 +571,9 @@ class Gallery {
     const all=this.items.filter(x=>!x.hidden).sort((a,b)=>b.taken-a.taken);
     const contents=new Map(this.names.map(n=>[n,[]]));
     for(const x of all)for(const n of x.effectiveBoards)contents.get(n)?.push(x);
+    const ignored=this.ignored();
     const names=this.names.filter(n=>{
+      if(ignored.has(n))return false;
       const items=contents.get(n);
       if(!this.ai&&!preferences.showEmpty&&!items.length)return false;
       return n.toLowerCase().includes(q)||items.some(x=>[x.title,x.caption,x.recipe].join(' ').toLowerCase().includes(q));
@@ -566,9 +589,10 @@ class Gallery {
         :'<img alt="" loading="lazy" src="'+safe(x.url)+'">').join('');
       return `<button class="at-board" data-at="board" data-value="${safe(n)}">
         <span class="at-cover" data-n="${top.length}">${tiles||glyph('folder',32)}</span>
-        <strong>${safe(n)}</strong><small>${mediaCount(items)}</small>
+        <strong>${safe(n)}</strong><small>${mediaCount(items)}</small>${ignoreEye(n)}
       </button>`;
     }).join('')||`<p class="at-empty">${q?'没有匹配的画板':this.ai?'还没有创作分类':'还没有可展示的画板，导入素材后就会出现在这里'}</p>`;
+    if(ignored.size)list.insertAdjacentHTML('beforeend','<button class="at-show-ignored" data-at="restore-boards">已忽略画板 · '+ignored.size+'　恢复显示</button>');
     for(const tile of list.querySelectorAll('[data-film]'))VideoCards.mount(tile,movies[+tile.dataset.film],null,{board:true});
     if(this.count)this.count.textContent=names.length+(this.ai?' 个分类':' 个画板');
   }
@@ -671,6 +695,11 @@ class Gallery {
       }
     });
     const boardFilter=this.$('.at-board-filter');
+    this.el.addEventListener('keydown',e=>{
+      const b=e.target.closest('.at-board');if(!b||e.key!=='Delete')return;
+      e.preventDefault();e.stopPropagation();this.setIgnore(b.dataset.value,true);
+    });
+    this.el.addEventListener('contextmenu',e=>{const b=e.target.closest('[data-at=board],[data-at=filter-board]');if(!b||!b.dataset.value||b.dataset.value===inbox)return;e.preventDefault();this.boardMenu(false);this.ignoreDialog(b.dataset.value)});
     boardFilter.addEventListener('keydown',e=>this.boardKeys(e));
     boardFilter.addEventListener('focusout',e=>{
       if(!boardFilter.contains(e.relatedTarget))this.boardMenu(false);
@@ -870,7 +899,9 @@ class Gallery {
     const start=f.time==='custom'?(f.from?+new Date(f.from+'T00:00:00'):0):
       f.time?+today-((Number(f.time)||1)-1)*86400000:f.scope==='recent'?+today-6*86400000:0;
     const end=f.time==='custom'&&f.until?+new Date(f.until+'T23:59:59.999'):Infinity;
+    const ignored=this.ignored();
     this.pool=this.items.filter(x=>{
+      if(!['liked','hidden'].includes(f.scope)&&x.effectiveBoards.length&&x.effectiveBoards.every(n=>ignored.has(n)))return false;
       if(!!x.hidden!==(f.scope==='hidden')||!matchesType(x,f.kind)||(f.format&&f.format!==extension(x))||
         (f.album&&!x.albums.includes(f.album))||(f.scope==='liked'&&!x.liked)||
         (f.scope==='inbox'&&!x.effectiveBoards.includes(inbox))||(f.scope==='duplicates'&&x.kind!=='image')||
@@ -1235,6 +1266,8 @@ class Gallery {
         if(choice){this.filter={...initFilter(),board:choice.name};await this.refresh()}
         break;
       }
+      case 'ignore-board':this.setIgnore(value,true);break;
+      case 'restore-boards':this.boardMenu(false);this.ignoreDialog();break;
       case 'board-menu':this.boardMenu(this.$('#at-board-options').hidden);break;
       case 'filter-board':
         this.boardMenu(false,true);
@@ -1381,7 +1414,8 @@ class Gallery {
     const position=this.found.indexOf(x);
     this.dialog.classList.toggle('at-dual',!single);
     this.dialog.classList.toggle('at-pinned',single&&this.pinned);
-    const peers=x.series?this.items.filter(y=>!y.hidden&&y.series===x.series).sort((a,b)=>a.rank-b.rank):[];
+    const ignoredBoards=this.ignored();
+    const peers=x.series?this.items.filter(y=>!y.hidden&&y.series===x.series&&(this.filter.scope==='liked'||!y.effectiveBoards.length||!y.effectiveBoards.every(n=>ignoredBoards.has(n)))).sort((a,b)=>a.rank-b.rank):[];
     if(!single||x.kind!=='video')this.exitViewerFullscreen();
     // Keep the same fullscreen element while changing the video inside it.
     if(!this.dialog.firstElementChild)this.dialog.innerHTML='<div class="at-shell"></div>';

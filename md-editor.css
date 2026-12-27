@@ -1,4 +1,11 @@
 @import url("./vendor/prosemirror.css");
+/* A blank file stays untouched until the reader chooses to write. */
+.article-text > .mde-start {
+  display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 18px;
+  border:1px solid var(--line);border-radius:13px;background:var(--tint);color:var(--accent);
+  font-size:15px;font-weight:500;line-height:1.5;transition:background .16s,border-color .16s;
+}
+.article-text > .mde-start:is(:hover,:focus-visible){border-color:var(--accent)}
 /* Reading rail and compact header share the same dynamic entry point. */
 .utilities > .mde-brush { display:none }
 .focus .utilities > .mde-brush { display:inline-flex }

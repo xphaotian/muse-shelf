@@ -10,6 +10,7 @@ window.Zabu=(()=>{
  const q=s=>dialog.querySelector(s);
  let origin,context,hideTimer,stage='',busy=false,revision=0,entry='',chosen='',onBack,runAction;
  const brand=$('.logo [data-zabu]');
+ if(brand)brand.innerHTML=Campfire.art();
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||!profile().motion;
  const wick=()=>enabled()?Campfire.html(profile().name):'';
  const book=()=>{
@@ -51,6 +52,7 @@ window.Zabu=(()=>{
  function refresh(){
   const p=profile();
   doc.toggleAttribute('data-z-quiet',!p.motion||!p.enabled);
+  doc.toggleAttribute('data-z-animate',p.motion&&p.enabled&&setting('camp-animate',false));
   brand.title=p.enabled?'召唤'+p.name+' · Alt + J':'返回漫游';
   brand.setAttribute('aria-label',brand.title);
   if(p.enabled)brand.setAttribute('aria-haspopup','dialog');else brand.removeAttribute('aria-haspopup');
@@ -61,7 +63,7 @@ window.Zabu=(()=>{
    camp.innerHTML=wick();
    if(follow&&camp.firstElementChild){origin=camp.firstElementChild;origin.setAttribute('aria-expanded','true');reflow()}
   }
-  pagesUI.refresh();
+  pagesUI.refresh();Campfire.schedule();
  }
  // A hover is a glance, not a modal operation. Keep the reader's selection,
  // focus and scroll position intact until the reader acts inside the panel.
@@ -149,6 +151,7 @@ window.Zabu=(()=>{
   dialog.innerHTML=`<div class="z-shell">
    <div class="z-top">${back?`<button data-za="back" aria-label="上一步">${icon('back',18)}</button>`:''}
     <span class="z-eyebrow">${esc(eyebrow||'书房管家　 /　'+profile().name)}</span>
+    ${id==='home'&&profile().motion&&matchMedia('(prefers-reduced-motion: reduce)').matches&&!setting('camp-animate',false)?'<button class="z-play-fire" data-za="play-fire" title="只为营火开启动画，不改系统设置">▷ 播放营火</button>':''}
     ${id==='home'?`<button data-za="more" title="更多服务与设置" aria-label="更多服务与设置">${icon('dots',20)}</button>`:''}
     <button data-za="close" aria-label="收起管家">${icon('x',16)}</button></div>
    ${['home','welcome'].includes(id)?lamp:''}
@@ -244,6 +247,10 @@ window.Zabu=(()=>{
       if(route.action==='search')return localSearch(route.query);
       a=route.action;
      }
+     if(a==='play-fire'){
+      saveLocal('camp-animate',true);doc.setAttribute('data-z-animate','');
+      q('.z-play-fire')?.remove();q('#z-question')?.focus({preventScroll:true});return
+     }
      if(a==='more')return moreServices();
      if(a==='journal')return pagesUI.journal(home);
      if(a==='memory')return pagesUI.memory(home);
@@ -303,8 +310,10 @@ window.Zabu=(()=>{
      ${field('dest','新文章默认存入 · 馆内子目录',p.rel,'每次选择，如「认知/新收录」',180)}
      <small>只影响下次入库。旧馆不迁移，目录在确认移动时建立。</small>
      <label>营火<select id="z-season">${options({auto:'跟随四季',spring:'春 · 杏黄',summer:'夏 · 冰蓝',autumn:'秋 · 琥珀',winter:'冬 · 橘红'},p.season)}</select></label>
+     <div id="z-fires">${['spring','summer','autumn','winter'].map((s,i)=>`<button type="button" data-preview="${s}">${Campfire.art(s)}${['春','夏','秋','冬'][i]}</button>`).join('')}</div>
      <label class="z-tick"><input type="checkbox" id="z-shuffle">这次重新抽一个小习惯</label>
      <label class="z-tick"><input type="checkbox" id="z-motion" ${p.motion?'checked':''}>火焰光影</label>
+     ${matchMedia('(prefers-reduced-motion: reduce)').matches?`<label class="z-tick"><input type="checkbox" id="z-animate" ${setting('camp-animate',false)?'checked':''}>系统减少动画时也让营火飘动</label>`:''}
      <label class="z-tick"><input type="checkbox" id="z-enabled" ${p.enabled?'checked':''}>启用管家</label>
     </details>
     ${footer(first?button('later','稍后再说'):button('files','整理文件夹','folder'),`<button type="submit" class="z-solid">${first?'下一步':'保存'}</button>`)}
@@ -316,12 +325,22 @@ window.Zabu=(()=>{
     if(name&&name!==next.name||user!==next.user)throw Error('称呼请用文字、数字、空格、间隔号或短横线。');
     const raw=q('#z-dest').value.trim();
     if(raw)next.rel=(await api('zabu',{op:'destination',rel:raw})).rel;
-    await pagesUI.pref(next,q('#z-shuffle').checked);saveLocal('steward',next);refresh();
+    await pagesUI.pref(next,q('#z-shuffle').checked);saveLocal('steward',next);if(q('#z-animate'))saveLocal('camp-animate',q('#z-animate').checked);refresh();
     if(a==='files'&&next.enabled)return files(()=>setup(false,back),first);
     if(first&&next.enabled)return ready(back);
     if(back&&next.enabled){toast('偏好已保存');return back()}
     hide();toast(next.enabled?'已为你保存偏好':'管家已收起，可从「更多 → 书房管家」重新开启');
    },back,'',first?'初 见　 /　01':'');
+   const fires=q('#z-fires'),season=q('#z-season'),motion=q('#z-motion');
+   function preview(){
+    fires.classList.toggle('hearth-pause',!motion.checked);
+    fires.classList.toggle('hearth-live',motion.checked&&(!q('#z-animate')||q('#z-animate').checked));
+    if(q('#z-animate'))q('#z-animate').disabled=!motion.checked;
+    for(const b of fires.children)b.ariaPressed=String(b.dataset.preview===core.season(season.value));
+    Campfire.schedule();
+   }
+   fires.onclick=e=>{const b=e.target.closest('button');if(b){season.value=b.dataset.preview;preview()}};
+   season.onchange=motion.onchange=preview;if(q('#z-animate'))q('#z-animate').onchange=preview;preview();
  }
  function ready(back){
   draw('ready','书房安顿好了。',`<p>选中文字可以收为金句。想聊聊，碰一下火苗就好。</p>
@@ -335,7 +354,7 @@ window.Zabu=(()=>{
    <p>可以只关联，文件留在原处。想把文章移入馆内，先选目录，再逐篇确认。</p>
    <div class="z-list">
    ${button('add','文章文件夹 <small>Markdown</small>'+icon('next',15),'folder')}
-   ${button('book','关联书籍目录 <small>仅首层，不移动</small>'+icon('next',15),'book')}</div>
+   ${button('book','关联书籍目录 <small>可选子目录，不移动</small>'+icon('next',15),'book')}</div>
    ${pinned.length?`<details><summary>已固定的阅读目录 · ${pinned.length}</summary>${pinned.map((s,i)=>`<div class="z-pinned"><button data-za="pin:${i}" title="${esc(s)}">${esc(s)}</button>${button('forget:'+i,'解除')}</div>`).join('')}</details>`:''}
    ${footer(button('undo','撤销上次移动'),button('finish',first?'进入收藏馆':'完成','','z-solid'))}`,
    async a=>{
@@ -512,7 +531,7 @@ window.Zabu=(()=>{
   const place=context?.kind;
   const guides={
    media:['怎样收集图片和视频？','把素材放进「图片素材」里的画板文件夹。文档配图不会自动加入。自己的生成作品放在 AI 资产库。'],
-   study:['怎样让书留在书房？','关联一个书籍文件夹，或阅读时点击「加入书房」。选中原文可收为金句，问管家时先确认所附材料。'],
+   study:['怎样让书留在书房？','关联一个书籍文件夹，或阅读时点击「加入书架」。选中原文可收为金句，问管家时先确认所附材料。'],
    quote:['怎样摘录和找回原句？','阅读时选中文字，点「收为金句」。在金句卡片上点来源，回到收藏时的位置。原书换过位置，可重新关联同一份文件。'],
    article:['怎么边读边记？','选中文字，就能收为金句、加入项目或问管家。文章右上角的更多菜单里可复制单篇蒸馏和画画吧任务。'],
    topics:['蒸馏和萃取有什么不同？','单篇蒸馏、图解均不归档。专题萃取从馆藏筛选后发起，校验通过才归档纳入的来源。要找回原文，去「更多 → 归档」。'],
@@ -538,7 +557,7 @@ window.Zabu=(()=>{
     const raw=q('#z-issue').value.trim();
     if(!raw)throw Error('请先写下问题或建议。');
     const clean=core.scrub(raw);
-    const body='灵感收藏馆 5.1 · '+place+' · '+(desktopHost?'桌面版':'浏览器')+'\n\n'+clean;
+    const body='灵感收藏馆 5.5 · '+place+' · '+(desktopHost?'桌面版':'浏览器')+'\n\n'+clean;
     draw('review','确认公开内容',`<p>${raw!==clean?'已遮盖部分疑似隐私。':''}仍请人工检查，书名、人名等可能未被识别。</p>
      <textarea id="z-public" rows="7" aria-label="脱敏后反馈" readonly>${esc(body)}</textarea>
      <small>复制后打开空白 Issue，在 GitHub 填标题、粘贴并决定是否发布。这里不会代发。</small>

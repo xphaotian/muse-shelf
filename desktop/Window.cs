@@ -301,6 +301,70 @@ sealed partial class Shelf {
         }
     }
 #endif
+#if !MUSE_VISUAL
+    // Only an explicit Windows picker can stage a directory. Messages carry
+    // opaque ids, never a caller-supplied path. Save only after confirmation.
+    string pendingGrant, pendingFolder;
+    long pendingBirth;
+    bool ShelfPage(string source){
+        Uri address;
+        return !quitting && ready && !initializing && view!=null && view.CoreWebView2!=null &&
+            Uri.TryCreate(source, UriKind.Absolute, out address) &&
+            address.GetLeftPart(UriPartial.Authority)==origin &&
+            (address.AbsolutePath=="/" || address.AbsolutePath=="/index.html");
+    }
+    static DirectoryInfo LocalShelfRoot(string path){
+        if(String.IsNullOrWhiteSpace(path)||path.StartsWith(@"\\")||path.IndexOf(':',2)>=0)throw new IOException();
+        var root=new DirectoryInfo(path);
+        if(root.Parent==null || !String.Equals(path.TrimEnd('\\'),root.FullName.TrimEnd('\\'),StringComparison.OrdinalIgnoreCase))throw new IOException();
+        var drive=new DriveInfo(root.Root.FullName).DriveType;
+        if(drive!=DriveType.Fixed && drive!=DriveType.Removable)throw new IOException();
+        for(var p=root;p!=null;p=p.Parent)if(!p.Exists || (p.Attributes&FileAttributes.ReparsePoint)!=0)throw new IOException();
+        return root;
+    }
+    void PreviewShelfFolder(string chosen){
+        if(!ShelfPage(view.CoreWebView2.Source))return;
+        var core=view.CoreWebView2;
+        pendingGrant=pendingFolder=null;
+        try{
+            if(chosen==null){core.PostWebMessageAsString("shelf:cancel");return;}
+            var root=LocalShelfRoot(chosen);
+            var dir=core.Environment.CreateWebFileSystemDirectoryHandle(root.FullName,CoreWebView2FileSystemHandlePermission.ReadOnly);
+            pendingFolder=root.FullName;pendingBirth=root.CreationTimeUtc.Ticks;
+            pendingGrant=Guid.NewGuid().ToString("N");
+            core.PostWebMessageAsJson(Json.Serialize(new {kind="shelf:directory",grant=pendingGrant}),new System.Collections.Generic.List<object>{dir});
+        }catch(Exception){core.PostWebMessageAsString("shelf:denied");}
+    }
+    void ShelfGrant(string key,string source){
+        if(!ShelfPage(source)||!ShelfPage(view.CoreWebView2.Source))return;
+        var fields=key.Split(':');
+        Guid id;
+        if(fields.Length!=3 || !Guid.TryParseExact(fields[2],"N",out id))return;
+        var token=id.ToString("N");var op=fields[1];
+        string file=Path.Combine(profile,"shelf-"+token+".link");
+        var core=view.CoreWebView2;
+        try{
+            if(op=="keep"){
+                if(pendingGrant!=token || pendingFolder==null)throw new IOException();
+                using(var fs=new FileStream(file, FileMode.CreateNew,FileAccess.Write,FileShare.None))
+                using(var writer=new BinaryWriter(fs)){
+                    writer.Write(pendingBirth);writer.Write(pendingFolder);
+                }
+                pendingFolder=pendingGrant=null;
+            }else if(op=="forget"){
+                File.Delete(file);
+            }else if(op=="restore"){
+                long birth;string path;
+                using(var reader=new BinaryReader(File.OpenRead(file))){birth=reader.ReadInt64();path=reader.ReadString();}
+                var root=LocalShelfRoot(path);
+                if(root.CreationTimeUtc.Ticks!=birth)throw new IOException();
+                var dir=core.Environment.CreateWebFileSystemDirectoryHandle(root.FullName,CoreWebView2FileSystemHandlePermission.ReadOnly);
+                core.PostWebMessageAsJson(Json.Serialize(new {kind="shelf:grant",grant=token,op=op,ok=true}),new System.Collections.Generic.List<object>{dir});return;
+            }else return;
+            core.PostWebMessageAsJson(Json.Serialize(new {kind="shelf:grant",grant=token,op=op,ok=true}));
+        }catch(Exception){core.PostWebMessageAsJson(Json.Serialize(new {kind="shelf:grant",grant=token,op=op,ok=false}));}
+    }
+#endif
     void Native(string key,CoreWebView2WebMessageReceivedEventArgs e){
         if(key=="tone:dark"||key=="tone:light")Theme(key=="tone:light");
 #if !MUSE_VISUAL
@@ -317,6 +381,16 @@ sealed partial class Shelf {
         if(key=="drop"&&e.AdditionalObjects!=null&&e.AdditionalObjects.Count>0){
             var f=e.AdditionalObjects[0] as CoreWebView2File;if(f!=null)OpenPath(f.Path);
         }
+        if(key=="shelf:directory"){
+            if(!ShelfPage(e.Source)||GetForegroundWindow()!=Handle)return;
+            BeginInvoke(new Action(()=>{
+                using(var picker=new FolderBrowserDialog{Description="选择要关联的本地文件夹 · 先预览，不移动文件",ShowNewFolderButton=false}){
+                    var chosen=picker.ShowDialog(this)==DialogResult.OK?picker.SelectedPath:null;
+                    if(!quitting && ready && view.CoreWebView2!=null)PreviewShelfFolder(chosen);
+                }
+            }));return;
+        }
+        if(key!=null && key.StartsWith("shelf:",StringComparison.Ordinal)){ShelfGrant(key,e.Source);return;}
         if(key=="zabu:folder"||key=="zabu:home"||key=="reading:folder"){
             var address=new Uri(e.Source);
             if((address.AbsolutePath!="/" && address.AbsolutePath!="/index.html")||!ready||quitting||GetForegroundWindow()!=Handle)return;

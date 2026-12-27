@@ -141,6 +141,7 @@ export function notebook(ui){
   if(!res)return false;
   if(modal.open)modal.close();
   ui.paint();
+  if(res.undo&&!res.duplicate)ui.reveal();
   if(res.duplicate)message('已经收录过这句话','查看',()=>ui.host.showQuote(res.item));
   else if(res.undo)message('已摘下 · 待整理','撤销',async()=>{await res.undo();ui.paint();message('已撤销收录')});
   else message('想法已更新');

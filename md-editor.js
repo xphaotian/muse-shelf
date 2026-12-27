@@ -254,6 +254,11 @@ async function synchronize(target, data) {
 }
 function mount() {
   const r = records.get(readId), target = targetFor(r);
+  const start = app.querySelector('.article-text > button.mde-start');
+  if (start && !start.onclick) {
+    start.insertAdjacentHTML('afterbegin', brush);
+    start.onclick = e => { e.stopPropagation(); openEditor(); };
+  }
   for (const aa of app.querySelectorAll('.read-side > button.type, .utilities > button.type')) {
     let button = aa.nextElementSibling;
     if (!button?.matches('.mde-brush')) {

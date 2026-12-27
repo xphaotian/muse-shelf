@@ -62,7 +62,7 @@ window.BookLaunch=(() => {
         choose, close:()=>sheet.close(), home:()=>{returnHome=true;sheet.close()}, change:open, supports,
         steward:window.Zabu?.book(), taskText:(q,material)=>ZabuCore.task(null,q,material),validTask:ZabuCore.valid,receipt:ZabuCore.receipt,
         sendTask:desktopHost && navigator.userAgent.includes('MuseChamber/3')?sendTask:null,
-        room:BookRoom, options, free:window.FreeRead, getQuotes:()=>Quotes.items, saveBook:Quotes.saveBook, poll:()=>Quotes.poll(true),
+        room:BookRoom, options, refreshShelf:()=>window.Stacks?.refresh(), free:window.FreeRead, getQuotes:()=>Quotes.items, saveBook:Quotes.saveBook, poll:()=>Quotes.poll(true),
         toProject:item=>Projects.add(item), showQuote:item=>{sheet.close();Quotes.view(item)},
         async collect(blob,title,page){
           if(window.FreeRead?.fresh)throw Error("请先建馆再保存摘图");
@@ -95,6 +95,7 @@ window.BookLaunch=(() => {
     }
     window.FreeRead?.closed();
     if(!readId&&page==='study')BookRoom.render(false);
+    if(!readId&&page==='library'&&window.Stacks&&document.querySelector('#shelf'))gallery();
   };
   sheet.oncancel=e=>{e.preventDefault();const win=sheet.firstChild?.contentWindow;if(win?.exitReader)win.exitReader();else sheet.close()};
   window.addEventListener('pagehide',()=>sheet.close());

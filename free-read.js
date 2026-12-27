@@ -95,7 +95,7 @@ window.FreeRead=(()=>{
    toast(msg,'undo','撤销');
   };
   if(!r.temp)return editLikes(d=>editCatalog(d,id,like,on),done);
-  if(!r.readingKey)return toast('请重新打开非空文件');
+  if(!r.readingKey)return toast('先写下正文并保存，再点赞或收藏');
   pending.add(id);
   try{
    await request({op:like?'like':on?'article':'remove',id,key:r.readingKey,title:r.title,name:r.local.entry.split(/[\\/]/).pop(),value:on});
@@ -113,6 +113,8 @@ window.FreeRead=(()=>{
   const tx=db.transaction('links',mode==='get'?'readonly':'readwrite'),store=tx.objectStore('links');
   let result;
   if(mode==='set'){
+   // Reopening a saved copy must not evict the original file handle: if
+   // the user unstars the copy the original may still be in their trail.
    if(value)store.put(value,key);
    const visible=new Set(setting('books',[]).map(x=>x.key));
    const scan=store.openKeyCursor();scan.onsuccess=()=>{const c=scan.result;if(!c)return;if(!visible.has(c.key))store.delete(c.key);c.continue()};
@@ -168,7 +170,7 @@ window.FreeRead=(()=>{
   if(await readCopy(key,anchor))return true;
   if(!privateMode())try{
    const h=await handles('get',key);
-   if(h&&(await h.queryPermission()==='granted'||await h.requestPermission()==='granted')){
+   if(h&&await BookRoom.canRead(h)){
     const f=await h.getFile();
     if(await BookRoom.identify(f)===key){BookLaunch.open(f,{key,handle:h,anchor});return true}
    }
@@ -176,6 +178,7 @@ window.FreeRead=(()=>{
   return false;
  }
  async function resume(key){
+  if(window.Volumes?.owns(key))return Volumes.openKey(key);
   if(await open(key))return;
   if(!fresh)return BookRoom.read(key,null,true);
   toast('请重新选择原文件，会按内容恢复进度');BookLaunch.choose();
@@ -272,7 +275,8 @@ window.FreeRead=(()=>{
  async function library(target,n){
   try{await request()}catch{return}
   if(!target.isConnected||target!==$('#shelf')||page!=='library'||state.lib||state.product||state.tags.length)return;
-  const ext=entries('saved');
+  const known=new Set(window.Stacks?.available().map(b=>b.key)||[]);
+  const ext=entries('saved').filter(([id])=>!known.has(id));
   if(!ext.length)return;
   const line=document.createElement('div');line.className='fr-strip';
   line.innerHTML='<button data-page="saved">收藏文档  ·  '+ext.length+'　→</button>'+ext.slice(0,4).map(([id,row])=>
@@ -305,6 +309,7 @@ window.FreeRead=(()=>{
   const {key,file,title,host:{options}}=ui;
   activeBook=key;
   const btn=ui.stage.ownerDocument.querySelector('#save-doc'),heart=ui.stage.ownerDocument.querySelector('#like-doc');
+  if(options.volume){btn.hidden=heart.hidden=true;return}
   const meta={key,title,name:file.name};
   const paint=()=>{
    const row=vault.items[key]||{};
@@ -314,7 +319,7 @@ window.FreeRead=(()=>{
     button.setAttribute('aria-label',button.title);button.disabled=false;
    }
   };
-  if(!ui.privateMode)handles('set',key,options.handle).catch(()=>{});
+  if(!ui.privateMode&&!options.fromFolder)handles('set',key,options.handle).catch(()=>{});
   async function change(like,desired,undoing=false){
    if(activeBook!==key||btn.disabled)return;
    const row=vault.items[key]||{},on=desired??!(like?row.liked:row.star);
@@ -352,6 +357,7 @@ window.FreeRead=(()=>{
   const doc=ui.stage.ownerDocument,wrap=doc.createElement('div'),chat=doc.createElement('form');
   doc.documentElement.dataset.zSeason=document.documentElement.dataset.zSeason;
   if(document.documentElement.hasAttribute('data-z-quiet'))doc.documentElement.setAttribute('data-z-quiet','');
+  if(document.documentElement.hasAttribute('data-z-animate'))doc.documentElement.setAttribute('data-z-animate','');
   wrap.id='z-camp';wrap.innerHTML=Campfire.html(Zabu.profile().name);doc.querySelector('#reader-rail').prepend(wrap);
   const wick=wrap.querySelector('button');wick.title='停留提问 · 点击回首页 · Alt+J';
   wick.setAttribute('aria-controls','book-chat');wick.setAttribute('aria-expanded','false');
@@ -390,14 +396,14 @@ window.FreeRead=(()=>{
  let stack=[];
  function track(ui){
   const {file,key,title,host:{options}}=ui;
-  stack=[{file,key,title,handle:options.handle},...stack.filter(x=>x.key!==key)].slice(0,8);
+  stack=[{file,key,title,handle:options.handle,fromFolder:options.fromFolder},...stack.filter(x=>x.key!==key)].slice(0,8);
   const doc=ui.stage.ownerDocument,button=doc.querySelector('#switch-book');
   if(stack.length<2)return;
   function switchTo(i){
    const entry=stack[i];
    if(!entry||i===0)return;
    if(!doc.defaultView.canSwitch())return doc.defaultView.fileNotice('请先处理正在编辑的问题');
-   BookLaunch.open(entry.file,{key:entry.key,handle:entry.handle});
+   BookLaunch.open(entry.file,{key:entry.key,handle:entry.handle,fromFolder:entry.fromFolder});
   }
   ui.switchBook=switchTo;
   button.hidden=false;

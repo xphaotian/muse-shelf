@@ -1,139 +1,69 @@
-#z-camp {
-  --z-camp-size: 46px;
-  display: grid;
-  width: var(--z-camp-size);
-  margin-inline-start: auto;
-  margin-block-end: 2px;
+/* The wick is a real member of the tool column, not a second viewport overlay. */
+#z-camp{--z-camp-size:46px;display:grid;justify-self:center;width:var(--z-camp-size);margin:0}
+#z-camp:empty,body.focus #z-camp{display:none}
+#z-camp > .z-campfire{width:var(--z-camp-size);height:var(--z-camp-size);min-width:0;min-height:0;padding:0;display:grid;place-items:center;border:0;background:transparent;box-shadow:none;position:relative;overflow:visible}
+.z-campfire:focus-visible{outline:2px solid var(--accent,var(--gold));outline-offset:2px;border-radius:10px}
+.reading{--wick-gap:clamp(18px,1.7vw,34px);--wick-width:50px;--wick-space:calc(var(--wick-width) + var(--wick-gap) + 10px)}
+/* A transformed parent would make the viewport-anchored fire scroll with the article. */
+.reading .reader{animation:none;--fire-line:78dvh}
+@media(min-width:1001px){
+ .reading:not(.framed) .reader > .read-side{width:46px;display:flex;flex-direction:column;align-items:center}
+ /* Leave the tools level with the contents. A fixed flex child keeps the
+    column's actual center even with a changed measure, zoom, or scrollbar. */
+ .reading:not(.framed) .read-side #z-camp{position:fixed;top:var(--fire-line);translate:0 -50%}
 }
-
-#z-camp:empty,
-body.focus #z-camp {
-  display: none;
+.reading .reader > .read-side{grid-row:1;grid-column:3;z-index:4;justify-items:center}
+.reading .read-side:has(#z-camp:only-child),.reading.framed .read-side{pointer-events:none}
+.reading .read-side #z-camp:empty{display:none}
+.read-side #z-camp{opacity:0;pointer-events:none;transition:opacity .32s}
+.read-side #z-camp:is(.lit,:focus-within,:has([aria-expanded=true])),.read-pinned .read-side #z-camp{opacity:1;pointer-events:auto}
+/* A document with its own scrollbar gets a dedicated gutter, like the PDF rail. */
+.reading.framed:not(.focus) #app.wrap:has(#z-camp:not(:empty)){
+ width:auto;max-width:none;margin-inline:clamp(14px,3vw,68px) var(--wick-space)
 }
-
-#z-camp > button {
-  width: var(--z-camp-size);
-  height: var(--z-camp-size);
+.reading.framed .reader > .read-side{display:grid;position:fixed;top:clamp(72px,calc(var(--fire-line) - 23px),calc(100dvh - 60px));right:var(--wick-gap);width:var(--wick-width);gap:0}
+.reading.framed .read-side > :not(#z-camp){display:none}
+@media(max-width:1000px){
+ .reading .reader > .read-side{pointer-events:none;display:grid;position:fixed;top:clamp(72px,calc(var(--fire-line) - 23px),calc(100dvh - 60px));right:var(--wick-gap);width:var(--wick-width);gap:0}
+ .reading .read-side > :not(#z-camp){display:none}
+ .reading.read-pinned:not(.framed,.focus) .reader:has(#z-camp:not(:empty)) .sheet{padding-inline-end:max(0px,calc(var(--wick-space) - (100vw - 100%)/2))}
 }
-
-
-.reader > #z-camp,body > #z-camp{
-  position:fixed;right:clamp(18px,2vw,36px);top:35dvh;
-  width:48px;z-index:7;opacity:0;pointer-events:none;
-  transition:opacity .32s;
+@media(max-width:600px){
+ .reading{--wick-gap:7px;--wick-width:40px;--wick-space:53px}
+ .read-side #z-camp{--z-camp-size:39px}
 }
-#z-camp.lit,#z-camp:focus-within,#z-camp:has([aria-expanded=true]){
-  opacity:1;pointer-events:auto;
+@media(min-width:1001px) and (max-height:590px){
+ .reading:not(.framed) .reader > .read-side{top:75px;gap:5px}
+ .reading:not(.framed) .read-side > button{height:36px;width:36px}
+ .read-side #z-camp{--z-camp-size:38px}
 }
-body.reading:not(.framed) .reader > .read-side{grid-row:1;grid-column:3}
-@media(prefers-reduced-motion:reduce){#z-camp{transition:none}}
-.z-campfire {
-  --cf-core: #fff1bc;
-  --cf-tip: #ffd086;
-  --cf-glow: #ff934d;
-  --cf-edge: #dd4e35;
-  --cf-rim: #a64035;
-  --cf-bark-light: #c08a66;
-  --cf-bark: #7b4b3c;
-  --cf-char: #382726;
-  --cf-cut: #dfa781;
-  display: inline-grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  vertical-align: top;
-  transition: none;
+@media(min-width:1001px) and (max-height:490px){
+ .reading:not(.framed) .reader{margin-top:20px;--fire-line:min(85dvh,100dvh - 38px)}
 }
-
-html[data-z-season="spring"] .z-campfire {
-  --cf-core: #fff8d9;
-  --cf-tip: #fff0a4;
-  --cf-glow: #efd068;
-  --cf-edge: #d79339;
-  --cf-rim: #9e6533;
-  --cf-bark-light: #bf9a71;
-  --cf-bark: #887052;
-  --cf-char: #40352d;
-  --cf-cut: #dec394;
+@media(min-width:1001px) and (max-height:375px){
+ .reading:not(.framed) .read-side :is(#percent,[data-top]){display:none}
+ .reading:not(.framed) .reader{margin-top:10px;--fire-line:calc(100dvh - 31px)}
 }
-
-html[data-z-season="summer"] .z-campfire {
-  --cf-core: #efffff;
-  --cf-tip: #c8f7ff;
-  --cf-glow: #82d9f4;
-  --cf-edge: #478bda;
-  --cf-rim: #316a9b;
-  --cf-bark-light: #8ca7b6;
-  --cf-bark: #52667d;
-  --cf-char: #273749;
-  --cf-cut: #b6cfda;
-}
-
-html[data-z-season="autumn"] .z-campfire {
-  --cf-core: #fff0ae;
-  --cf-tip: #ffd875;
-  --cf-glow: #f9b34b;
-  --cf-edge: #c97426;
-  --cf-rim: #97541f;
-  --cf-bark-light: #bb885a;
-  --cf-bark: #795237;
-  --cf-char: #3e2d23;
-  --cf-cut: #d6a874;
-}
-
-.z-campfire > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.z-campfire:focus-visible {
-  outline: 2px solid var(--accent, #bb7848);
-  outline-offset: 2px;
-}
-
-.z-campfire__core {
-  transform-origin: 33px 45px;
-}
-
-.z-campfire__sparks {
-  opacity: .72;
-}
-
-.z-campfire__crystals,
-.z-campfire__unread {
-  display: none;
-}
-
-html[data-z-season="summer"] .z-campfire__crystals,
-html[data-z-unread] .z-campfire__unread {
-  display: inline;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  html:not([data-z-quiet]) .z-campfire__core {
-    animation: z-campfire-sway 2.7s ease-in-out infinite;
-  }
-
-  html:not([data-z-quiet]) .z-campfire__sparks {
-    animation: z-campfire-rise 8s ease-out infinite;
-  }
-}
-
-@keyframes z-campfire-sway {
-  0%, 100% { transform: rotate(-4deg) scale(.97, 1.02); }
-  35% { transform: rotate(3deg) scale(1.02, .94); }
-  65% { transform: rotate(-1deg) scale(.99, 1.05); }
-  82% { transform: rotate(2deg) scale(1, .98); }
-}
-
-@keyframes z-campfire-rise {
-  0%, 72% { opacity: 0; transform: translateY(3px); }
-  79% { opacity: .95; }
-  91%, 100% { opacity: 0; transform: translateY(-5px); }
-}
+@media(prefers-reduced-motion:reduce){.read-side #z-camp{transition:none}}
+/* The drawing may extend beyond the trigger but cannot intercept pointer events. */
+.hearth{--paint:url('art/zabu-still-winter.webp');--ember:#ff8238;position:relative;isolation:isolate;display:block;flex:none;width:var(--z-camp-size,44px);aspect-ratio:1;pointer-events:none}
+html[data-z-season=spring] .hearth:not([data-fire]),.hearth[data-fire=spring]{--paint:url('art/zabu-still-spring.webp');--ember:#ffc057}
+html[data-z-season=summer] .hearth:not([data-fire]),.hearth[data-fire=summer]{--paint:url('art/zabu-still-summer.webp');--ember:#57ccff}
+html[data-z-season=autumn] .hearth:not([data-fire]),.hearth[data-fire=autumn]{--paint:url('art/zabu-still-autumn.webp');--ember:#ff9a23}
+.hearth:not(:has(canvas)){background:var(--paint) center/contain no-repeat,radial-gradient(ellipse 57% 54% at 50% 58%,color-mix(in srgb,var(--ember) 50%,transparent),transparent)}
+/* Limit the transparent wings independently of the height of rising embers. */
+.hearth-air{position:absolute;inset:-150% calc(0px - var(--wing,22px)) -50%;overflow:clip;pointer-events:none}
+.hearth-air canvas{position:absolute;display:block;pointer-events:none;left:50%;transform:translateX(-50%);top:0;width:calc(4 * var(--z-camp-size,44px));height:100%;max-width:none;max-height:none}
+.reading:not(.framed) .read-side{--wing:clamp(18px,6vw - 44px,52px)}
+.reading.framed .read-side,#reader-rail{--wing:9px}
+@media(max-width:1000px){.reading:not(.framed) .read-side{--wing:12px}}
+@media(max-width:600px){.reading .reader > .read-side{--wing:5px}}
+html[data-z-unread] :is(.logo,.z-campfire) .hearth:not([data-mood=diary]):after{content:'✦';position:absolute;top:2%;left:78%;font:15px/1 Georgia;color:var(--ember);text-shadow:0 0 6px var(--ember)}
+.logo .z-wick{display:grid;place-content:center;align-self:center;position:relative;margin:0;top:auto;transform:none;--z-camp-size:46px;overflow:visible}
+.logo .z-wick .hearth{margin-top:-3px}
+.logo .z-wick:before,.logo .z-wick:after{display:none}
+@media(max-width:700px){.logo .z-wick{--z-camp-size:38px}}
+#z-fires{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:12px 0 16px}
+#z-fires button{border:1px solid var(--line);border-radius:12px;background:transparent;color:inherit;display:grid;place-items:center;gap:4px;padding:5px 0 8px;height:auto;font-size:13px;--z-camp-size:clamp(35px,10vw,62px)}
+#z-fires button:is(:hover,[aria-pressed=true]){border-color:var(--accent);background:var(--tint)}
+#z-fires .hearth{--wing:10px;overflow:clip;overflow-clip-margin:12px}

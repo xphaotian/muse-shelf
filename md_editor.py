@@ -369,10 +369,12 @@ def _load_snapshot(cat, doc, backup_id):
     return raw, meta
 
 
-def _validate_text(doc, text):
+def _validate_text(doc, text, *, restoring=False):
     _check(isinstance(text, str) and len(text) <= _MAX_TEXT and not _CONTROL.search(text),
            'Markdown 内容格式有误或超过 2097152 字符')
-    _check(text.strip(), '文档不能为空，原内容未修改')
+    # Restoring a verified, user-selected backup can return to a new file.
+    # Ordinary autosave must never erase a document, even during selection/IME.
+    _check(text.strip() or (restoring and doc['kind'] != 'note'), '文档不能为空，原内容未修改')
     if doc['kind'] == 'note':
         _check('<!-- distilled:' not in text, '请不要在正文中修改蒸馏完成标记')
     elif doc['kind'] == 'entry' and 'library' in sys.modules:
@@ -436,7 +438,7 @@ def handle(data, cat):
             new_raw = _encode(_normal_newlines(text) + suffix, raw)
         else:
             new_raw, restored_meta = _load_snapshot(cat, doc, data.get('backupId'))
-            _validate_text(doc, _split(doc, new_raw)[0])
+            _validate_text(doc, _split(doc, new_raw)[0], restoring=True)
         if new_raw == raw:
             return _result(cat, doc, raw, meta_raw)
 

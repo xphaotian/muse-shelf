@@ -65,6 +65,8 @@ function drawPrint(id,width=1080){
 }
 function generatedCover(id){
  const hash=artSeed(id);
+ // Same draw for a tile, a hero and a reopen. Also allow the manual random button.
+ if(hash%17===0)return 'art/winter-valley.webp';
  if(hash%4===0&&!id.includes('-')&&records.size<=64)return 'art/edition-'+String((hash>>>2)%16).padStart(2,'0')+'.webp';
  if(!coverCache.has(id)){
   if(coverCache.size>=48)coverCache.delete(coverCache.keys().next().value);

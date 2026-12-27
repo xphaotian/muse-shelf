@@ -77,8 +77,10 @@ window.Projects=(()=>{
    const data=await get();if(!root.isConnected)return;
    db=data;project=db.projects.find(p=>p.id===state.project);selected=new Set(project?.items.map(x=>x.id).filter(id=>!state.unpicked?.includes(id)));
    if(project)return paint();
+   $('.intro').hidden=false;
    $('.intro .count').textContent=db.projects.length?db.projects.length+' 个':'';
-   root.innerHTML=`<div class="desk-bar"><span>从一次收集开始，留住一篇文章、一段对谈或一幅图。</span>
+   queueMicrotask(()=>{if(root.isConnected&&root.querySelector('#pj-folders'))Notebook.mount(root.querySelector('#pj-folders'))});
+   root.innerHTML=`<section id="pj-folders"></section><div class="desk-bar"><span>从一次收集开始，留住一篇文章、一段对谈或一幅图。</span>
     <button class="primary" data-pj="create">＋ 新建项目</button></div>
     <div class="pj-grid">${db.projects.map((p,i)=>`<button data-pj="open" data-id="${p.id}"><small>${two(i+1)}　/　${p.items.length} 份资料</small>
      <strong>${esc(p.title)}</strong><span>${esc(p.goal||p.items.at(-1)?.title||'尚未收集资料')}</span>

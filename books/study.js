@@ -63,7 +63,7 @@ function finder(ui){
 function bookmarks(ui){
  const key='markers-'+ui.key;
  let marks=ui.privateMode?[]:ui.read(key,[]);
- const same=(a,b)=>a?.page!=null?a.page===b.page:
+ const same=(a,b)=>a?.slot!=null&&a.slot!==b?.slot?false:a?.page!=null?a.page===b.page:
   a?.cfi?a.cfi===b.cfi:a?.index!=null?a.index===b.index:Math.abs(a?.position-b.position)<.002;
  const save=next=>{
   if(!ui.privateMode&&!ui.store(key,next))return false;
@@ -100,14 +100,20 @@ function settings(ui){
  function syncPin(){
   document.body.classList.toggle('keep',!!style.keep);
   pin.setAttribute('aria-pressed',!!style.keep);
-  pin.title=style.keep?'取消钉住 · 恢复自动收起':'钉住导航栏与右侧工具';
+  pin.title=style.keep?'取消钉住 · 鼠标静止 45 秒后收起':'钉住导航栏与右侧工具';
  }
  ui.preferences=show=>{
   prefs.hidden=!show;
   $('#style').setAttribute('aria-expanded',show);
   ui.reveal();
  };
- const refresh=()=>{for(const [b,{key,value}] of optionsByButton)b.setAttribute('aria-pressed',style[key]===value)};
+ const refresh=()=>{
+  for(const [b,{key,value}] of optionsByButton){
+   b.setAttribute('aria-pressed',style[key]===value);
+   b.disabled=ui.type==='ebook'&&(style.layout==='scroll'&&['edgeTurn','turn'].includes(key)||style.typeset==='original'&&['face','line','weight'].includes(key));
+   b.parentElement.classList.toggle('muted',b.disabled);
+  }
+ };
  function draw(){
   optionsByButton.clear();prefs.replaceChildren();
   function group(title,key,options){
@@ -125,8 +131,8 @@ function settings(ui){
    group('原页','night',[['原色',false],['夜读',true]]);
   }else if(!actions.fixed){
    const row=el('div');row.append(el('small','预设'),
-    el('button','舒适阅读',()=>change({weight:400,line:1.86,width:920},20)),
-    el('button','高密度',()=>change({weight:400,line:1.58,width:1260},17)));
+    el('button','舒适阅读',()=>change({typeset:'comfort',weight:400,line:1.86,width:920},20)),
+    el('button','高密度',()=>change({typeset:'comfort',weight:400,line:1.58,width:1260},17)));
    prefs.append(row);
    group('字体','face',[['苹方','sans'],['宋体','song']]);
    group('字重','weight',[['轻细',300],['常规',400],['适中',500]]);
@@ -141,19 +147,25 @@ function settings(ui){
    slider.ondblclick=run(()=>change({width:920}));
    ui.syncWidth=sync;sync();custom.append(el('small','自选'),slider,width);prefs.append(custom);
    if(ui.type==='ebook'){
-    group('排版','layout',[['翻页','page'],['滚动','scroll'],['双页','spread']]);
+    group('排版','typeset',[['舒适','comfort'],['原书','original']]);
+    group('版式','layout',[['自动','auto'],['单页','page'],['双页','spread'],['滚动','scroll']]);
+    group('动效','turn',[['系统','system'],['覆盖','cover'],['滑动','slide'],['仿真','curl'],['无','none']]);
+    const motion=el('small');motion.className='motion-tip';
+    const describe=()=>{motion.textContent=style.turn==='curl'?'从书页左、右边缘向内拖。轻拖放开可取消。':
+     style.turn==='system'?(matchMedia('(prefers-reduced-motion: reduce)').matches?'系统已减少动效。可手动选择翻页效果。':'默认覆盖翻页，系统减少动效时关闭。'):''};
+    ui.motionTip=describe;describe();prefs.append(motion);
     group('翻页','edgeTurn',[['键盘 / 滚轮',false],['加点按两侧',true]]);
    }
   }
   const extra=el('div');
-  if(!ui.host.free?.fresh&&!ui.privateMode)extra.append(el('button',$('#pin').title,()=>$('#pin').click()));
+  if(!ui.host.options.volume&&!ui.host.free?.fresh&&!ui.privateMode)extra.append(el('button',$('#pin').title,()=>$('#pin').click()));
   extra.append(el('button',ui.host.steward?.label||'交给 AI',()=>{ui.preferences(false);return ui.assist()}),
    el('button','恢复默认',()=>change({...ui.initial,keep:false},ui.type==='pdf'?100:ui.fontSize)));
   prefs.append(extra);refresh();
  }
  async function change(fields,size){
   if(fields.tone==='green')fields.night=false;
-  Object.assign(style,fields);ui.syncWidth?.();
+  Object.assign(style,fields);ui.syncWidth?.();ui.motionTip?.();
   document.documentElement.dataset.tone=style.tone;
   syncPin();
   if(size)await ui.resize?.(size);
@@ -177,44 +189,41 @@ function settings(ui){
 // One visibility state for all three edges. Never resize a page just to show
 // temporary controls; only an explicit pin changes the reading area.
 function navigation(ui){
- const body=document.body,prefs=$('#preferences');
- let timer,edge=false,scrollUntil=0;
- const controls='header,footer,#reader-rail';
+ const body=document.body,prefs=$('#preferences'),bars='header,footer,#reader-rail';
+ const idleMs=45000;
+ let timer,x,y;
+ function later(){
+  clearTimeout(timer);
+  if(!ui.style.keep&&!body.classList.contains('quiet'))timer=setTimeout(hide,idleMs);
+ }
  function hide(){
-  if(!ui.pos||ui.style.keep||edge||!prefs.hidden||$('#number')===document.activeElement)return;
-  if(document.querySelector('#book-chat:not([hidden]),:is(header,footer,#reader-rail):hover,:is(header,footer,#reader-rail) :focus-visible'))return;
+  if(ui.style.keep)return;
+  // Let people finish a question, edit, selection or keyboard operation.
+  if(!ui.pos||!$('#status').hidden||!prefs.hidden||!$('#outline').hidden&&!body.classList.contains('fixed')||
+     !$('#bubble').hidden||$('#drawer').open||ui.actions.clipping?.()||
+     document.querySelector('#book-chat:not([hidden]),#number:focus,:is(header,footer,#reader-rail) :focus-visible'))return later();
   body.classList.add('quiet');
  }
- function later(delay=360){
-  clearTimeout(timer);
-  if(!ui.style.keep)timer=setTimeout(hide,delay);
- }
- ui.reveal=delay=>{body.classList.remove('quiet');later(delay)};
- ui.settle=()=>later();
- ui.readingScroll=()=>{
-  scrollUntil=performance.now()+420;
-  if(edge){edge=false;later()}
- };
+ ui.reveal=()=>{body.classList.remove('quiet');later()};
+ ui.settle=later;
+ // Use screen coordinates across nested EPUB pages. Scrolling and page
+ // turns may change the element under the pointer, not the pointer itself.
+ ui.readingScroll=()=>ui.light?.reset();
  ui.edgeMove=e=>{
   if(e.pointerType==='touch'||e.buttons||ui.actions.clipping?.()||$('#drawer').open)return;
   const doc=e.target.ownerDocument;
   if(!doc||!doc.getSelection()?.isCollapsed||!$('#bubble').hidden)return;
-  const box=doc===document?null:doc.defaultView.frameElement?.getBoundingClientRect();
-  const x=e.clientX+(box?.left||0),y=e.clientY+(box?.top||0);
-  const near=y<24||y>innerHeight-24||x>innerWidth-Math.min(74,innerWidth*.017+42);
-  if(near===edge)return;
-  if(!near){edge=false;later()}
-  else if(performance.now()>=scrollUntil&&!ui.style.keep){edge=true;ui.reveal()}
+  if(x!=null&&Math.hypot(e.screenX-x,e.screenY-y)<4)return;
+  x=e.screenX;y=e.screenY;
+  if(!ui.style.keep)ui.reveal();
  };
  document.addEventListener('pointermove',ui.edgeMove,{passive:true});
- document.documentElement.addEventListener('pointerleave',()=>{edge=false;later()});
- ui.stage.addEventListener('scroll',ui.readingScroll,{passive:true});
- for(const bar of document.querySelectorAll(controls)){
-  bar.onpointerenter=()=>ui.reveal();
-  bar.onpointerleave=()=>{edge=false;later()};
+ for(const bar of document.querySelectorAll(bars)){
+  bar.onpointerdown=ui.reveal;
   bar.onfocusin=e=>{if(e.target.matches(':focus-visible'))ui.reveal()};
-  bar.onfocusout=()=>later();
+  bar.onfocusout=later;
  }
+ window.addEventListener('pagehide',()=>clearTimeout(timer),{once:true});
 }
 export function tools(ui){
  const {host,stage,actions}=ui,outline=$('#outline'),prefs=$('#preferences');
@@ -266,7 +275,7 @@ export function tools(ui){
  function escape(){
   if($('#drawer').open)$('#drawer').close();
   else if(!$('#bubble').hidden)$('#bubble').hidden=true;
-  else if(actions.cancelClip?.())return;
+  else if(ui.cancelSpan?.()||actions.cancelClip?.())return;
   else if(!prefs.hidden){ui.preferences(false);$('#style').focus({preventScroll:true})}
   else if(!outline.hidden)toggle(false);
   else if(!$('#return').hidden)$('#resume').click();
@@ -322,7 +331,7 @@ export function tools(ui){
   if(!prefs.hidden)ui.preferences(false);
   if(!outline.hidden)ui.fold();
   if(!ui.hasQuestion?.())ui.hideChat?.();
-  if(e.pointerType==='touch')ui.reveal(3200);
+  if(e.pointerType==='touch')ui.reveal();
  };
  $('#previous').onclick=run(()=>actions.step?.(-1));$('#next').onclick=run(()=>actions.step?.(1));
  $('#seek').oninput=()=>{$('#read-percent').textContent=Math.round($('#seek').value/10)+'%'};
@@ -341,26 +350,26 @@ export function tools(ui){
  stage.addEventListener('wheel',ui.wheel,{passive:false});
  document.addEventListener('pointerdown',ui.pointer);
  ui.ready=async()=>{
-  tab(current);ui.reveal(2200);
+  tab(current);ui.reveal();
   if(host.free?.fresh)return;
   host.free?.lamp(ui);
-  const pin=$('#pin');if(ui.privateMode){pin.hidden=true;return}
-  const pinned=()=>{pin.title='已加入书房';pin.setAttribute('aria-label',pin.title);pin.setAttribute('aria-pressed',true)};
+  const pin=$('#pin');if(ui.privateMode||host.options.volume){pin.hidden=true;return}
+  const pinned=()=>{pin.title='已加入书架';pin.setAttribute('aria-label',pin.title);pin.setAttribute('aria-pressed',true)};
   pin.onclick=run(async()=>{
-   if(pin.getAttribute('aria-pressed')==='true'){message('已在书房中');return}
+   if(pin.getAttribute('aria-pressed')==='true'){message('已在书架上');return}
    const join=async(f,h)=>{
     if(!f||await host.room.identify(f)!==ui.key)throw Error('与当前书籍不一致，未添加');
-    await host.room.pin(f,h,'',ui.key);pinned();message(h?'已加入书房':'已记录书目 · 下次可能需重选原文件');
+    await host.room.pin(f,h,'',ui.key);await host.refreshShelf?.();pinned();message(h?'已加入书架':'已记录书目 · 下次可能需重选原文件');
    };
    if(host.options.handle)return join(ui.file,host.options.handle);
    if(!window.showOpenFilePicker)return join(ui.file);
-   ui.dialog('加入书房',body=>{
-    body.append(el('p','临时阅读不记住本地路径。重新选择这本书，允许书房以后直接打开，原文件不移动。'),
+   ui.dialog('加入书架',body=>{
+    body.append(el('p','临时阅读不记住本地路径。重新选择这本书，允许书架以后直接打开，原文件不移动。'),
      el('button','选择原文件并关联',()=>host.room.select(false,async rows=>{
       $('#drawer').close();await join(rows[0]?.file,rows[0]?.handle)
      })),el('button','仅保存书目',()=>{$('#drawer').close();return join(ui.file)}));
    });
   });
-  try{if(await host.room.find(ui.key))pinned()}catch{}
+  try{const item=await host.room.find(ui.key);if(item&&(!host.room.markdown(ui.file)||host.room.manual(item)))pinned()}catch{}
  };
 }

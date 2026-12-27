@@ -18,7 +18,7 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly:System.Reflection.AssemblyInformationalVersion(Shelf.Release)]
 
 sealed partial class Shelf : Form {
-    public const string Release = "5.1";
+    public const string Release = "5.5";
     // File associations may still launch us through the old junction. Use the
     // physical directory that pathlib.resolve() reports, never relax the PID/root checks.
     [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)]

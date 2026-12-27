@@ -133,3 +133,27 @@
 .find-foot #find-wide[aria-pressed=true]{color:var(--accent)!important;background:var(--tint);border-radius:20px;padding-inline:10px}
 .find-foot #find-wide[aria-pressed=true]:before{content:'✓'}
 .finder-panel input#term{width:0;min-width:0}
+
+/* Primary sections and overflow are separate from the app settings menu. */
+#mast [data-sections]{width:32px;height:32px;flex:none;border-radius:12px;color:var(--dim)}
+#mast [data-sections]:is(.active,:hover,[aria-expanded=true]),#mast [data-menu][aria-expanded=true]{color:var(--accent);background:var(--tint)}
+#mast [data-sections] svg{width:21px;height:21px}
+#quick-menu.section-pop{width:min(238px,calc(100vw - 24px));padding:13px 15px}
+#quick-menu.section-pop h2{font:500 14px var(--sans);color:var(--dim)}
+#quick-menu .nav-pop [data-manage-nav]{margin-top:6px;border-top:1px solid var(--line);color:var(--accent)}
+#panel:has(.nav-prefs){width:min(450px,94vw)}
+.nav-prefs p{margin-top:0}
+.nav-rows h3{font:500 13px/1.6 var(--sans);color:var(--dim);margin:12px 0 6px}
+.nav-rows [data-column],.nav-prefs footer{display:flex;align-items:center;gap:4px;min-height:40px}
+.nav-rows [data-column]{border-bottom:1px solid var(--line)}
+.nav-rows [draggable=true]{cursor:grab}
+.nav-rows .dragging{opacity:.5}
+.nav-rows b{font-size:15px;font-weight:500;flex:1}
+.nav-rows span{width:22px;color:var(--dim)}
+.nav-rows button,.nav-prefs [data-defaults]{padding:6px 10px;color:var(--dim);border-radius:9px}
+.nav-rows button:disabled{opacity:.22;cursor:default}
+.nav-rows [data-action=pin]{font-size:14px;min-width:60px}
+.nav-rows [aria-pressed=false],.nav-rows button:enabled:hover,.nav-prefs [data-defaults]:hover{background:var(--tint);color:var(--accent)}
+.nav-prefs footer{justify-content:space-between;margin-top:16px}
+.nav-prefs .primary{padding:9px 22px}
+@media(max-height:760px){.nav-rows [data-column]{min-height:34px}.nav-rows button{padding-block:4px}}

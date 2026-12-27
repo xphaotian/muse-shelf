@@ -1,5 +1,5 @@
 'use strict';
-Object.assign(paths,{house:'M3 10.5 12 3l9 7.5M5 9v11h5v-6h4v6h5V9',dots:'M4 12h1m6 0h1m6 0h1',heart:'M12 21 3.8 13C-2 6 7 0 12 6c5-6 14 0 8.2 7Z',compact:'M3 5h18M3 10h18M3 15h18M3 20h18',timeline:'M5 3v18M10 6h11M10 12h7M10 18h10',pin:'M9 4h6v6l4 5H5l4-5zM12 15v6',compare:'M3 4h18v16H3zM12 4v16'});
+Object.assign(paths,{sliders:'M3 6h3m6 0h9M3 17h9m6 0h3M12 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM18 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',house:'M3 10.5 12 3l9 7.5M5 9v11h5v-6h4v6h5V9',dots:'M4 12h1m6 0h1m6 0h1',heart:'M12 21 3.8 13C-2 6 7 0 12 6c5-6 14 0 8.2 7Z',compact:'M3 5h18M3 10h18M3 15h18M3 20h18',timeline:'M5 3v18M10 6h11M10 12h7M10 18h10',pin:'M9 4h6v6l4 5H5l4-5zM12 15v6',compare:'M3 4h18v16H3zM12 4v16'});
 const panel=$('#panel');let toastTimer,undo,writing=false;
 function toast(text,action='',label=''){
  clearTimeout(toastTimer);const box=$('#toast');box.hidden=false;box.innerHTML=esc(text)+(action?` <button data-${action}>${esc(label)}</button>`:'');toastTimer=setTimeout(()=>box.hidden=true,4500);
@@ -12,22 +12,25 @@ function closeMore(focus=false){
  if(focus)moreTrigger?.focus({preventScroll:true});
  moreTrigger=null;more.replaceChildren();
 }
-function openMore(title,body){
+function openMore(title,body,trigger){
  clearTimeout(moreTimer);
- moreTrigger=$(readId?'[data-info]':'[data-menu]');if(!moreTrigger)return;
+ moreTrigger?.setAttribute('aria-expanded','false');
+ more.classList.toggle('section-pop',!!trigger);
+ moreTrigger=trigger||$(readId?'[data-info]':'[data-menu]');if(!moreTrigger)return;
  moreTrigger.setAttribute('aria-expanded','true');
  const rect=moreTrigger.getBoundingClientRect();
  more.innerHTML=`<div class="panel-title"><h2>${title}</h2><button data-close-more aria-label="收起菜单">${icon('x',16)}</button></div>${body}`;
- more.style.right=Math.max(10,innerWidth-rect.right-6)+'px';more.style.top=rect.bottom+5+'px';
+ more.style.right=Math.max(12,Math.min(innerWidth-rect.right-6,innerWidth-(trigger?238:340)-12))+'px';more.style.top=rect.bottom+5+'px';
+ more.style.maxHeight='min(720px,calc(100dvh - '+Math.ceil(rect.bottom+19)+'px))';
  more.hidden=false;
  if(readId)QuoteReader.refresh();
 }
-const moreArea='[data-menu],[data-info],#quick-menu';
+const moreArea='[data-sections],[data-menu],[data-info],#quick-menu';
 document.addEventListener('pointerover',e=>{
  if(e.pointerType!=='mouse'||panel.open||$('#photo').open)return;
  const area=e.target.closest(moreArea);if(!area)return;
  clearTimeout(moreTimer);
- if(area!==more&&area!==moreTrigger){if(area.hasAttribute('data-info'))info();else showMenu()}
+ if(area!==more&&area!==moreTrigger){if(area.hasAttribute('data-info'))info();else if(area.hasAttribute('data-sections'))mastSections.open();else showMenu()}
 });
 document.addEventListener('pointerout',e=>{
  if(e.pointerType==='mouse'&&moreOpen()&&e.target.closest(moreArea)&&!e.relatedTarget?.closest?.(moreArea)){
@@ -77,7 +80,7 @@ function manageAlbum(d){
  editLikes(x=>{x.albums=name?x.albums.map(t=>t===a?name:t):x.albums.filter(t=>t!==a);for(const list of [x.likes,x.parked||{}])for(const k in list)list[k]=list[k].map(t=>t===a?name:t).filter(Boolean);if(state.album===a)state.album=name||null},()=>albumPanel(''));
 }
 function tagPanel(){
- const pool=basePool().filter(r=>!state.lib||r.lib===state.lib);
+ const pool=basePool().filter(r=>Stacks.matches(r,state.lib));
  modal('筛选馆藏',`<div class="pills">${[['','全部状态'],['none','未蒸馏'],['hasNote','已有蒸馏'],['hasRecap','已有图解']].map(([v,t])=>`<button data-product="${v}" ${pressed(v,state.product)}>${t}</button>`).join('')}</div><p>多选时，显示同时拥有这些标签的内容。标签由本地维护文件和 Agent 管理。</p><div class="pills">${OTT_DATA.tags.map(t=>[t,pool.filter(e=>e.labels.includes(t)).length]).filter(([t,n])=>n||state.tags.includes(t)).map(([t,n])=>`<button data-tag="${esc(t)}" aria-pressed="${state.tags.includes(t)}">${esc(t)} <small>${n}</small></button>`).join('')}</div><button data-close class="primary">查看 ${results.length} 条</button> <button data-extract="filter">萃取 ↗</button>`,'tag-panel');
 }
 function galleryOptions(){
@@ -89,7 +92,7 @@ function galleryOptions(){
  </div>`;
 }
 function showMenu(){
- openMore('我的收藏馆 · 5.1',`<div class="menu-list">${mastSections.more()}<button data-zabu-settings>书房管家 <small>${esc(window.Zabu?.profile().name||'扎布')}</small></button><button data-study>书房 <small>藏书与重读</small></button><button data-books>临时阅读 <small>Ctrl+O</small></button><button data-page="archive">归档 <small>${rows.filter(r=>r.archived).length}</small></button>${galleryOptions()}<button data-page="edition">私人出版</button><button data-page="talk">对谈</button><button data-page="sources">检索来源</button>${Quotes.homeOption()}<button data-export>导出文章专辑与标记</button><button data-file-help>默认阅读器 <small>设置方法</small></button><button data-privacy>记录阅读和搜索历史 <small>${privateMode()?'关':'开'}</small></button><button data-clear>清除历史与阅读进度</button><a href="验收清单.html" target="_blank">验收与反馈 ${icon('up',15)}</a></div>`);
+ openMore('我的收藏馆 · 5.5',`<div class="menu-list"><button data-tour>快速上手 <small>3 页 · 5.5</small></button><button data-zabu-settings>书房管家 <small>${esc(window.Zabu?.profile().name||'扎布')}</small></button><button data-books>临时阅读 <small>Ctrl+O</small></button><button data-page="archive">归档 <small>${rows.filter(r=>r.archived).length}</small></button>${galleryOptions()}<button data-page="edition">私人出版</button><button data-page="talk">对谈</button><button data-page="sources">检索来源</button>${Quotes.homeOption()}<button data-export>导出文章专辑与标记</button><button data-file-help>默认阅读器 <small>设置方法</small></button><button data-privacy>记录阅读和搜索历史 <small>${privateMode()?'关':'开'}</small></button><button data-clear>清除历史与阅读进度</button><a href="验收清单.html" target="_blank">验收与反馈 ${icon('up',15)}</a></div>`);
 }
 function promptFor(r,kind){
  const p=r.local,id=r.id,note=kind==='note',skill=note?'muse-distill':'muse-recap',script=note?'note':'render';
@@ -170,8 +173,9 @@ async function syncVoice(){
 function handleTool(el,ev){
  const d=el.dataset;
  if(d.closeMore!=null)closeMore(true);
- else if(d.menu!=null||d.info!=null){
-  if(!moreOpen()){if(d.menu!=null)showMenu();else info()}
+ else if(d.manageNav!=null)mastSections.manage();
+ else if(d.menu!=null||d.info!=null||d.sections!=null){
+  if(!moreOpen()||el!==moreTrigger){if(d.sections!=null)mastSections.open();else if(d.menu!=null)showMenu();else info()}
   else if(ev.pointerType==='touch')closeMore();
   if(ev.detail===0&&moreOpen())more.querySelector('button').focus();
  }
@@ -184,6 +188,7 @@ function handleTool(el,ev){
   else el.setAttribute('aria-checked',String(value));
  }
  else if(d.fileHelp!=null)modal('用收藏馆打开本机文档',`<p>在文件资源管理器中，右键一个文件，选「打开方式 → 选择其他应用 → 在电脑上选择应用」，找到本机新版「灵感收藏馆.exe」。先试一次，确认合适后再选「始终」。不同扩展名需分别设置。</p><p>支持未加密的 PDF、Word、EPUB、MOBI、AZW / AZW3、FB2、FBZ、CBZ、Markdown 和 TXT。旧 DOC 仅读正文。</p><p>双击就能阅读。点 ♡ 表示爱看；点 ☆ 才保存副本。按 Ctrl + O 可换一本，Aa 里设置护眼绿。</p>`);
+ else if(d.page==='study'){closeMore();Stacks.go('@shelf')}
  else if(d.page)gotoPage(d.page);
  else if(d.heart)toggleLike(d.heart);
  else if(d.saveDoc)FreeRead.toggle(d.saveDoc,false);
@@ -204,7 +209,7 @@ function handleTool(el,ev){
  else if(d.copyPrompt!=null)copyText($('textarea').value);
  else if(d.copyBlock!=null)copyText(el.copyValue);
  else if(d.copyBody!=null)copyText(current==='video'||current==='videoCompare'?(modes.full||modes.raw||modes.text||records.get(readId).title):current==='compare'?[modes.recap,modes.text||modes.full||modes.raw].join('\n\n'):modes[current]);
- else if(d.path)copyText(records.get(readId).local[d.path]);
+ else if(d.path&&records.get(readId)?.local?.[d.path])copyText(records.get(readId).local[d.path]);
  else if(d.file||d.reveal)api('open',{id:readId,kind:d.file||d.reveal,reveal:!!d.reveal}).catch(e=>alert(e.message));
  else if(d.sync!=null)syncVoice();
  else if(d.viewAssets!=null){const r=records.get(readId);viewer(r.assetFiles.map(f=>({r,f})))}

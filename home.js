@@ -16,7 +16,7 @@ function resetFeatured(renew=false){
  const pool=active(),n=Math.min(pool.length,5),next=Array(n).fill(null),used=new Set();
  const previous=new Set(renew?featured:setting('lastHero',[]));
  const visits=privateMode()?{}:setting('visits',{}),recent=new Set(privateMode()?[]:setting('recent',[]));
- function place(i,id){if(i<n&&id&&!next[i]&&!used.has(id)&&records.has(id)&&!records.get(id).archived){next[i]=id;used.add(id)}}
+ function place(i,id){if(i<n&&id&&!next[i]&&!used.has(id)&&records.has(id)&&Stacks.enabled(records.get(id).lib)&&!records.get(id).archived){next[i]=id;used.add(id)}}
  for(const [i,id] of Object.entries(homePrefs.pins))place(+i,id);
  for(const id of Object.values(homePrefs.pins))if(next.includes(null))place(next.indexOf(null),id);
  if(!renew)featured.forEach((id,i)=>place(i,id));

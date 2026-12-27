@@ -37,8 +37,8 @@ function featuredBlock(){
  <div class="pager"><button data-step="-1" aria-label="上一篇推荐">${icon('prev',17)}</button><span>${two(state.slide+1)} <i></i> ${two(featured.length)}</span><button data-step="1" aria-label="下一篇推荐">${icon('next',17)}</button></div>
  </section>`;
 }
-const active=()=>rows.filter(r=>!r.archived);
-const pages={saved:['收藏夹','COLLECTIONS'],loved:['点赞','LIKES'],trail:['阅读足迹','HISTORY'],study:['书房','READING ROOM'],home:['漫游','DISCOVER'],library:['全部馆藏','COLLECTION'],voice:['声音','VOICE NOTES'],likes:['精品','FAVORITES'],quotes:['金句','QUOTES'],archive:['归档','ARCHIVE'],topics:['专题','CURATED'],recent:['最近阅读','HISTORY'],media:['素材馆','ATELIER'],projects:['项目','PROJECTS'],talk:['对谈','CONVERSATIONS'],sources:['检索来源','SOURCES'],document:['文档','DOCUMENT'],edition:['私人出版','EDITION']};
+const active=()=>rows.filter(r=>!r.archived&&Stacks.enabled(r.lib));
+const pages={saved:['收藏夹','COLLECTIONS'],loved:['点赞','LIKES'],trail:['阅读足迹','HISTORY'],study:['书架','READING ROOM'],home:['漫游','DISCOVER'],library:['全部馆藏','COLLECTION'],voice:['声音','VOICE NOTES'],likes:['精品','FAVORITES'],quotes:['金句','QUOTES'],archive:['归档','ARCHIVE'],topics:['专题','CURATED'],recent:['最近阅读','HISTORY'],media:['素材馆','ATELIER'],projects:['项目','PROJECTS'],talk:['对谈','CONVERSATIONS'],sources:['检索来源','SOURCES'],document:['文档','DOCUMENT'],edition:['私人出版','EDITION']};
 let topics=window.OTT_DATA?.topics||[];
 function updateSources(){
  const libs=new Set(rows.map(r=>r.lib));
@@ -53,19 +53,20 @@ function basePool(){
 }
 const pressed=(a,b)=>`aria-pressed="${a===b}"`;
 function toolbar(home){
- const pool=basePool();const tabs=home?['全部',...sources.slice(0,3)]:['',...sources];
+ if(page==='library'&&Stacks.get(state.lib)?.kind==='folder')return '<div class="toolbar">'+Stacks.rail()+'</div>';
+ const pool=basePool();const tabs=home?['全部',...sources.filter(Stacks.enabled).slice(0,3)]:['',...sources];
  const choices=tabs.map(k=>`<button data-${home?'cat':'lib'}="${esc(k)}" ${pressed(home?state.cat:state.lib,k)}>${esc(k||'全部')}${home?'':`<small>${k?pool.filter(e=>e.lib===k).length:pool.length}</small>`}</button>`).join('');
  const view=layout();
  return `<div class="toolbar ${home?'home-tools':''}">
  ${home?`<h2>${star()}灵感拾选</h2>`:''}
- ${page==='voice'?`<span class="rec-hint">${icon('sound')} 按月浏览</span><button data-sync>同步录音</button>`:`<div class="rail">${choices}</div>`}
+ ${page==='voice'?`<span class="rec-hint">${icon('sound')} 按月浏览</span><button data-sync>同步录音</button>`:`${page==='library'?Stacks.rail():'<div class="rail">'+choices+'</div>'}`}
  ${home?`<button class="refresh" data-mix>${icon('mix',16)}换一组</button>`:`<button data-luck title="从当前结果随机阅读">${icon('mix')}</button><button data-tags title="按标签筛选">${icon('tag')}${state.tags.length+Number(!!state.product)||''}</button><label class="sorting" title="排序">${icon('order',18)}<select aria-label="排序" id="sort">${[...(['likes','recent'].includes(page)&&view!=='timeline'?[['saved','最近添加']]:[]),['new','最新优先'],['old','最早优先'],['title','标题排序']].map(([v,t])=>`<option value="${v}" ${v===state.sort?'selected':''}>${t}</option>`).join('')}</select></label>`}
  <div class="views">${(home?['grid','list']:['grid','list','compact','timeline']).map((v,i)=>`<button data-view="${v}" aria-label="${['画廊','列表','紧凑','时间轴'][i]}" title="${['画廊','列表','紧凑','时间轴'][i]}" ${pressed(view,v)}>${icon(v,17)}</button>`).join('')}</div></div>`;
 }
 function layout(){return setting('layout-'+page,page==='voice'||page==='recent'?'list':'grid')}
 function selectRows(){
- if(page==='home')return homeOrder.map(id=>records.get(id)).filter(r=>r&&!r.archived&&r.id!==featured[state.slide]&&(state.cat==='全部'||state.cat===r.category));
- let pool=basePool().filter(e=>(!state.lib||e.lib===state.lib)&&state.tags.every(t=>e.labels.includes(t))&&(!state.product||(state.product==='none'?!e.hasNote:e[state.product])));
+ if(page==='home')return homeOrder.map(id=>records.get(id)).filter(r=>r&&!r.archived&&Stacks.enabled(r.lib)&&r.id!==featured[state.slide]&&(state.cat==='全部'||state.cat===r.category));
+ let pool=basePool().filter(e=>Stacks.matches(e,state.lib)&&state.tags.every(t=>e.labels.includes(t))&&(!state.product||(state.product==='none'?!e.hasNote:e[state.product])));
  if(layout()!=='timeline'&&state.sort==='saved')return pool;
  return pool.sort((a,b)=>state.sort==='title'&&layout()!=='timeline'?a.title.localeCompare(b.title,'zh'):(state.sort==='old'?1:-1)*(a.date.localeCompare(b.date)||a.id.localeCompare(b.id)));
 }
@@ -125,48 +126,114 @@ function fill(){
  const empty=state.lib||state.product||state.tags.length?'没有同时满足条件的内容 <button data-reset>清除筛选</button>':({voice:'把微信输入法导出的逐字稿放进 inbox/ 下的独立文件夹，再点「同步录音」。',likes:'馆内同时点赞和收藏的文章会在这里按专辑展示。',archive:'手动归档和专题萃取已纳入的文章会出现在这里。',recent:'还没有阅读记录。'}[page]||'这里暂时没有内容');
  $('#shelf').innerHTML=`<div class="tiles ${view} ${view==='timeline'?'list':''}">${body}</div>`+(!results.length?`<div class="empty">${empty}</div>`:view!=='timeline'&&results.length>state.n?'<button class="more" data-more>加载更多</button>':page==='home'?`<a class="more" href="#library">全部 ${active().length} 条馆藏 ${icon('go')}</a>`:'');
  if(page==='home')Quotes.home();
- if(page==='library')FreeRead.library($('#shelf'),results.length);
  if($('.count'))$('.count').textContent=`${results.length} 条`;
+ if(page==='library'){Stacks.showFiles();FreeRead.library($('#shelf'),results.length)}
 }
-// Keep the source order in index.html. Extra sections use the existing More
-// menu rather than crowding the header or disappearing behind the window edge.
+// Order is local to a room. A narrow window never changes saved preferences.
 const mastSections=(()=>{
- const bar=$('#mast nav'),menu=$('#mast [data-menu]'),links=$$('#mast nav a');
- const cap=9;
- let shown=0;
+ const bar=$('#mast nav'),menu=$('#mast [data-sections]'),links=$$('#mast nav a');
+ const key='navigation-'+(window.OTT_DATA?.roomKey||'local'),cap=9;
+ const byId=new Map(links.map(a=>[a.hash.slice(1),a]));
+ const defaults=[...byId.keys()];
+ const legacyShelf=Stacks.get('@shelf');
+ const fallback=defaults.slice(0,cap).filter(id=>id!=='study'||!legacyShelf?.hidden&&!legacyShelf?.off);
+ function restore(){
+  const value=setting(key,null);
+  const valid=Array.isArray(value)?[...new Set(value.filter(id=>byId.has(id)))].slice(0,cap):[];
+  return valid.length?valid:fallback.slice();
+ }
+ let primary=restore();
+ const order=()=>primary.concat(defaults.filter(id=>!primary.includes(id)));
  function sync(){
-  if(!menu)return;
   const dest=['loved','likes'].includes(page)?'saved':page;
-  const active=links.find(a=>a.hash==='#'+dest);
+  const active=byId.get(dest);
   for(const a of links){
    a.classList.toggle('active',a===active);
    if(a===active)a.setAttribute('aria-current','page');
    else a.removeAttribute('aria-current');
   }
   menu.classList.toggle('active',!!active?.hidden);
-  menu.title=menu.ariaLabel=active?.hidden?'更多 · '+active.textContent:'更多';
+  menu.title=menu.ariaLabel=active?.hidden?'更多栏目 · '+active.textContent:'更多栏目与导航管理';
  }
  function fit(){
-  if(!bar?.clientWidth)return;
-  shown=Math.min(cap,links.length);
-  links.forEach((a,i)=>a.hidden=i>=shown);
-  while(shown>1&&bar.scrollWidth>bar.clientWidth+1)links[--shown].hidden=true;
+  if(!bar.clientWidth)return;
+  const visible=primary.map(id=>byId.get(id));
+  for(const a of links)a.hidden=!visible.includes(a);
+  while(visible.length>1&&bar.scrollWidth>bar.clientWidth+1)visible.pop().hidden=true;
   sync();
  }
- if(bar&&menu){
-  new ResizeObserver(fit).observe(bar.parentElement);
-  document.fonts.ready.then(fit);
+ function arrange(){
+  for(const id of order())bar.insertBefore(byId.get(id),menu);
   fit();
  }
- const more=()=>links.slice(shown).map(a=>'<button data-page="'+esc(a.hash.slice(1))+'"'+(a.classList.contains('active')?' aria-current="page"':'')+'>'+esc(a.textContent)+'</button>').join('');
- return {sync,more};
+ function commit(ids){
+  if(!ids.length||ids.length>cap)return;
+  try{localStorage.setItem('muse-'+key,JSON.stringify(ids))}
+  catch{toast('本机空间不足，未能保存导航偏好');return}
+  primary=ids;arrange();
+ }
+ function move(id,target){
+  const ids=primary.slice(),i=ids.indexOf(id),j=ids.indexOf(target);
+  if(i>=0&&j>=0&&i!==j){ids.splice(j,0,...ids.splice(i,1));commit(ids)}
+ }
+ function pin(id){
+  if(!byId.has(id))return;
+  if(primary.includes(id))commit(primary.filter(k=>k!==id));
+  else commit([...primary.slice(0,cap-1),id]);
+ }
+ function manage(){
+  modal('管理主导航','<div class="nav-prefs"><p>拖动排序，或用箭头移动。收起的栏目仍可从「…」打开。</p><div class="nav-rows"></div><footer><button data-defaults>恢复默认</button><button data-close class="primary">完成</button></footer></div>','st-dialog');
+  const box=panel.querySelector('.nav-rows');
+  function paint(focus,control){
+   const label=id=>esc(byId.get(id).textContent);
+   const full=primary.length===cap;
+   const row=(id,i)=>{
+    const direct=i<primary.length;
+    const title=label(id);
+    return '<div data-column="'+id+'" draggable="'+direct+'">'+
+     (direct?'<span aria-hidden="true">⠿</span>':'')+'<b>'+title+'</b>'+
+     (direct?'<button data-action="up" aria-label="上移'+title+'" '+(!i?'disabled':'')+'>↑</button>'+
+      '<button data-action="down" aria-label="下移'+title+'" '+(i===primary.length-1?'disabled':'')+'>↓</button>':'')+
+     '<button data-action="pin" aria-pressed="'+direct+'" aria-label="'+(direct?'收起':'放回')+title+'" '+(direct&&primary.length===1?'disabled':'')+'>'+(direct?'收起':'放到顶栏')+'</button></div>';
+   };
+   const all=order();
+   box.innerHTML='<h3>顶栏　'+primary.length+' / '+cap+'</h3>'+primary.map(row).join('')+
+    (all.length>primary.length?'<h3>更多栏目'+(full?'　·　放回一项将收起「'+label(primary.at(-1))+'」':'')+'</h3>'+all.map((id,i)=>i<primary.length?'':row(id,i)).join(''):'');
+   if(focus){
+    const el=box.querySelector('[data-column="'+focus+'"]');
+    (el?.querySelector('[data-action="'+control+'"]:enabled')||el?.querySelector('[data-action="pin"]'))?.focus();
+   }
+  }
+  box.onclick=e=>{
+   const b=e.target.closest('[data-action]');if(!b)return;
+   const id=b.closest('[data-column]').dataset.column,action=b.dataset.action;
+   if(action==='pin')pin(id);
+   else move(id,primary[primary.indexOf(id)+(action==='up'?-1:1)]);
+   paint(id,action);
+  };
+  Stacks.drag(box,'[draggable=true]',(a,b)=>{move(a.dataset.column,b.dataset.column);paint()});
+  panel.querySelector('[data-defaults]').onclick=()=>{commit(defaults.slice(0,cap));paint()};
+  paint();
+ }
+ const more=()=>order().filter(id=>byId.get(id).hidden).map(id=>{
+  const a=byId.get(id);
+  return '<button data-page="'+id+'"'+(a.classList.contains('active')?' aria-current="page"':'')+'>'+esc(a.textContent)+'</button>';
+ }).join('');
+ function open(){
+  openMore('更多栏目','<div class="menu-list nav-pop">'+more()+'<button data-manage-nav>管理主导航'+icon('sliders',16)+'</button></div>',menu);
+ }
+ arrange();
+ new ResizeObserver(fit).observe(bar.parentElement);
+ document.fonts.ready.then(fit);
+ window.addEventListener('storage',e=>{if(e.key==='muse-'+key){primary=restore();arrange()}});
+ return {sync,open,manage,fit};
 })();
 function gallery(restoreList){
  const home=page==='home';const [title,en]=pages[page];
- mastSections.sync();
- if(home&&!rows.length){
+ mastSections.fit();
+ if(home&&!active().length){
   results=[];
-  app.innerHTML='<section class="z-empty"><h1>从一篇喜欢的文字开始。</h1><p>打开就能读，想留下再点 ☆ 收藏。</p><div><button data-ms="files">'+icon('folder')+' 打开文件</button><button data-study>'+icon('book')+' 去书房</button></div></section>';
+  app.innerHTML='<section class="z-empty"><h1>从一篇喜欢的文字开始。</h1><p>打开就能读，想留下再点 ☆ 收藏。</p><div><button data-ms="files">'+icon('folder')+' 打开文件</button><button data-study>'+icon('book')+' 去书架</button></div></section>';
   cache();return
  }
  if(page==='study'){results=[];BookRoom.render();cache();return}
@@ -191,7 +258,7 @@ function gallery(restoreList){
  }
  else{
   const filters=(state.product?`<button data-product="">${({none:"未蒸馏",hasNote:"已有蒸馏",hasRecap:"已有图解"})[state.product]} ×</button>`:"")+state.tags.map(t=>`<button data-tag="${esc(t)}">${esc(t)} ×</button>`).join('');
-  app.insertAdjacentHTML('beforeend',(page==='likes'?albumsBar():'')+(filters?`<div class="pills">${filters}<button data-extract="filter">萃取 ↗</button></div>`:'')+toolbar(home)+'<section id="shelf"></section>');fill();
+  app.insertAdjacentHTML('beforeend',(page==='likes'?albumsBar():'')+(filters?`<div class="pills">${filters}<button data-extract="filter">萃取 ↗</button></div>`:'')+toolbar(home)+'<section id="shelf"></section>');if(page==='library')Stacks.decorate();fill();
  }
  cache();
 }
@@ -236,6 +303,7 @@ document.addEventListener('click',ev=>{
  if(d.keepImage!=null){const img=$('#stage img');if(img){const a=shown[picture];Atelier.collect(img.getAttribute('src'),a.r.id);$('#photo').close()}return}
  if(handleWorkflow(el,ev)||handleTool(el,ev))return;
  if(el.matches('a[href^="#read/"]')&&!ev.ctrlKey&&!ev.metaKey){ev.preventDefault();openRead(el.hash.split('/')[1]);return}
+ if(el.matches('nav a[href="#study"]')){ev.preventDefault();Stacks.go('@shelf');return}
  if(el.matches('nav a,.logo a')){ev.preventDefault();gotoPage(el.hash.slice(1));return}
  if(el.matches('button[data-tone]'))setTone(({dark:'light',light:'green',green:'dark'})[doc.dataset.tone]||'dark');
  if(readId){readerClick(el);return}
@@ -280,5 +348,5 @@ document.addEventListener('keydown',ev=>{
 window.addEventListener('scroll',()=>{if(readId&&!animationId)animationId=requestAnimationFrame(()=>{animationId=0;readingProgress()})},{passive:true});
 history.scrollRestoration='manual';window.addEventListener('popstate',()=>{remember();route()});
 window.addEventListener('pagehide',()=>{remember();cache()});
-if(window.OTT_DATA){desktopSetup();if(location.hash!=='#direct'){route();loadFull();offerReading()}startWatching()}
+if(rows.length||window.OTT_DATA){Stacks.boot();desktopSetup();if(location.hash!=='#direct'){route();loadFull();offerReading()}startWatching()}
 else if(location.protocol!=='file:')app.innerHTML='<p class="empty">请使用灵感收藏馆.exe 或 python -X utf8 serve.py 启动本地服务。</p>';

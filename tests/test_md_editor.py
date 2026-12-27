@@ -53,6 +53,29 @@ class MarkdownEditorTest(unittest.TestCase):
         self.assertEqual(z['revision'],x['revision'])
         self.assertEqual(self.entry.read_bytes(),self.original)
 
+    def test_new_markdown_first_save_and_explicit_restore(self):
+        key = 'MS_1123456789012345678'
+        for file, initial in ((self.entry, b''), (self.full, b'\xef\xbb\xbf \r\n')):
+            file.write_bytes(initial)
+            registered = SimpleNamespace(opened={key: (file, file.parent)})
+            with patch.dict(sys.modules, shelf_files=registered):
+                x = self.call(key=key)
+                self.assertFalse(x['text'].strip())
+                self.assertEqual(file.read_bytes(), initial)
+                y = self.call('save', key=key, revision=x['revision'], text='第一段\n第二段')
+                self.assertEqual(self.call(key=key)['text'], '第一段\n第二段')
+                if initial:
+                    self.assertTrue(file.read_bytes().startswith(b'\xef\xbb\xbf'))
+                    self.assertIn(b'\r\n', file.read_bytes())
+                with self.assertRaises(ValueError):
+                    self.call('save', key=key, text='', revision=y['revision'])
+                self.assertTrue(self.call('save', key=key, text='过期', revision=x['revision'])['conflict'])
+                z = self.call('rollback', key=key, revision=y['revision'], backupId=y['backups'][0]['id'])
+                self.assertEqual(file.read_bytes(), initial)
+                self.assertEqual(z['revision'], x['revision'])
+                self.call('save', key=key, revision=z['revision'], text='再写一行')
+                self.assertEqual(file.read_text('utf-8-sig'), '再写一行')
+
     def test_validation(self):
         for kind in ('folder','recap','trans','digest','literal','raw'):
             with self.assertRaises(ValueError):

@@ -210,6 +210,7 @@ class Handler(MediaHandler):
         if p.parent==HERE/'fonts' and p.name in ('SourceHanSerifSC-VF.otf.woff2','SourceHanSansSC-VF.otf.woff2'):
             return self.stream(p)
         if p in (HERE/'README.md',HERE/'README.en.md',HERE/'docs/upgrade-3.0.md',HERE/'docs/upgrade-3.0.en.md',
+                 HERE/'docs/upgrade-5.5.md',HERE/'docs/upgrade-5.5.en.md',
                  HERE/'docs/upgrade-5.1.md',HERE/'docs/upgrade-5.1.en.md',
                  HERE/'docs/upgrade-4.5.md',HERE/'docs/upgrade-4.5.en.md',
                  HERE/'docs/upgrade-4.4.md',HERE/'docs/upgrade-4.4.en.md',
@@ -218,6 +219,8 @@ class Handler(MediaHandler):
                  HERE/'docs/upgrade-3.4.md',HERE/'docs/upgrade-3.4.en.md',HERE/'灵感素材馆使用说明.md') and p.is_file():
             return self.reply(read(p),'text/plain')
         static = {'index.html','验收清单.html','app.js','tools.js','reader.js','workflow.js','bridge.js',
+                  'controls.css','controls.js','hearth.js','bookcase.js','stacks.js','stacks.css',
+                  'notebook.css','notebook.js','volumes.js','tour.js',
                   'free-read.css','free-read.js','blocks.js','shelf.js','shelf.css','zabu.js','zabu-core.js','zabu-pages.js','campfire.js',
                   'zabu.css','zabu-pages.css','campfire.css','design.js','main.css','gallery.css','workflow.css','mark.svg','desktop.js','home.js','prints.js','home.css','quotes.js','quotes.css','quote-reader.js','quote-reader.css',
                   'projects.js','desk.js','desk.css','edition.js','edition.css','atelier.css','atelier.js','responsive.css','visual-board.js','visual-board.css','md-editor.js','md-editor.css','md-rich.js',

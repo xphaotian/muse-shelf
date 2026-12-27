@@ -57,7 +57,6 @@ html[data-z-season=summer] .z-lamp #z-fire stop:nth-child(2){stop-color:#62b7ea}
 html[data-z-season=summer] .z-lamp #z-fire stop:last-child{stop-color:#367bcb}
 html[data-z-season=summer] .z-lamp .z-flare{filter:drop-shadow(0 0 9px #58bfff66)}
 html[data-z-season=summer] .z-lamp .z-flare path:last-child{fill:#efffff}
-html[data-z-unread] .logo .z-wick[aria-haspopup]:after{content:'✦';font-size:16px;line-height:1;top:-6px;left:75%;opacity:1;width:auto;height:auto;color:var(--accent);background:none;box-shadow:none;text-shadow:0 0 6px var(--surface);animation:none}
 @media(max-width:525px){
  #zabu .z-leaf{grid-template-columns:1fr;gap:3px}
  .z-leaf span{grid-column:1}

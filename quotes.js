@@ -274,6 +274,7 @@ window.Quotes=(()=>{
    const saved=find(x.savedId);
    if(!saved)return false;
    if(draft.id){toast(saved.pending?'已保存到待整理':'金句已更新');return true}
+   window.Campfire?.quote();
    feedback(saved.pending?'已摘下 · 待整理':'已收为金句',[
     ...(saved.pending?[['加标签',()=>{const q=find(saved.id);if(q)edit(q);else toast('金句已更新')}]]:[]),
     ['撤销',()=>remove(saved,x.revision,true)]
@@ -395,6 +396,7 @@ window.Quotes=(()=>{
   }
   const item=find(x.savedId||x.duplicateId);
   if(!item)throw Error('未能保存金句');
+  if(!draft.id&&x.savedId&&!x.duplicateId)window.Campfire?.quote();
   return {item,duplicate:!!x.duplicateId,undo:!draft.id&&x.savedId?async()=>{
     await commit({op:'remove',id:item.id},x.revision)
   }:null};

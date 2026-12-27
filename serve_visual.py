@@ -13,7 +13,7 @@ from visual_library import VisualLibrary
 
 HERE = Path(__file__).resolve().parent
 STATIC = frozenset((
-    'visual.html', 'visual.js', 'visual.css', 'main.css', 'responsive.css',
+    'controls.css','controls.js','visual.html', 'visual.js', 'visual.css', 'main.css', 'responsive.css',
     'atelier.js', 'atelier.css', 'visual-board.js', 'visual-board.css',
     'video-cards.js', 'video-cards.css', 'video-viewer.js', 'video-viewer.css',
     'art/flame.png', 'fonts/SourceHanSerifSC-VF.otf.woff2', 'fonts/SourceHanSansSC-VF.otf.woff2',

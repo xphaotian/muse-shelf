@@ -45,7 +45,14 @@ let current='',frameY=0,frameTarget=null,pin=setting('pinned',false),dockLib='',
 function contents(r){
  const values={note:r.note,recap:r.htmlText||r.recapText||(r.hasRecap?'HTML 纪要':''),full:window.OTT_FULL?.[r.id],text:r.transcript,raw:r.raw,digest:r.raw?r.digest:''};
  if(r.external){values.layout=r.layout;values.literal=r.raw;}
- return Object.fromEntries(Object.entries(values).filter(([,s])=>s?.trim()));
+ // An empty local source still has an editing target. Don't invent modes
+ // for absent files, transcripts, derived views or a second blank literal tab.
+ return Object.fromEntries(Object.entries(values).filter(([key,s])=>{
+  if(typeof s!=='string')return false;
+  if(s.trim())return true;
+  const file=key==='raw'?r.local?.entry:key==='full'?r.local?.full:null;
+  return !!file&&/\.(?:md|markdown)$/i.test(file);
+ }));
 }
 function frameSend(obj){$('#recap')?.contentWindow?.postMessage(obj,'*')}
 function toc(heads,frame=false){
@@ -56,6 +63,8 @@ window.addEventListener('message',ev=>{
  if(!$('#recap')||ev.source!==$('#recap').contentWindow||!ev.data?.muse)return;
  const m=ev.data;
  if(m.ready){$('#progress').style.transform='scaleX(0)';frameSend({type:'wb-scheme',mode:doc.dataset.tone,tone:doc.dataset.tone,...frameTarget});frameTarget=null;if(current==='recap')toc(m.heads,true)}
+ if(m.activity==='point')Campfire.reader.move();
+ if(m.activity==='scroll')Campfire.reader.reset();
  if(m.move)move(m.move);
  if(m.search)searchPanel('here');
  if(m.y!=null&&$('#recap')){
@@ -154,7 +163,9 @@ function changeMode(key,hit=null){
   const source=compare?(modes.text||modes.full||modes.raw):modes[key];
   const text=document.createElement('div');text.className='article-text';body.append(text);
   document.querySelectorAll('.ms-bar [data-ms=online],.ms-bar [data-ms=images]').forEach(b=>b.remove());
-  if(key==='literal'){text.classList.add('ms-source');text.textContent=source}
+  if((key==='raw'||key==='full')&&!source.trim()){
+   text.innerHTML='<button type="button" class="mde-start">开始写作</button>';
+  }else if(key==='literal'){text.classList.add('ms-source');text.textContent=source}
   else if(r.external&&['raw','layout'].includes(key))Blocks.render(text,r,key);
   else text.innerHTML=markdown(source,r);
   if(key==='note'){
@@ -175,7 +186,7 @@ function changeMode(key,hit=null){
   if(key!=='literal')enhanceText(text,r);
   const heads=[...text.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(h=>!h.closest('[data-archive-columns]')&&!(r.external&&/^[\d\s×=张]+$/.test(h.textContent)));toc(heads.map((el,i)=>{el.id='h'+i;return el.innerText}));
  }
- $('#estimate').textContent='约 '+Math.max(1,Math.ceil((modes[key]||'').replace(/\s/g,'').length/420))+' 分钟';
+ $('#estimate').textContent=(key==='raw'||key==='full')&&!modes[key].trim()?'空白文档':'约 '+Math.max(1,Math.ceil((modes[key]||'').replace(/\s/g,'').length/420))+' 分钟';
  window.scrollTo({top:framed?0:pos.y||0,behavior:'instant'});
  if(compare){
   const text=$('.article-text');text.scrollTop=pos.text||0;
@@ -188,12 +199,12 @@ function changeMode(key,hit=null){
  lastScroll=scrollY;readingProgress();document.body.classList.remove('down');
  QuoteReader.refresh();
 }
-function dock(){return `<div id="dock"><button data-dock title="切换知识库">${icon('books',21)}</button><aside><div class="dock-head"><button data-shelf>全部馆藏 ${icon('up',15)}</button><button data-pin title="固定导航" aria-pressed="${pin}">${icon('pin',16)}</button><button data-collapse title="收起">${icon('x',16)}</button></div><div id="libraries"><button data-ms="files">${icon("folder",16)} 临时阅读</button><div class="dock-links"><button data-page="home">${icon('compass',16)}漫游</button><button data-page="likes">${icon('heart',16)}精品</button></div>${sources.map(s=>`<button data-library="${esc(s)}">${esc(s)}<small>${active().filter(r=>r.lib===s).length}</small></button>`).join('')}</div><div id="dock-list"></div></aside></div>`}
+function dock(){return `<div id="dock"><button data-dock title="切换知识库">${icon('books',21)}</button><aside><div class="dock-head"><button data-shelf>全部馆藏 ${icon('up',15)}</button><button data-pin title="固定导航" aria-pressed="${pin}">${icon('pin',16)}</button><button data-collapse title="收起">${icon('x',16)}</button></div><div id="libraries"><button data-ms="files">${icon("folder",16)} 临时阅读</button><div class="dock-links"><button data-page="home">${icon('compass',16)}漫游</button><button data-page="likes">${icon('heart',16)}精品</button></div>${sources.filter(s=>Stacks.enabled(s)&&!Stacks.get(s)?.hidden).map(s=>`<button data-library="${esc(s)}">${esc(Stacks.name(s))}<small>${active().filter(r=>r.lib===s).length}</small></button>`).join('')}</div><div id="dock-list"></div></aside></div>`}
 function closeDock(){clearTimeout(dockTimer);$('#dock')?.classList.remove('open')}
 function showDock(lib){
  const box=$('#dock');if(!box)return;box.classList.add('open');dockLib=lib;
  $('#libraries').hidden=!!lib;const list=$('#dock-list');list.innerHTML='';if(!lib)return;
- list.innerHTML=`<button data-library="">${icon('prev',15)} ${esc(lib)}</button><input type="search" placeholder="在此库内查找"><div></div>`;
+ list.innerHTML=`<button data-library="">${icon('prev',15)} ${esc(Stacks.name(lib))}</button><input type="search" placeholder="在此库内查找"><div></div>`;
  const input=list.querySelector('input');input.oninput=()=>{const q=input.value.trim().toLowerCase();const pool=active().filter(r=>r.lib===lib&&(!q||r.words.includes(q)||r.index.includes(q)||window.OTT_FULL?.[r.id]?.toLowerCase().includes(q)));list.lastElementChild.innerHTML=pool.map(r=>`<button data-switch="${r.id}" aria-pressed="${r.id===readId}">${esc(r.title)}</button>`).join('')||'<p>没有匹配</p>'};input.oninput();
 }
 // Article tools share the document reader's pin, not the library selector's pin.
@@ -214,16 +225,16 @@ async function renderReader(r){
  progressBook=old?.tabs||{};
  if(old?.mode&&!old.tabs)progressBook[old.mode]=old.mode==='recap'?{frame:old.y}:{y:old.y};
  available=keys;
- const initial=(keys.includes(hit?.mode)?hit.mode:null)||hit?.k||(keys.includes(old?.mode)?old.mode:r.hasNote?'note':r.lib==='声音'&&modes.recap?'recap':modes.full?'full':modes.raw?'raw':keys[0]);
+ const initial=(keys.includes(hit?.mode)?hit.mode:null)||(keys.includes(hit?.k)?hit.k:null)||(keys.includes(old?.mode)?old.mode:r.hasNote&&keys.includes('note')?'note':r.lib==='声音'&&modes.recap?'recap':modes.full?'full':modes.raw?'raw':keys[0]);
  sequence=(history.state?.sequence||sequence).filter(k=>records.has(k));if(!sequence.includes(r.id))sequence=(r.archived?rows:active()).map(e=>e.id);
  const i=sequence.indexOf(r.id),pager=r.temp?Muse.pager():`<div class="sequence"><button data-move="-1" title="上一篇" ${i<=0?'disabled':''}>${icon('prev',15)}</button>${i+1} / ${sequence.length}<button data-move="1" title="下一篇" ${i===sequence.length-1?'disabled':''}>${icon('next',15)}</button></div>`;
  app.innerHTML=`<div class="read-head"><div class="back"><button class="phone-dock" data-dock title="切换知识库">${icon('books',18)}</button><button data-return title="返回上次位置" aria-label="返回上次位置">${icon('back',19)} <span>返回</span></button><button data-page="home" aria-label="回到灵感馆首页" title="回到灵感馆首页 · 漫游">${icon('house',19)}</button>${pager}</div><div class="versions">${versions(r,keys)}</div>
  <div class="utilities"><button data-ms="files" title="打开文件">${icon("folder")}</button><button data-search="here" title="查找">${icon('search')}</button>${FreeRead.buttons(r.id)}<button popovertarget="mobile-list" id="mobile-toc" title="文章目录">${icon('list')}</button><button data-tone title="切换明暗">${icon(doc.dataset.tone==='dark'?'sun':'moon',19)}</button><button data-focus title="专注模式" aria-label="专注模式">${icon('focus',18)}</button><button class="type" popovertarget="settings" title="阅读外观">Aa</button><button data-info title="更多操作与生成提示词">${icon('dots',22)}</button><button data-article-pin aria-label="钉住导航栏">${icon('pin',18)}</button></div></div><div id="progress"></div>
- ${dock()}<div class="reader"><aside class="toc"><h4>文章目录</h4><div id="chapters"></div></aside><div id="z-camp">${window.Zabu?.wick()||''}</div>
+ ${dock()}<div class="reader"><aside class="toc"><h4>文章目录</h4><div id="chapters"></div></aside>
  <article class="sheet"><div class="label"><i></i>${esc(r.category)} <em>${r.id}${r.archived?' · 已归档':''}</em></div><h1>${esc(r.title)}</h1><div class="byline">${esc(r.lib)} <i></i> ${esc(r.date)} <i></i> <span id="estimate"></span><button id="add-album" ${MINE.likes[r.id]?'':'hidden'} data-albums="${r.id}">${icon('folder',16)} 专辑</button></div>
  <div class="prose"></div><div class="finish">${star()}${pager}<button data-return>${icon('back')} 返回馆藏</button></div></article>
- <aside class="read-side"><button popovertarget="settings" title="阅读外观" class="type">Aa</button><button data-focus title="专注模式">${icon('focus')}</button><span id="percent"></span><button data-top title="回到开头">${icon('top')}</button></aside></div>${settingsPanel()}<div id="mobile-list" popover></div>`;
- articlePin();Muse.refreshBar();applyPrefs();changeMode(initial,hit?.k?hit:null);
+ <aside class="read-side"><button popovertarget="settings" title="阅读外观" class="type">Aa</button><button data-focus title="专注模式">${icon('focus')}</button><span id="percent"></span><button data-top title="回到开头">${icon('top')}</button><div id="z-camp">${window.Zabu?.wick()||''}</div></aside></div>${settingsPanel()}<div id="mobile-list" popover></div>`;
+ Campfire.schedule();Campfire.reader.flash();articlePin();Muse.refreshBar();applyPrefs();changeMode(initial,hit?.k?hit:null);
  if(hit?.quote)Quotes.reveal(hit.quote);
  const box=$('#dock');if(pin&&innerWidth>1000)showDock(dockLib);
  box.onmouseenter=()=>{clearTimeout(dockTimer);if(matchMedia('(hover:hover)').matches&&!box.classList.contains('open'))dockTimer=setTimeout(()=>showDock(''),180)};

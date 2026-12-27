@@ -183,3 +183,5 @@
  #zabu[data-anchored] .z-context{display:none}
  #zabu[data-anchored] #z-compose{margin-top:8px}
 }
+
+.z-top button.z-play-fire{width:auto;border-radius:18px;padding-inline:9px;font-size:12px;color:var(--accent);background:var(--tint)}

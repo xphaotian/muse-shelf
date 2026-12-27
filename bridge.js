@@ -2,7 +2,13 @@
  const send=data=>parent.postMessage({muse:true,...data},'*');
  const headings=[...document.querySelectorAll('h1,h2,h3,h4')];
  const progress=()=>send({y:scrollY,progress:scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight),section:headings.findLastIndex(e=>e.getBoundingClientRect().top<100)});
- addEventListener('scroll',progress,{passive:true});
+ let lastPoint=0;
+ // Only relay activity, never coordinates or selected text, out of the sandbox.
+ addEventListener('pointermove',e=>{
+  const now=performance.now();
+  if(e.pointerType==='mouse'&&!e.buttons&&now-lastPoint>125){lastPoint=now;send({activity:'point'})}
+ },{passive:true});
+ addEventListener('scroll',()=>{progress();send({activity:'scroll'})},{passive:true});
  addEventListener('message',ev=>{
    if(ev.source!==parent)return;
    const {tone,query,hit,jump,y}=ev.data||{};
